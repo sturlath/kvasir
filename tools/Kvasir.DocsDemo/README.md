@@ -57,7 +57,13 @@ feature**; Kvasir reads it from the made-up site.
 a page of the demo, then call `kvShot({ focus, marks, pad })`: `focus` is what the picture
 shows, and each mark boxes a target and puts its number at a corner. It hides real paths, and it
 answers with the part of the screen to keep. Take a screenshot of that part and save it as a JPEG
-of about quality 80 in `docs/images/guide` or `docs/images/sharing`, named after its step.
+of about quality 80 in `docs/images/guide`, `docs/images/sharing` or `docs/images/handover`,
+named after its step.
+
+The EGM pictures in `docs/images/handover` show files EGM wrote, not a terminal. EGM ran in Claude
+Code without its screen (`claude -p`, then `claude -p --resume` for each answer), in a small
+made-up repository about the same locker platform as the notes in `docs/examples/notes`. Its
+Markdown files were then shown as plain web pages on this computer and marked the same way.
 
 ## The flow drawings
 

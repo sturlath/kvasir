@@ -16,7 +16,7 @@ make the same pictures yourself, see [`tools/Kvasir.DocsDemo`](../tools/Kvasir.D
 The brief leaves the requester's Kvasir as a Confluence page or as a Kvasir file. A developer
 opens it in their own Kvasir and adds a plan, which comes back the same way. Developers who use
 EGM write a design from `concepts_brief.md`; it comes back to the requester, who keeps it apart
-from the brief.
+from the brief. [Hand over to developers, step by step](developer-handover.md) shows that part.
 
 ![A brief from the idea to the developers and back: the requester's Kvasir shares it as a Confluence page or a Kvasir file, a developer opens it and adds a plan, and the developers' design comes back](images/diagrams/round-trip.svg)
 
@@ -183,29 +183,25 @@ developer's plan. Dana leaves it.
 ## 4. The developers' design on a page of its own
 
 When the developers have written a design from the brief, for example with EGM, they send it to
-Dana. Under **The developers' design** in Export, Dana uploads the file or pastes its text. When the
-brief has a page, **Put the design on a Confluence page** is there too, and one press creates a
-page of its own, under the brief's page.
+Dana. Under **The developers' design** in Export, Dana uploads the file or pastes its text
+([the panel, in pictures](developer-handover.md#4-the-design-comes-back)). When the brief has a
+page, **Put the design on a Confluence page** is there too, and one press creates a page of its
+own, under the brief's page. When the design changes, **Update the design page** writes the new
+one there.
 
-![Export: the developers' design, after it was put on a page](images/sharing/09-design-panel.jpg)
-
-1. **The design**, kept as it came: **Show**, **Download**, **Remove**. It is never part of the
-   brief.
-2. **The design page**, with its link, and whether it holds the design as it is now.
-3. **Compare it with the brief** has one reader ask Dana, in the Gaps step, where the design and
-   the brief disagree.
-
-![The design page: the note, then the design as text](images/sharing/10-design-page.jpg)
+![The design page: the note, then the design as text](images/sharing/09-design-page.jpg)
 
 1. **Under the brief's page**, with a title that says it is the developers' design.
 2. **The note**: the developers wrote it, nobody checked it in Kvasir, and it is not part of the
    brief, which is on the page above.
-3. **The design itself**, as the developers wrote it.
-4. **Tables, lists and code** stay as text.
+3. **The design itself**, as the developers wrote it: headings, lists, tables and code are shown
+   as such.
+4. **A link stays text.** Kvasir puts no link, tag or markup from the design on the page.
 
-Kvasir never reads a design page back, as an idea, as a brief or as context. The design here is a
-good case for **Compare it with the brief**: it charges €7 by card and starts at all 140 locker
-banks, where the brief says the extension is free and starts at ten.
+Kvasir never reads a design page back, as an idea, as a brief or as context. This design was
+written with EGM from the brief;
+[Hand over to developers, step by step](developer-handover.md#4-the-design-comes-back) shows how,
+and what **Compare it with the brief** asked about it.
 
 ## 5. Pick up a page Kvasir didn't write
 

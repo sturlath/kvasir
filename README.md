@@ -9,6 +9,9 @@ requester confirmed. The brief says how ready it is on a small Definition of Rea
 - **[Read the user guide](docs/user-guide.md)**: every step, with pictures.
 - **[Sharing a brief, step by step](docs/sharing-step-by-step.md)**: a Confluence page from the
   first press to the developers' design, and what someone who opens it sees.
+- **[Hand over to developers, step by step](docs/developer-handover.md)**: the brief goes to the
+  developers' coding agent, where the [Elephant-Goldfish Model](https://egm.dev) drafts and
+  reviews a design, and the design comes back to the requester.
 - **[Examples](docs/examples/README.md)**: the files and pages Kvasir writes, from a made-up feature.
 
 Named after Kvasir, the wisest being in Norse myth, who travelled the world asking and answering
@@ -19,6 +22,8 @@ questions.
 - An interview, one question at a time, in any language. Only lines you accept go into the brief.
 - Fresh readers who find the gaps, and critics who ask the hard questions a planning meeting would.
 - The brief as Markdown files to read, copy or download, or as a Confluence page.
+- A hand-over to developers who use EGM ([egm.dev](https://egm.dev)) in their coding agent: they
+  start their design from the confirmed brief, and the design comes back to be compared with it.
 - Screens in English or Icelandic, light or dark.
 
 Kvasir works on its own. Aha, Azure DevOps, Confluence, GitHub and GitLab are optional: connect one
@@ -110,6 +115,7 @@ terminal and start Kvasir from there. Anthropic's own setup page is
 |---|---|
 | [User guide](docs/user-guide.md) | Using Kvasir, step by step, with pictures |
 | [Sharing a brief, step by step](docs/sharing-step-by-step.md) | A Confluence page and a Kvasir file, from both sides, with pictures |
+| [Hand over to developers, step by step](docs/developer-handover.md) | The brief to the developers' EGM, and their design back, with pictures |
 | [Examples](docs/examples/README.md) | `brief.md`, the planning page, a Kvasir file and Confluence pages from a made-up feature |
 | [Install and start Kvasir](docs/install.md) | .NET, getting the code, choosing an AI, where your work is kept |
 | [Kvasir for Claude Desktop users](docs/claude-desktop.md) | The app with a Claude account, or the skill in Claude Desktop |

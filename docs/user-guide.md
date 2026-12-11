@@ -224,6 +224,8 @@ Confluence page ([what that looks like](sharing-step-by-step.md#what-the-page-ho
 
 The card says when you handed the file over, and tells you when the brief changed since. You can
 switch it off in Settings, under the EGM row.
+[Hand over to developers, step by step](developer-handover.md) follows one brief through EGM and
+back, with what EGM wrote at each step.
 
 **The developers' design** comes under the card
 ([what it looks like](sharing-step-by-step.md#4-the-developers-design-on-a-page-of-its-own)). When the developers send you their design

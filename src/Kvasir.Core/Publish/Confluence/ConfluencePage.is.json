@@ -1,0 +1,21 @@
+{
+  "This page was generated with Kvasir from an interview with the requester. Developers: please ask follow-up questions by @-mentioning the requester on this page.": "Þessi síða var búin til með Kvasi upp úr viðtali við beiðandann. Forritarar: spyrjið nánar með því að @-nefna beiðandann á þessari síðu.",
+  "Kvasir data. Kvasir needs this to pick the page up again. Please don't edit or remove it.": "Gögn Kvasis. Kvasir þarf þau til að geta tekið síðuna upp aftur. Ekki breyta þeim eða fjarlægja þau.",
+  "Updates": "Uppfærslur",
+  "Show the changes": "Sýna breytingarnar",
+  "When": "Hvenær",
+  "By": "Hver",
+  "What changed": "Hvað breyttist",
+  "First version.": "Fyrsta útgáfa.",
+  "No line of the brief changed.": "Engin lína í lýsingunni breyttist.",
+  "Small changes, such as the order of the lines.": "Smávægilegar breytingar, til dæmis á röð línanna.",
+  "This update replaced a page that had changed since its writer last read it.": "Þessi uppfærsla kom í stað síðu sem hafði breyst frá því að höfundur hennar las hana síðast.",
+  "{0} added": "{0} bætt við",
+  "{0} changed": "{0} breytt",
+  "{0} removed": "{0} fjarlægt",
+  "Added under “{0}”: {1}": "Bætt við undir „{0}“: {1}",
+  "Removed from “{0}”: {1}": "Fjarlægt úr „{0}“: {1}",
+  "Changed under “{0}”: {1} (it was: {2})": "Breytt undir „{0}“: {1} (var áður: {2})",
+  "Changed under “{0}”: {1}": "Breytt undir „{0}“: {1}",
+  "Changed under “{0}”, in what goes with the line: {1}": "Breytt undir „{0}“, í því sem fylgir línunni: {1}"
+}

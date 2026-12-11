@@ -1,0 +1,9 @@
+{
+  "Readiness: DOR {0} of 2": "Hversu tilbúin: DOR {0} af 2",
+  "Planning parts: goals, non-goals, risks, deliverables. All are there.": "Grunnatriði: markmið, ekki markmið, áhættur, afurðir. Öll eru komin.",
+  "Planning parts: goals, non-goals, risks, deliverables. Still missing: {0}.": "Grunnatriði: markmið, ekki markmið, áhættur, afurðir. Enn vantar: {0}.",
+  "Planning parts {0}/{1}": "Grunnatriði {0}/{1}",
+  "For DOR {0}: {1} (+{2} more)": "Fyrir DOR {0}: {1} (+{2} í viðbót)",
+  "For DOR {0}: {1}": "Fyrir DOR {0}: {1}",
+  "Ready for developers (DOR 2).": "Tilbúin fyrir forritara (DOR 2)."
+}

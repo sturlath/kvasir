@@ -1,0 +1,15 @@
+**/bin
+**/obj
+**/.vs
+.git
+features
+tests
+docs
+deploy
+ci
+.vs
+.vs/**
+.claude
+.github
+dotnet-tools.json
+context

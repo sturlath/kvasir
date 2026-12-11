@@ -1,0 +1,9 @@
+{
+  "Pick up a feature from Aha by its link, and copy the finished brief into Aha.": "Taktu upp eiginleika úr Aha með hlekknum á hann og afritaðu fullbúna lýsinguna yfir í Aha.",
+  "The fields are kept as a file ({0}) with each feature.": "Reitirnir eru geymdir sem skrá ({0}) með hverjum eiginleika.",
+  "Your saved API key can't be read any more. Enter it again to import from Aha.": "Ekki er lengur hægt að lesa vistaða API-lykilinn þinn. Sláðu hann inn aftur til að flytja inn úr Aha.",
+  "No API key is saved, so importing from Aha is off.": "Enginn API-lykill er vistaður, svo slökkt er á innflutningi úr Aha.",
+  "Aha isn't connected yet. Open Settings and enter your Aha account name and API key.": "Aha er ekki tengt enn. Opnaðu Stillingar og sláðu inn heiti Aha-reikningsins þíns og API-lykil.",
+  "Your saved Aha API key can't be read any more. Open Settings and enter it again.": "Ekki er lengur hægt að lesa vistaða API-lykilinn þinn fyrir Aha. Opnaðu Stillingar og sláðu hann inn aftur.",
+  "There is no Aha API key in this browser. Open Settings and enter it.": "Enginn API-lykill fyrir Aha er í þessum vafra. Opnaðu Stillingar og sláðu hann inn."
+}

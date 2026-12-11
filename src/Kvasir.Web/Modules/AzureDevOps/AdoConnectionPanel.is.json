@@ -1,0 +1,16 @@
+{
+  "With your organisation and a personal access token, you can pick up a work item on the Features page by pasting its link. Kvasir only reads from Azure DevOps; it never changes anything there. Create the token in Azure DevOps under User settings → Personal access tokens. Work Items: Read is enough.": "Með skipulagsheildinni þinni og persónulegum aðgangstóka geturðu tekið upp verkþátt á síðunni Eiginleikar með því að líma inn hlekkinn á hann. Kvasir les aðeins úr Azure DevOps; hann breytir aldrei neinu þar. Búðu tókann til í Azure DevOps undir User settings → Personal access tokens. Work Items: Read dugar.",
+  "Organisation": "Skipulagsheild",
+  "the part after dev.azure.com/": "hlutinn á eftir dev.azure.com/",
+  "Personal access token": "Persónulegur aðgangstóki",
+  "A token is saved. Type a new one to replace it.": "Tóki er vistaður. Sláðu inn nýjan til að skipta honum út.",
+  "Paste your personal access token": "Límdu inn persónulega aðgangstókann þinn",
+  "Checking…": "Athuga…",
+  "Save and check": "Vista og athuga",
+  "Disconnect": "Aftengja",
+  "Your saved personal access token can't be read any more. Please enter it again.": "Ekki er lengur hægt að lesa vistaða persónulega aðgangstókann þinn. Sláðu hann inn aftur.",
+  "Enter your organisation: the part after dev.azure.com/, for example acme for dev.azure.com/acme.": "Sláðu inn skipulagsheildina þína: hlutann á eftir dev.azure.com/, til dæmis acme fyrir dev.azure.com/acme.",
+  "Connected to dev.azure.com/{0} as {1}.": "Tengt við dev.azure.com/{0} sem {1}.",
+  "Kvasir couldn't save that: {0}": "Kvasir gat ekki vistað þetta: {0}",
+  "Azure DevOps is disconnected. The organisation and the token were removed.": "Azure DevOps hefur verið aftengt. Skipulagsheildin og tókinn voru fjarlægð."
+}

@@ -1,0 +1,5 @@
+{
+  "Kvasir couldn't read that feature from Aha.": "Kvasir gat ekki lesið þennan eiginleika úr Aha.",
+  "That doesn't look like an Aha feature. Paste a link to the feature, or its key, like APP-123.": "Þetta lítur ekki út eins og eiginleiki í Aha. Límdu inn hlekk á eiginleikann eða lykilinn hans, til dæmis APP-123.",
+  "That is on {0}.{1}, but you are connected to {2}.{1}. Kvasir only reads features from the account you connected.": "Þetta er á {0}.{1}, en tengingin þín er við {2}.{1}. Kvasir les aðeins eiginleika af reikningnum sem þú tengdir."
+}

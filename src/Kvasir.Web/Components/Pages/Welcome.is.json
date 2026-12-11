@@ -1,0 +1,22 @@
+{
+  "Welcome": "Velkomin",
+  "Welcome to Kvasir": "Velkomin í Kvasi",
+  "Step {0} of {1}": "Skref {0} af {1}",
+  "Which language should Kvasir's screens use?": "Á hvaða tungumáli eiga skjámyndir Kvasis að vera?",
+  "You can answer Kvasir's questions in any language. Each feature's brief has a language of its own, chosen when you start the feature.": "Þú getur svarað spurningum Kvasis á hvaða tungumáli sem er. Lýsing hvers eiginleika hefur sitt eigið tungumál, sem þú velur þegar þú byrjar á eiginleikanum.",
+  "Light or dark?": "Ljóst eða dökkt?",
+  "It applies at once and is kept in this browser.": "Það tekur gildi strax og er geymt í þessum vafra.",
+  "Which AI should ask the questions?": "Hvaða gervigreind á að spyrja spurninganna?",
+  "Kvasir uses an AI you already have. Pick one and press Save and check. You can also do this later in Settings.": "Kvasir notar gervigreind sem þú hefur nú þegar aðgang að. Veldu eina og ýttu á Vista og athuga. Þú getur líka gert þetta seinna í Stillingum.",
+  "Where should your work be kept?": "Hvar á að geyma vinnuna þína?",
+  "Each feature is a folder of plain files on this computer. You can read, copy or download a brief from it without any other tool.": "Hver eiginleiki er mappa með venjulegum skrám á þessari tölvu. Þú getur lesið, afritað eða sótt lýsingu úr henni án nokkurs annars verkfæris.",
+  "Do you use any of these tools?": "Notar þú eitthvert af þessum verkfærum?",
+  "Kvasir works without them. Connect one if you want to pick up features from it or share a brief to it. A key or token you enter is kept encrypted in this browser, not on a server.": "Kvasir virkar án þeirra. Tengdu verkfæri ef þú vilt sækja eiginleika úr því eða deila lýsingu í það. Lykill eða tóki sem þú slærð inn er geymdur dulkóðaður í þessum vafra, ekki á netþjóni.",
+  "Next": "Áfram",
+  "Skip setup": "Sleppa uppsetningu",
+  "Done": "Lokið",
+  "No tools, just files": "Engin verkfæri, bara skrár",
+  "Couldn't read your settings: {0}": "Ekki tókst að lesa stillingarnar þínar: {0}",
+  "Couldn't save your settings: {0}": "Ekki tókst að vista stillingarnar þínar: {0}",
+  "Open Settings": "Opna Stillingar"
+}

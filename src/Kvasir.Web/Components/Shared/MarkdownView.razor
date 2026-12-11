@@ -1,0 +1,94 @@
+@using Kvasir.Core.Publish
+@* A brief file shown the way it reads, built from the same blocks as the file itself. Every value is
+   plain text: a requester's words are never turned into markup, even when they look like Markdown. *@
+
+<div class="md-view">
+    @foreach (var block in Document.Blocks)
+    {
+        @switch (block)
+        {
+            case MarkdownHeading { Level: 1 } heading:
+                <h3>@heading.Text</h3>
+                break;
+            case MarkdownHeading { Level: 2 } heading:
+                <h4>@heading.Text</h4>
+                break;
+            case MarkdownHeading heading:
+                <h5>@heading.Text</h5>
+                break;
+            case MarkdownParagraph { Italic: true } paragraph:
+                <p><em>@paragraph.Text</em></p>
+                break;
+            case MarkdownParagraph paragraph:
+                <p>@paragraph.Text</p>
+                break;
+            case MarkdownBullets bullets:
+                <ul>
+                    @foreach (var item in bullets.Items)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+                break;
+            case MarkdownFields fields:
+                <ul class="md-fields">
+                    @foreach (var field in fields.Fields)
+                    {
+                        <li><strong>@field.Name:</strong> @field.Value</li>
+                    }
+                </ul>
+                break;
+            case MarkdownQuote quote:
+                <blockquote>
+                    @foreach (var line in quote.Lines)
+                    {
+                        <p>@line</p>
+                    }
+                </blockquote>
+                break;
+            case MarkdownDrawing drawing:
+                <p class="drawing-title"><strong>@drawing.Title</strong></p>
+                <DrawingView Drawing="drawing.Drawing.Drawing" />
+                <p><em>@drawing.Caption</em></p>
+                break;
+            case MarkdownTable table:
+                <table class="md-table">
+                    @if (table.Headers.Any(h => h.Length > 0))
+                    {
+                        <thead>
+                            <tr>
+                                @foreach (var header in table.Headers)
+                                {
+                                    <th scope="col">@header</th>
+                                }
+                            </tr>
+                        </thead>
+                    }
+                    <tbody>
+                        @foreach (var row in table.Rows)
+                        {
+                            <tr>
+                                @for (var i = 0; i < row.Count; i++)
+                                {
+                                    @if (table.BoldFirstColumn && i == 0)
+                                    {
+                                        <th scope="row">@row[i]</th>
+                                    }
+                                    else
+                                    {
+                                        <td>@row[i]</td>
+                                    }
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                break;
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public MarkdownDocument Document { get; set; } = default!;
+}

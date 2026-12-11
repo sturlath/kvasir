@@ -1,0 +1,7 @@
+{
+  "Azure AI Foundry needs a resource name and a deployment name.": "Azure AI Foundry þarf heiti tilfangs og heiti dreifingar.",
+  "The Foundry resource name isn't valid. Enter only the name: the first part of the resource's address.": "Heiti Foundry-tilfangsins er ekki gilt. Sláðu aðeins inn heitið: fyrsta hlutann af vistfangi tilfangsins.",
+  "The model declined to answer. Try rephrasing your last answer.": "Líkanið neitaði að svara. Prófaðu að orða síðasta svarið þitt öðruvísi.",
+  "Azure AI Foundry ran out of room before it wrote a reply. Try again.": "Plássið hjá Azure AI Foundry kláraðist áður en svar var skrifað. Reyndu aftur.",
+  "Azure AI Foundry sent an empty reply.": "Azure AI Foundry sendi tómt svar."
+}

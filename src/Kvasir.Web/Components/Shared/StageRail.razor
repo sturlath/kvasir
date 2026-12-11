@@ -1,0 +1,106 @@
+@using Kvasir.Web.Modules
+@inject IEnumerable<IToolConnection> Tools
+@inject IEnumerable<IExportHandover> Handovers
+
+@* The five steps. Any step can be opened at any time: the gates are advice, not locks. A feature
+   that came from someone else has one more, Plan, between Challenge and Export: the developer's
+   part. It is a view, not a stage the feature is at. When a tool the user switched on takes the
+   brief on after Export, an end marker says who that is. *@
+
+<ol class="stage-rail" aria-label="@T["Steps"]">
+    @{
+        var number = 0;
+    }
+    @foreach (var stage in Steps)
+    {
+        @if (stage == Stage.Ready && ShowPlan)
+        {
+            number++;
+            <li class="stage stage-plan stage-@(PlanHasLines ? "done" : "todo") @(ViewingPlan ? "stage-viewing" : "")" aria-current="@(ViewingPlan ? "step" : null)">
+                <button type="button" class="stage-btn" id="plan-step" @onclick="OnSelectPlan" title="@T["For the developer: how you would build it, in which steps, and what you need to ask"]">
+                    <span class="stage-num">@number</span>
+                    <span class="stage-label">@T["Plan"]</span>
+                </button>
+            </li>
+        }
+
+        number++;
+        var state = stage == Current ? "current" : (int)stage < (int)Current ? "done" : "todo";
+        <li class="stage stage-@state @(IsViewing(stage) ? "stage-viewing" : "")" aria-current="@(IsViewing(stage) ? "step" : null)">
+            <button type="button" class="stage-btn" @onclick="() => OnSelect.InvokeAsync(stage)" title="@Hint(stage)">
+                <span class="stage-num">@number</span>
+                <span class="stage-label">@(stage == Stage.Idea && PickedUp ? T.In("step", "Check") : StepName(stage))</span>
+            </button>
+        </li>
+    }
+    @foreach (var handover in _handovers)
+    {
+        <li class="stage-end">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
+            <button type="button" class="stage-end-btn" @onclick="() => OnSelect.InvokeAsync(Stage.Ready)"
+                    title="@T.Format("After Export, the brief goes to {0}. The Export step shows how to hand it over.", T.Message(handover.TakenOnBy).ToLowerInvariant())">@T.Message(handover.TakenOnBy)</button>
+        </li>
+    }
+</ol>
+
+@code {
+    private static readonly Stage[] Steps = [Stage.Idea, Stage.Interview, Stage.Gaps, Stage.Challenge, Stage.Ready];
+
+    /// <summary>The name of a step, in the language of the screen.</summary>
+    private static string StepName(Stage stage) => stage switch
+    {
+        Stage.Idea => T["Idea"],
+        Stage.Interview => T["Interview"],
+        Stage.Gaps => T["Gaps"],
+        Stage.Challenge => T["Challenge"],
+        Stage.Ready => T["Export"],
+        _ => "",
+    };
+
+    private IReadOnlyList<IExportHandover> _handovers = [];
+
+    /// <summary>The step the feature has reached.</summary>
+    [Parameter]
+    public Stage Current { get; set; }
+
+    /// <summary>The step on screen.</summary>
+    [Parameter]
+    public Stage Viewing { get; set; }
+
+    /// <summary>The feature was picked up from one that already existed, so its first step checks it.</summary>
+    [Parameter]
+    public bool PickedUp { get; set; }
+
+    [Parameter]
+    public EventCallback<Stage> OnSelect { get; set; }
+
+    /// <summary>The feature came from someone else, so it has the Plan step.</summary>
+    [Parameter]
+    public bool ShowPlan { get; set; }
+
+    /// <summary>The Plan step is on screen.</summary>
+    [Parameter]
+    public bool ViewingPlan { get; set; }
+
+    /// <summary>The developer's part holds at least one accepted line.</summary>
+    [Parameter]
+    public bool PlanHasLines { get; set; }
+
+    [Parameter]
+    public EventCallback OnSelectPlan { get; set; }
+
+    protected override async Task OnInitializedAsync() =>
+        _handovers = await ExportHandovers.AvailableAsync(Handovers, CancellationToken.None);
+
+    private bool IsViewing(Stage stage) => !ViewingPlan && stage == Viewing;
+
+    private string Hint(Stage stage) => stage switch
+    {
+        Stage.Idea => PickedUp ? T["Check whether the feature you brought still holds"] : T["Describe the idea in your own words"],
+        Stage.Interview => T["Kvasir asks, you answer, and you accept the lines for the brief"],
+        Stage.Gaps => T["Fresh readers check the brief for what is unclear or missing"],
+        Stage.Challenge => T["Critics ask the hard questions before someone else does"],
+        Stage.Ready => Tools.Any() ? T["Read or download the finished brief as files, or send it to a tool you connected"] : T["Read or download the finished brief as files"],
+        _ => "",
+    };
+}

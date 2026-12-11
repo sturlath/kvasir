@@ -1,0 +1,15 @@
+{
+  "Still empty in your plan": "Enn autt í áætluninni þinni",
+  "Ask me about {0}": "Spyrðu mig um {0}",
+  "Ask me about it": "Spyrðu mig um þetta",
+  "Kvasir asks you in the Plan step. You accept the lines as usual, then come back here. You can also export as it is.": "Kvasir spyr þig í skrefinu Áætlun. Þú samþykkir línurnar eins og venjulega og kemur svo aftur hingað. Þú getur líka flutt út eins og þetta er.",
+  "A suggested line is waiting in the brief on the right. Accept it there.": "Tillaga að línu bíður í lýsingunni hér til hægri. Samþykktu hana þar.",
+  "Kvasir is {0}…": "Kvasir er að {0}…",
+  "Have Kvasir suggest one": "Láta Kvasi leggja til línu",
+  "Details not set: {0}": "Grunnupplýsingar sem vantar: {0}",
+  "Ask me for the missing details": "Spyrðu mig um það sem vantar",
+  "or set them under Details in the brief.": "eða skráðu þær undir Grunnupplýsingar í lýsingunni.",
+  "You can also export as it is.": "Þú getur líka flutt út eins og þetta er.",
+  "Kvasir asks you in the interview and suggests lines from your answer. You accept them as usual, then come back here. You can also export as it is.": "Kvasir spyr þig í viðtalinu og leggur til línur út frá svarinu þínu. Þú samþykkir þær eins og venjulega og kemur svo aftur hingað. Þú getur líka flutt út eins og þetta er.",
+  "Kvasir asks you about these in the Plan step.": "Kvasir spyr þig um þetta í skrefinu Áætlun."
+}

@@ -1,0 +1,15 @@
+{
+  "Link to a project, file, folder, issue or merge request on gitlab.com": "Hlekkur á verkefni, skrá, möppu, issue eða merge request á gitlab.com",
+  "GitLab README": "README á GitLab",
+  "GitLab folder": "Mappa á GitLab",
+  "GitLab issue": "Issue á GitLab",
+  "GitLab merge request": "Merge request á GitLab",
+  "GitLab file": "Skrá á GitLab",
+  "Kvasir can't read that GitLab link. Paste a link to a project, a file, a folder, an issue or a merge request.": "Kvasir getur ekki lesið þennan GitLab-hlekk. Límdu inn hlekk á verkefni, skrá, möppu, issue eða merge request.",
+  "Kvasir can't read this item from GitLab. Remove it and add it again.": "Kvasir getur ekki lesið þetta af GitLab. Fjarlægðu það og bættu því við aftur.",
+  "GitLab isn't connected yet.": "GitLab er ekki tengt enn.",
+  "This source has no room for more documents.": "Í þessari heimild er ekki pláss fyrir fleiri skjöl.",
+  "That folder has no Markdown, text or code files Kvasir can read. Link to a file instead, or upload it.": "Í þessari möppu eru engar Markdown-, texta- eða kóðaskrár sem Kvasir getur lesið. Settu frekar inn hlekk á skrá eða hlaððu henni upp.",
+  "{0} is too large to read from GitLab. Download it and upload it as a file instead.": "{0} er of stór til að lesa af GitLab. Sæktu hana og hlaððu henni frekar upp sem skrá.",
+  "{0} has no text.": "{0} inniheldur engan texta."
+}

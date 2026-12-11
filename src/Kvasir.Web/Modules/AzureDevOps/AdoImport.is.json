@@ -1,0 +1,4 @@
+{
+  "That doesn't look like a link to a work item. Open the work item in Azure DevOps and copy the link from the address bar.": "Þetta lítur ekki út eins og hlekkur á verkþátt. Opnaðu verkþáttinn í Azure DevOps og afritaðu hlekkinn úr veffangastikunni.",
+  "That is in {0}, but you are connected to {1}. Kvasir only reads work items from the organisation you connected.": "Þetta er í {0}, en þú tengdist {1}. Kvasir les aðeins verkþætti úr skipulagsheildinni sem þú tengdir."
+}

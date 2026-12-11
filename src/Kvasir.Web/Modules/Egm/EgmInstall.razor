@@ -1,0 +1,52 @@
+@inject IJSRuntime JS
+
+@* How developers get EGM, from egm.dev. EGM runs in their coding agent; Kvasir installs nothing. *@
+
+<div class="install-help">
+    <p class="small">@T.Markup("Developers who don't have EGM yet install it once in their coding agent, then start a new session. See <a href=\"{0}\" target=\"_blank\" rel=\"noopener noreferrer\">egm.dev/install</a> for other agents.", InstallPage)</p>
+    @foreach (var (agent, commands) in Agents)
+    {
+        <div class="copy-head">
+            <strong class="small">@agent</strong>
+            <button class="btn btn-small" type="button" @onclick="() => CopyAsync(agent, commands)">@T["Copy commands"]</button>
+        </div>
+        <pre class="copy-text">@commands</pre>
+    }
+    <p class="small">
+        <a href="@Home" target="_blank" rel="noopener noreferrer">@T["What EGM is"]</a> ·
+        <a href="@DraftPage" target="_blank" rel="noopener noreferrer">@T["The draft step"]</a>
+        @if (_copied is not null) { <span class="muted"> · @_copied</span> }
+    </p>
+</div>
+
+@code {
+    public const string Home = "https://egm.dev";
+    public const string InstallPage = "https://egm.dev/install";
+    public const string DraftPage = "https://egm.dev/skills/egm-draft";
+
+    /// <summary>The install commands egm.dev gives, per coding agent.</summary>
+    public static readonly (string Agent, string Commands)[] Agents =
+    [
+        ("Claude Code", "claude plugin marketplace add google/elephant-goldfish-model\nclaude plugin install egm@egm"),
+        ("Codex CLI", "codex plugin marketplace add google/elephant-goldfish-model\ncodex plugin add egm@egm"),
+    ];
+
+    private string? _copied;
+
+    private async Task CopyAsync(string agent, string commands)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("kvasir.copyText", commands);
+            _copied = T.Format("Copied the {0} commands.", agent);
+        }
+        catch (JSException)
+        {
+            _copied = T["Your browser didn't allow copying. Select the commands and copy them by hand."];
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab closed.
+        }
+    }
+}

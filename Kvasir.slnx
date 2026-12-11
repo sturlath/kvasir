@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kvasir.AppHost/Kvasir.AppHost.csproj" />
+    <Project Path="src/Kvasir.ServiceDefaults/Kvasir.ServiceDefaults.csproj" />
+    <Project Path="src/Kvasir.Web/Kvasir.Web.csproj" />
+    <Project Path="src/Kvasir.Core/Kvasir.Core.csproj" />
+    <Project Path="src/Kvasir.AI/Kvasir.AI.csproj" />
+    <Project Path="src/Kvasir.Integrations/Kvasir.Integrations.csproj" />
+    <Project Path="src/Kvasir.Data/Kvasir.Data.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kvasir.Core.Tests/Kvasir.Core.Tests.csproj" />
+    <Project Path="tests/Kvasir.AI.Tests/Kvasir.AI.Tests.csproj" />
+    <Project Path="tests/Kvasir.Integrations.Tests/Kvasir.Integrations.Tests.csproj" />
+    <Project Path="tests/Kvasir.Web.Tests/Kvasir.Web.Tests.csproj" />
+    <Project Path="tests/Kvasir.Data.Tests/Kvasir.Data.Tests.csproj" />
+  </Folder>
+</Solution>

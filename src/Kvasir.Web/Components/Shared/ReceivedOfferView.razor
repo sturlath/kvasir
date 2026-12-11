@@ -1,0 +1,133 @@
+@using Kvasir.Core.Publish
+@using Kvasir.Core.Sharing
+@using Kvasir.Web.Modules
+
+@* A brief Kvasir wrote, read back from its own data: what it is about, and the two ways to take
+   it. Nothing is created until the user chooses. The brief came from a Kvasir file, or from a
+   place a module read (Offer says which). *@
+
+@{
+    var summary = BriefSummary.Of(Brief, texts: Screen);
+    var fromFile = Offer is null;
+}
+<div class="import-preview receive-preview">
+    <h3>@Brief.Title</h3>
+    @if (summary.Summary.Count == 0)
+    {
+        <p class="muted">@T.Message(BriefSummary.NoSummary)</p>
+    }
+    @foreach (var line in summary.Summary)
+    {
+        <p class="receive-summary">@line</p>
+    }
+    <dl class="facts">
+        @foreach (var fact in summary.Facts)
+        {
+            <dt>@fact.Name</dt>
+            <dd>@fact.Value</dd>
+        }
+    </dl>
+    @if (fromFile)
+    {
+        <p class="hint">@T["The name is what the sender typed. Kvasir checks that the file was not changed after it was made; it can't check who made it."]</p>
+    }
+    else
+    {
+        <p class="hint">@T["The name is what the writer typed. Kvasir reads its own data and checks that it is whole; it can't check who wrote it."]</p>
+    }
+    @if (Offer?.Note is { } note)
+    {
+        <Callout Kind="CalloutKind.Warn" Class="offer-note">@T.Message(note)</Callout>
+    }
+    <details class="received-brief">
+        <summary>@T["Read the whole brief"]</summary>
+        <MarkdownView Document="SentBriefDocument.Build(Brief)" />
+    </details>
+
+    <fieldset class="pick-up-role receive-mode">
+        <legend>@T["How do you want to take it?"]</legend>
+        @if (Offer is not { OnlyReview: true })
+        {
+            <label><input type="radio" name="@(Group)-mode" checked="@(_mode == ReceivedMode.Accepted)" @onchange="() => _mode = ReceivedMode.Accepted" /> @T["Accept it as it is"]</label>
+            <span class="hint">@(fromFile ? T["The lines stay as they are in the file, and you can't change them. Every export says they were accepted as received. You can still go through them later."] : T["The lines stay as they are, and you can't change them. Every export says they were accepted as received. You can still go through them later."])</span>
+        }
+        <label><input type="radio" name="@(Group)-mode" checked="@(_mode == ReceivedMode.Reviewed)" @onchange="() => _mode = ReceivedMode.Reviewed" /> @T["Go through it again"]</label>
+        <span class="hint">@T["Every line becomes a suggestion. Kvasir asks whether it still holds, and you accept, change or reject each line."]</span>
+    </fieldset>
+
+    @if (_mode == ReceivedMode.Accepted)
+    {
+        <button class="btn btn-primary" id="@ButtonId" disabled="@Creating" @onclick="() => OpenAsync(null)">@(Creating ? T["Opening…"] : T["Open it as it is"])</button>
+    }
+    else if (_mode == ReceivedMode.Reviewed)
+    {
+        <fieldset class="pick-up-role">
+            <legend>@T["Who is checking it?"]</legend>
+            <label><input type="radio" name="@(Group)-role" checked="@(_role == PickedUpRole.Author)" @onchange="() => _role = PickedUpRole.Author" /> @T["I asked for this feature"]</label>
+            <label><input type="radio" name="@(Group)-role" checked="@(_role == PickedUpRole.Reviewer)" @onchange="() => _role = PickedUpRole.Reviewer" /> @T["I'm checking a feature someone else asked for"]</label>
+        </fieldset>
+        @if (_role is not null)
+        {
+            <h3>@T["Context for this feature"]</h3>
+            <NewFeatureContext Title="@Brief.Title" Features="Features" Creating="Creating" OnCreate="OpenAsync" />
+        }
+    }
+    @if (fromFile)
+    {
+        <p class="hint">@T["Opening a file always makes a new feature, also when you opened the same file before."]</p>
+    }
+    else
+    {
+        <p class="hint">@T["Picking it up always makes a new feature, also when you picked it up before."]</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public SentBrief Brief { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string Checksum { get; set; } = "";
+
+    /// <summary>Set when the brief was read from a place a module knows, not from a file.</summary>
+    [Parameter]
+    public ReceivedOffer? Offer { get; set; }
+
+    /// <summary>The user's other features, for "Same context as".</summary>
+    [Parameter]
+    public IReadOnlyList<FeatureSummary> Features { get; set; } = [];
+
+    /// <summary>The user chose how to take the brief.</summary>
+    [Parameter]
+    public EventCallback<ReceiveChoice> OnOpen { get; set; }
+
+    [Parameter]
+    public bool Creating { get; set; }
+
+    /// <summary>The name of the radio groups, so two of these on one page stay apart.</summary>
+    [Parameter]
+    public string Group { get; set; } = "receive";
+
+    [Parameter]
+    public string ButtonId { get; set; } = "accept-received";
+
+    private ReceivedMode? _mode;
+    private PickedUpRole? _role;
+    private string? _shown;
+
+    protected override void OnParametersSet()
+    {
+        // Another brief was read: the choice made for the earlier one does not carry over.
+        if (!string.Equals(_shown, Checksum, StringComparison.Ordinal))
+        {
+            _shown = Checksum;
+            _mode = null;
+            _role = null;
+        }
+    }
+
+    private Task OpenAsync(IReadOnlyList<string>? sourceIds) =>
+        _mode is not { } mode || (mode == ReceivedMode.Reviewed && _role is null) || (mode == ReceivedMode.Accepted && Offer is { OnlyReview: true })
+            ? Task.CompletedTask
+            : OnOpen.InvokeAsync(new ReceiveChoice(Brief, Checksum, mode, mode == ReceivedMode.Reviewed ? _role : null, sourceIds, Offer));
+}

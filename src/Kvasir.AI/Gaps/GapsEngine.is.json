@@ -1,0 +1,11 @@
+{
+  "Your answer to {0} answered this too.": "Svar þitt við {0} svaraði þessu líka.",
+  "No AI provider is chosen yet. Open Settings and pick one.": "Engin gervigreindarþjónusta hefur verið valin enn. Opnaðu Stillingar og veldu eina.",
+  "There is no reader to run.": "Það er enginn lesandi til að keyra.",
+  "There is no design to compare with.": "Það er engin hönnun til að bera saman við.",
+  "The documents you picked are too long to read in one go. Pick fewer.": "Skjölin sem þú valdir eru of löng til að lesa í einu. Veldu færri.",
+  "Pick at least one document for the reader.": "Veldu að minnsta kosti eitt skjal fyrir lesandann.",
+  "A developer reading the brief understood it differently from what you mean.": "Forritari sem las lýsinguna skildi hana öðruvísi en þú átt við.",
+  "What did the newcomer get wrong, and what do you mean instead?": "Hvað misskildi nýi forritarinn og hvað áttu við í staðinn?",
+  "The Tester gave no verdict for this line.": "Prófarinn gaf enga niðurstöðu um þessa línu."
+}

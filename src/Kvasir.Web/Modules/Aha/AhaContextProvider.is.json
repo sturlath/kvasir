@@ -1,0 +1,9 @@
+{
+  "Link to a feature in Aha": "Hlekkur á eiginleika í Aha",
+  "Aha feature": "Eiginleiki í Aha",
+  "Kvasir can't find a feature in that Aha link. Open the feature in Aha and copy the address from the browser.": "Kvasir finnur engan eiginleika í þessum Aha-hlekk. Opnaðu eiginleikann í Aha og afritaðu slóðina úr vafranum.",
+  "Aha isn't connected yet.": "Aha er ekki tengt enn.",
+  "Kvasir can't read this item from Aha. Remove it and add it again.": "Kvasir getur ekki lesið þetta úr Aha. Fjarlægðu það og bættu því við aftur.",
+  "This source has no room for more documents.": "Í þessari heimild er ekki pláss fyrir fleiri skjöl.",
+  "That is on {0}.{1}, but you are connected to {2}.{1}. Kvasir only reads features from the account you connected.": "Þetta er á {0}.{1}, en tengingin þín er við {2}.{1}. Kvasir les aðeins eiginleika af reikningnum sem þú tengdir."
+}

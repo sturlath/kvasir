@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Late parcel alerts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { margin: 0; font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #172b4d; background: #fff; }
+.topbar { height: 44px; background: #f4f5f7; border-bottom: 1px solid #dfe1e6; display: flex; align-items: center; padding: 0 20px; gap: 10px; font-size: 13px; color: #5e6c84; }
+.topbar b { color: #172b4d; }
+.demo-note { background: #fffae6; border-bottom: 1px solid #f5e2a8; padding: 6px 20px; font-size: 12.5px; color: #5e4b00; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 32px 64px; }
+.crumbs { font-size: 13px; color: #5e6c84; } .crumbs span { margin: 0 4px; color: #a5adba; }
+h1.title { font-size: 28px; font-weight: 600; margin: 10px 0 2px; }
+.byline { font-size: 12.5px; color: #6b778c; margin: 0 0 20px; }
+h1, h2, h3 { color: #172b4d; } .page h1 { font-size: 23px; } .page h2 { font-size: 20px; margin-top: 28px; } .page h3 { font-size: 16px; }
+table { border-collapse: collapse; margin: 12px 0; width: 100%; font-size: 14px; }
+th, td { border: 1px solid #c1c7d0; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #f4f5f7; font-weight: 600; }
+.panel.info { display: flex; gap: 10px; background: #deebff; border-radius: 3px; padding: 10px 14px; margin: 12px 0; }
+.panel .icon { flex: none; width: 18px; height: 18px; border-radius: 50%; background: #0052cc; color: #fff; font: bold 12px/18px Georgia, serif; text-align: center; margin-top: 3px; }
+.panel p { margin: 2px 0; }
+sub { font-size: 10px; color: #97a0af; }
+details.expand { margin: 12px 0; } details.expand summary { cursor: pointer; color: #0052cc; font-size: 14px; }
+details.expand > div { border-left: 2px solid #dfe1e6; padding: 4px 12px; margin-top: 6px; }
+pre.code, pre { background: #f4f5f7; border: 1px solid #dfe1e6; border-radius: 3px; padding: 10px 12px; font: 12.5px/1.45 Consolas, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
+code { background: #f4f5f7; padding: 0 3px; border-radius: 3px; font-family: Consolas, Menlo, monospace; font-size: 13px; }
+blockquote { border-left: 3px solid #c1c7d0; margin: 10px 0; padding: 2px 14px; color: #42526e; }
+img { max-width: 100%; border: 1px solid #ebecf0; border-radius: 3px; background: #fff; }
+a { color: #0052cc; text-decoration: none; } a:hover { text-decoration: underline; }
+.labels span { display: inline-block; background: #ebecf0; border-radius: 3px; padding: 1px 6px; margin-right: 6px; font-size: 12px; color: #42526e; }
+.children { border-top: 1px solid #dfe1e6; margin-top: 28px; padding-top: 8px; } .children h3 { font-size: 14px; color: #5e6c84; }
+ul.tree li { margin: 4px 0; }
+</style></head>
+<body>
+<div class="topbar"><b>acme</b> · Wiki · Spaces · Planning</div>
+<div class="demo-note">An example of a page Kvasir writes, from a made-up feature. Confluence shows the same content in its own look.</div>
+<main>
+<div class="crumbs">Planning <span>/</span> Plans 2027</div>
+<h1 class="title">Late parcel alerts</h1>
+<p class="byline">By Dana Requester · version 1 · 10 Dec 2026, 22:24</p><div class="page"><p>This page was generated with Kvasir from an interview with the requester. Developers: please ask follow-up questions by @-mentioning the requester on this page. <sub>kvasirrefd692cfb19b56454fa5e7dd5e23bd4478</sub></p><table><tbody><tr><th>Status</th><td>Not planned</td></tr><tr><th>DOR level</th><td>2, missing: nothing</td></tr><tr><th>Product Manager</th><td>Pat Manager</td></tr><tr><th>Requested by</th><td>Dana Requester</td></tr></tbody></table><h2>Hypothesis</h2><p>We believe that telling recipients of late parcels first, with the new delivery day, will make them stop calling the depot. We will know it worked when the depot gets fewer than 10 such calls a day, three months after we start.</p><h2>Problem &amp; Context</h2><p>When a parcel is late, the recipient hears nothing and calls the depot to ask where it is.</p><p>Last Tuesday at the north depot, a recipient called three times about a parcel that was two days late.</p><p>On each call, the clerk had to look the parcel up on the carrier's tracking page.</p><p>The depot gets about 40 such calls a day.</p><p>The recipients are people who ordered something online.</p><p>Each call takes a clerk about five minutes, so more than three hours a day at one depot.</p><p>If the clerks didn't take these calls, they could spend that time on parcels that are really lost, and recipients would trust us more.</p><h2>Goals</h2><ul><li>Every recipient of a late parcel is told within one hour of the carrier's notice.</li></ul><h2>Acceptance Criteria / Deliverables</h2><ul><li>It is done when a recipient of a late parcel who has a phone number gets a text message. (Tester note: It doesn't say what the text must contain (the Solution Direction says the new delivery day) or how soon it must arrive, so any text at any time would pass.)</li><li>It is done when a recipient of a late parcel who has no phone number gets an e-mail. (Tester note: It doesn't say which address is used (the Solution Direction says the one on the order), what the e-mail must contain, or how soon it must arrive.)</li><li>It is done when the depot's list shows who was told and when. (Tester note: It doesn't say which list this is or which depot uses it, or whether it also shows recipients who could not be told.)</li></ul><h2>Solution Direction (requester)</h2><p>The carrier tells us a parcel is late.</p><p>We check if we have a phone number for the recipient. If we do, we send a text message with the new delivery day.</p><p>If we don't have a phone number, we send an e-mail to the address on the order.</p><p>The depot sees on a list who was told.</p><p><strong>What happens when a parcel is late</strong></p><p><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzkzLjggNDY2LjciIHdpZHRoPSIzOTMuOCIgaGVpZ2h0PSI0NjYuNyIgcm9sZT0iaW1nIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCAnU2Vnb2UgVUknLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+V2hhdCBoYXBwZW5zIHdoZW4gYSBwYXJjZWwgaXMgbGF0ZTwvdGl0bGU+PGRlZnM+PG1hcmtlciBpZD0ia3YtYXJyb3ciIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOSIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPjxwYXRoIGQ9Ik0wLDAgTDEwLDUgTDAsMTAgeiIgZmlsbD0iIzRiNTU2MyIgLz48L21hcmtlcj48L2RlZnM+PHJlY3Qgd2lkdGg9IjM5My44IiBoZWlnaHQ9IjQ2Ni43IiBmaWxsPSIjZmZmZmZmIiAvPjxwb2x5bGluZSBwb2ludHM9IjE5Ni45LDcwIDE5Ni45LDExOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGI1NTYzIiBzdHJva2Utd2lkdGg9IjEuNCIgbWFya2VyLWVuZD0idXJsKCNrdi1hcnJvdykiIC8+PHBvbHlsaW5lIHBvaW50cz0iMTk2LjksMjQ2LjcgMTE1LjIsMjk0LjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRiNTU2MyIgc3Ryb2tlLXdpZHRoPSIxLjQiIG1hcmtlci1lbmQ9InVybCgja3YtYXJyb3cpIiAvPjx0ZXh0IHg9IjE1NiIgeT0iMjY2LjciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMxZjIzMjgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBwYWludC1vcmRlcj0ic3Ryb2tlIj55ZXM8L3RleHQ+PHBvbHlsaW5lIHBvaW50cz0iMTk2LjksMjQ2LjcgMzE0LjEsMzAzLjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRiNTU2MyIgc3Ryb2tlLXdpZHRoPSIxLjQiIG1hcmtlci1lbmQ9InVybCgja3YtYXJyb3cpIiAvPjx0ZXh0IHg9IjI1NS41IiB5PSIyNzEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMxZjIzMjgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBwYWludC1vcmRlcj0ic3Ryb2tlIj5ubzwvdGV4dD48cG9seWxpbmUgcG9pbnRzPSIxMTUuMiwzNDguNyAxOTYuOSwzOTYuNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGI1NTYzIiBzdHJva2Utd2lkdGg9IjEuNCIgbWFya2VyLWVuZD0idXJsKCNrdi1hcnJvdykiIC8+PHBvbHlsaW5lIHBvaW50cz0iMzE0LjEsMzQwLjIgMTk2LjksMzk2LjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRiNTU2MyIgc3Ryb2tlLXdpZHRoPSIxLjQiIG1hcmtlci1lbmQ9InVybCgja3YtYXJyb3cpIiAvPjxyZWN0IHg9IjExOSIgeT0iMTYiIHdpZHRoPSIxNTUuOCIgaGVpZ2h0PSI1NCIgcng9IjI3IiBmaWxsPSIjZTNlY2Y2IiBzdHJva2U9IiM0YjU1NjMiIHN0cm9rZS13aWR0aD0iMS4zIiAvPjx0ZXh0IHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxZjIzMjgiPjx0c3BhbiB4PSIxOTYuOSIgeT0iMzkiPkNhcnJpZXIgdGVsbHMgdXMgYTwvdHNwYW4+PHRzcGFuIHg9IjE5Ni45IiB5PSI1NiI+cGFyY2VsIGlzIGxhdGU8L3RzcGFuPjwvdGV4dD48cG9seWdvbiBwb2ludHM9IjE5Ni45LDExOCAzMTcuOCwxODIuNCAxOTYuOSwyNDYuNyA3NiwxODIuNCIgZmlsbD0iI2ZiZWZkOSIgc3Ryb2tlPSIjNGI1NTYzIiBzdHJva2Utd2lkdGg9IjEuMyIgLz48dGV4dCB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMWYyMzI4Ij48dHNwYW4geD0iMTk2LjkiIHk9IjE2OS44Ij5EbyB3ZSBoYXZlIGEgcGhvbmU8L3RzcGFuPjx0c3BhbiB4PSIxOTYuOSIgeT0iMTg2LjgiPm51bWJlciBmb3IgdGhlPC90c3Bhbj48dHNwYW4geD0iMTk2LjkiIHk9IjIwMy44Ij5yZWNpcGllbnQ/PC90c3Bhbj48L3RleHQ+PHJlY3QgeD0iMTYiIHk9IjI5NC43IiB3aWR0aD0iMTk4LjQiIGhlaWdodD0iNTQiIHJ4PSI2IiBmaWxsPSIjZjBlZWU5IiBzdHJva2U9IiM0YjU1NjMiIHN0cm9rZS13aWR0aD0iMS4zIiAvPjx0ZXh0IHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxZjIzMjgiPjx0c3BhbiB4PSIxMTUuMiIgeT0iMzE3LjciPlNlbmQgYSB0ZXh0IG1lc3NhZ2Ugd2l0aDwvdHNwYW4+PHRzcGFuIHg9IjExNS4yIiB5PSIzMzQuNyI+dGhlIG5ldyBkZWxpdmVyeSBkYXk8L3RzcGFuPjwvdGV4dD48cmVjdCB4PSIyNTAuNCIgeT0iMzAzLjIiIHdpZHRoPSIxMjcuNCIgaGVpZ2h0PSIzNyIgcng9IjYiIGZpbGw9IiNmMGVlZTkiIHN0cm9rZT0iIzRiNTU2MyIgc3Ryb2tlLXdpZHRoPSIxLjMiIC8+PHRleHQgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFmMjMyOCI+PHRzcGFuIHg9IjMxNC4xIiB5PSIzMjYuMiI+U2VuZCBhbiBlLW1haWw8L3RzcGFuPjwvdGV4dD48cmVjdCB4PSI5Ny43IiB5PSIzOTYuNyIgd2lkdGg9IjE5OC40IiBoZWlnaHQ9IjU0IiByeD0iMjciIGZpbGw9IiNlM2VjZjYiIHN0cm9rZT0iIzRiNTU2MyIgc3Ryb2tlLXdpZHRoPSIxLjMiIC8+PHRleHQgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFmMjMyOCI+PHRzcGFuIHg9IjE5Ni45IiB5PSI0MTkuNyI+RGVwb3Qgc2VlcyBvbiBhIGxpc3Qgd2hvPC90c3Bhbj48dHNwYW4geD0iMTk2LjkiIHk9IjQzNi43Ij53YXMgdG9sZDwvdHNwYW4+PC90ZXh0Pjwvc3ZnPg==" alt="kvasir-D1-587648cbc78c.svg" /></p><p><em>Drawn by Kvasir from lines of the brief. Accepted by the requester.</em></p><ul><li>Carrier tells us a parcel is late → Do we have a phone number for the recipient?</li><li>Do we have a phone number for the recipient? → Send a text message with the new delivery day (yes)</li><li>Do we have a phone number for the recipient? → Send an e-mail (no)</li><li>Send a text message with the new delivery day → Depot sees on a list who was told</li><li>Send an e-mail → Depot sees on a list who was told</li></ul><h2>Risks &amp; Unknowns</h2><ul><li>The carrier's notice may come late or not at all.</li></ul><p><em>Not covered yet: Summary, Non-Goals, Alternatives Considered.</em></p><h2>Updates</h2><table><tbody><tr><th>When</th><th>By</th><th>Readiness</th><th>What changed</th></tr><tr><td>2026-12-10 22:24 UTC</td><td>Dana Requester</td><td>DOR 2</td><td><p>First version.</p></td></tr></tbody></table><details class="expand"><summary>Kvasir data. Kvasir needs this to pick the page up again. Please don't edit or remove it.</summary><div><pre class="code">KVASIR-BRIEF-BEGIN v4
+cypQe+1lMihMA7xDrbGeBOl/+XjzM5vUF9bWDNykPbR7ImZvcm1hdCI6NCwic2VuZGVyIjoiRGFu
+YSBSZXF1ZXN0ZXIiLCJzZW50QXQiOiIyMDI2LTEyLTEwVDIyOjI0OjA3LjMwOTA2NzErMDA6MDAi
+LCJmZWF0dXJlSWQiOiI2ZTA5ZmJkN2VhZDE0MzRkOTZkY2NiMjhmMjEzZjgxMyIsInJldmlzaW9u
+Ijo0MiwidGl0bGUiOiJMYXRlIHBhcmNlbCBhbGVydHMiLCJkZXRhaWxzIjpbeyJmaWVsZCI6InBy
+b2R1Y3QtbWFuYWdlciIsInZhbHVlIjoiUGF0IE1hbmFnZXIifSx7ImZpZWxkIjoicmVxdWVzdGVk
+LWJ5IiwidmFsdWUiOiJEYW5hIFJlcXVlc3RlciJ9XSwic2VjdGlvbnMiOlt7InNlY3Rpb24iOiJz
+dW1tYXJ5IiwibGluZXMiOltdfSx7InNlY3Rpb24iOiJoeXBvdGhlc2lzIiwibGluZXMiOlt7Imtl
+eSI6IkI3IiwidGV4dCI6IldlIGJlbGlldmUgdGhhdCB0ZWxsaW5nIHJlY2lwaWVudHMgb2YgbGF0
+ZSBwYXJjZWxzIGZpcnN0LCB3aXRoIHRoZSBuZXcgZGVsaXZlcnkgZGF5LCB3aWxsIG1ha2UgdGhl
+bSBzdG9wIGNhbGxpbmcgdGhlIGRlcG90LiBXZSB3aWxsIGtub3cgaXQgd29ya2VkIHdoZW4gdGhl
+IGRlcG90IGdldHMgZmV3ZXIgdGhhbiAxMCBzdWNoIGNhbGxzIGEgZGF5LCB0aHJlZSBtb250aHMg
+YWZ0ZXIgd2Ugc3RhcnQuIiwidGVzdGVyUGFzc2VkIjpmYWxzZX1dfSx7InNlY3Rpb24iOiJwcm9i
+bGVtIiwibGluZXMiOlt7ImtleSI6IkIxIiwidGV4dCI6IldoZW4gYSBwYXJjZWwgaXMgbGF0ZSwg
+dGhlIHJlY2lwaWVudCBoZWFycyBub3RoaW5nIGFuZCBjYWxscyB0aGUgZGVwb3QgdG8gYXNrIHdo
+ZXJlIGl0IGlzLiIsInRlc3RlclBhc3NlZCI6ZmFsc2V9LHsia2V5IjoiQjIiLCJ0ZXh0IjoiTGFz
+dCBUdWVzZGF5IGF0IHRoZSBub3J0aCBkZXBvdCwgYSByZWNpcGllbnQgY2FsbGVkIHRocmVlIHRp
+bWVzIGFib3V0IGEgcGFyY2VsIHRoYXQgd2FzIHR3byBkYXlzIGxhdGUuIiwidGVzdGVyUGFzc2Vk
+IjpmYWxzZX0seyJrZXkiOiJCMyIsInRleHQiOiJPbiBlYWNoIGNhbGwsIHRoZSBjbGVyayBoYWQg
+dG8gbG9vayB0aGUgcGFyY2VsIHVwIG9uIHRoZSBjYXJyaWVyXHUwMDI3cyB0cmFja2luZyBwYWdl
+LiIsInRlc3RlclBhc3NlZCI6ZmFsc2V9LHsia2V5IjoiQjQiLCJ0ZXh0IjoiVGhlIGRlcG90IGdl
+dHMgYWJvdXQgNDAgc3VjaCBjYWxscyBhIGRheS4iLCJ0ZXN0ZXJQYXNzZWQiOmZhbHNlfSx7Imtl
+eSI6IkI1IiwidGV4dCI6IlRoZSByZWNpcGllbnRzIGFyZSBwZW9wbGUgd2hvIG9yZGVyZWQgc29t
+ZXRoaW5nIG9ubGluZS4iLCJ0ZXN0ZXJQYXNzZWQiOmZhbHNlfSx7ImtleSI6IkI2IiwidGV4dCI6
+IkVhY2ggY2FsbCB0YWtlcyBhIGNsZXJrIGFib3V0IGZpdmUgbWludXRlcywgc28gbW9yZSB0aGFu
+IHRocmVlIGhvdXJzIGEgZGF5IGF0IG9uZSBkZXBvdC4iLCJ0ZXN0ZXJQYXNzZWQiOmZhbHNlfSx7
+ImtleSI6IkIxMiIsInRleHQiOiJJZiB0aGUgY2xlcmtzIGRpZG5cdTAwMjd0IHRha2UgdGhlc2Ug
+Y2FsbHMsIHRoZXkgY291bGQgc3BlbmQgdGhhdCB0aW1lIG9uIHBhcmNlbHMgdGhhdCBhcmUgcmVh
+bGx5IGxvc3QsIGFuZCByZWNpcGllbnRzIHdvdWxkIHRydXN0IHVzIG1vcmUuIiwidGVzdGVyUGFz
+c2VkIjpmYWxzZX1dfSx7InNlY3Rpb24iOiJmaWd1cmVzIiwibGluZXMiOltdfSx7InNlY3Rpb24i
+OiJnb2FscyIsImxpbmVzIjpbeyJrZXkiOiJCMTMiLCJ0ZXh0IjoiRXZlcnkgcmVjaXBpZW50IG9m
+IGEgbGF0ZSBwYXJjZWwgaXMgdG9sZCB3aXRoaW4gb25lIGhvdXIgb2YgdGhlIGNhcnJpZXJcdTAw
+MjdzIG5vdGljZS4iLCJ0ZXN0ZXJQYXNzZWQiOmZhbHNlfV19LHsic2VjdGlvbiI6Im5vbi1nb2Fs
+cyIsImxpbmVzIjpbXX0seyJzZWN0aW9uIjoiYWNjZXB0YW5jZSIsImxpbmVzIjpbeyJrZXkiOiJC
+MTQiLCJ0ZXh0IjoiSXQgaXMgZG9uZSB3aGVuIGEgcmVjaXBpZW50IG9mIGEgbGF0ZSBwYXJjZWwg
+d2hvIGhhcyBhIHBob25lIG51bWJlciBnZXRzIGEgdGV4dCBtZXNzYWdlLiIsInRlc3Rlck5vdGUi
+OiJJdCBkb2Vzblx1MDAyN3Qgc2F5IHdoYXQgdGhlIHRleHQgbXVzdCBjb250YWluICh0aGUgU29s
+dXRpb24gRGlyZWN0aW9uIHNheXMgdGhlIG5ldyBkZWxpdmVyeSBkYXkpIG9yIGhvdyBzb29uIGl0
+IG11c3QgYXJyaXZlLCBzbyBhbnkgdGV4dCBhdCBhbnkgdGltZSB3b3VsZCBwYXNzLiIsInRlc3Rl
+clBhc3NlZCI6ZmFsc2V9LHsia2V5IjoiQjE1IiwidGV4dCI6Ikl0IGlzIGRvbmUgd2hlbiBhIHJl
+Y2lwaWVudCBvZiBhIGxhdGUgcGFyY2VsIHdobyBoYXMgbm8gcGhvbmUgbnVtYmVyIGdldHMgYW4g
+ZS1tYWlsLiIsInRlc3Rlck5vdGUiOiJJdCBkb2Vzblx1MDAyN3Qgc2F5IHdoaWNoIGFkZHJlc3Mg
+aXMgdXNlZCAodGhlIFNvbHV0aW9uIERpcmVjdGlvbiBzYXlzIHRoZSBvbmUgb24gdGhlIG9yZGVy
+KSwgd2hhdCB0aGUgZS1tYWlsIG11c3QgY29udGFpbiwgb3IgaG93IHNvb24gaXQgbXVzdCBhcnJp
+dmUuIiwidGVzdGVyUGFzc2VkIjpmYWxzZX0seyJrZXkiOiJCMTYiLCJ0ZXh0IjoiSXQgaXMgZG9u
+ZSB3aGVuIHRoZSBkZXBvdFx1MDAyN3MgbGlzdCBzaG93cyB3aG8gd2FzIHRvbGQgYW5kIHdoZW4u
+IiwidGVzdGVyTm90ZSI6Ikl0IGRvZXNuXHUwMDI3dCBzYXkgd2hpY2ggbGlzdCB0aGlzIGlzIG9y
+IHdoaWNoIGRlcG90IHVzZXMgaXQsIG9yIHdoZXRoZXIgaXQgYWxzbyBzaG93cyByZWNpcGllbnRz
+IHdobyBjb3VsZCBub3QgYmUgdG9sZC4iLCJ0ZXN0ZXJQYXNzZWQiOmZhbHNlfV19LHsic2VjdGlv
+biI6InNvbHV0aW9uIiwibGluZXMiOlt7ImtleSI6IkI4IiwidGV4dCI6IlRoZSBjYXJyaWVyIHRl
+bGxzIHVzIGEgcGFyY2VsIGlzIGxhdGUuIiwidGVzdGVyUGFzc2VkIjpmYWxzZX0seyJrZXkiOiJC
+OSIsInRleHQiOiJXZSBjaGVjayBpZiB3ZSBoYXZlIGEgcGhvbmUgbnVtYmVyIGZvciB0aGUgcmVj
+aXBpZW50LiBJZiB3ZSBkbywgd2Ugc2VuZCBhIHRleHQgbWVzc2FnZSB3aXRoIHRoZSBuZXcgZGVs
+aXZlcnkgZGF5LiIsInRlc3RlclBhc3NlZCI6ZmFsc2V9LHsia2V5IjoiQjEwIiwidGV4dCI6Iklm
+IHdlIGRvblx1MDAyN3QgaGF2ZSBhIHBob25lIG51bWJlciwgd2Ugc2VuZCBhbiBlLW1haWwgdG8g
+dGhlIGFkZHJlc3Mgb24gdGhlIG9yZGVyLiIsInRlc3RlclBhc3NlZCI6ZmFsc2V9LHsia2V5Ijoi
+QjExIiwidGV4dCI6IlRoZSBkZXBvdCBzZWVzIG9uIGEgbGlzdCB3aG8gd2FzIHRvbGQuIiwidGVz
+dGVyUGFzc2VkIjpmYWxzZX1dfSx7InNlY3Rpb24iOiJhbHRlcm5hdGl2ZXMiLCJsaW5lcyI6W119
+LHsic2VjdGlvbiI6InJpc2tzIiwibGluZXMiOlt7ImtleSI6IkIxNyIsInRleHQiOiJUaGUgY2Fy
+cmllclx1MDAyN3Mgbm90aWNlIG1heSBjb21lIGxhdGUgb3Igbm90IGF0IGFsbC4iLCJ0ZXN0ZXJQ
+YXNzZWQiOmZhbHNlfV19LHsic2VjdGlvbiI6Im9wZW4tcXVlc3Rpb25zIiwibGluZXMiOltdfV0s
+ImNoYWxsZW5nZUxvZyI6W10sInRlY2huaWNhbE5vdGVzIjpbXSwiZG9yTGV2ZWwiOjIsIm1pc3Np
+bmciOltdLCJjaGVja2VkQnlSZXZpZXdlciI6ZmFsc2UsImhvcHMiOltdLCJ1cGRhdGVzIjpbeyJh
+dCI6IjIwMjYtMTItMTBUMjI6MjQ6MDcuMzA5MDY3MSswMDowMCIsImJ5IjoiRGFuYSBSZXF1ZXN0
+ZXIiLCJkb3JMZXZlbCI6MiwiZmlyc3QiOnRydWUsInJlcGxhY2VkIjpmYWxzZSwiYWRkZWQiOjAs
+ImNoYW5nZWQiOjAsInJlbW92ZWQiOjB9XSwicGFnZVZlcnNpb24iOjEsImRyYXdpbmdzIjpbeyJp
+ZCI6IkQxIiwia2luZCI6ImZsb3ciLCJ0aXRsZSI6IldoYXQgaGFwcGVucyB3aGVuIGEgcGFyY2Vs
+IGlzIGxhdGUiLCJzZWN0aW9uIjoic29sdXRpb24iLCJkYXRhIjp7ImJveGVzIjpbeyJpZCI6Im4x
+IiwidGV4dCI6IkNhcnJpZXIgdGVsbHMgdXMgYSBwYXJjZWwgaXMgbGF0ZSIsInNoYXBlIjoiZW5k
+In0seyJpZCI6Im4yIiwidGV4dCI6IkRvIHdlIGhhdmUgYSBwaG9uZSBudW1iZXIgZm9yIHRoZSBy
+ZWNpcGllbnQ/Iiwic2hhcGUiOiJkZWNpc2lvbiJ9LHsiaWQiOiJuMyIsInRleHQiOiJTZW5kIGEg
+dGV4dCBtZXNzYWdlIHdpdGggdGhlIG5ldyBkZWxpdmVyeSBkYXkiLCJzaGFwZSI6InN0ZXAifSx7
+ImlkIjoibjQiLCJ0ZXh0IjoiU2VuZCBhbiBlLW1haWwiLCJzaGFwZSI6InN0ZXAifSx7ImlkIjoi
+bjUiLCJ0ZXh0IjoiRGVwb3Qgc2VlcyBvbiBhIGxpc3Qgd2hvIHdhcyB0b2xkIiwic2hhcGUiOiJl
+bmQifV0sImFycm93cyI6W3siZnJvbSI6Im4xIiwidG8iOiJuMiJ9LHsiZnJvbSI6Im4yIiwidG8i
+OiJuMyIsImxhYmVsIjoieWVzIn0seyJmcm9tIjoibjIiLCJ0byI6Im40IiwibGFiZWwiOiJubyJ9
+LHsiZnJvbSI6Im4zIiwidG8iOiJuNSJ9LHsiZnJvbSI6Im40IiwidG8iOiJuNSJ9XX0sImxpbmVz
+IjpbIkI4IiwiQjkiLCJCMTAiLCJCMTEiXSwib3V0T2ZEYXRlIjpmYWxzZX1dfQ==
+KVASIR-BRIEF-END</pre></div></details></div><p class="labels"><span>kvasir-d692cfb19b56454fa5e7dd5e23bd4478</span></p>
+</main>
+</body></html>

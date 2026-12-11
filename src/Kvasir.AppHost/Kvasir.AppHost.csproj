@@ -1,0 +1,16 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>kvasir-apphost-0b5f2d8e</UserSecretsId>
+    <!-- Business users run 'dotnet run' without the Aspire CLI, so the AppHost takes the dashboard
+         and orchestrator from NuGet packages (AspireUseCliBundle=false, the SDK default).
+         ASPIRE010 only points out that the CLI bundle is not used. -->
+    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kvasir.Web\Kvasir.Web.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+{
+  "That page holds a developers' design that Kvasir put in Confluence. Kvasir doesn't read it as context.": "Þessi síða geymir hönnun forritara sem Kvasir setti í Confluence. Kvasir les hana ekki sem samhengi.",
+  "Link to a Confluence page or folder": "Hlekkur á síðu eða möppu í Confluence",
+  "with every page under it": "með öllum síðum undir henni",
+  "Confluence pages": "Confluence-síður",
+  "Confluence page": "Confluence-síða",
+  "Kvasir can't find a page or folder in that link. Open it in Confluence and copy the address from the browser.": "Kvasir finnur enga síðu eða möppu í þessum hlekk. Opnaðu hann í Confluence og afritaðu slóðina úr vafranum.",
+  "Confluence isn't connected yet. Open Settings and enter your Confluence site, email and API token.": "Confluence er ekki tengt enn. Opnaðu Stillingar og sláðu inn Confluence-vefsvæðið þitt, netfang og API-tóka.",
+  "Kvasir can't read this item from Confluence.": "Kvasir getur ekki lesið þetta úr Confluence.",
+  "Confluence isn't connected yet.": "Confluence er ekki tengt enn.",
+  "Kvasir doesn't know which Confluence site this came from. Remove it and add it again.": "Kvasir veit ekki af hvaða Confluence-vefsvæði þetta kom. Fjarlægðu það og bættu því við aftur.",
+  "Confluence has no page or folder there that you can open.": "Þar er engin síða eða mappa í Confluence sem þú getur opnað.",
+  "This source has no room for more documents.": "Í þessari heimild er ekki pláss fyrir fleiri skjöl.",
+  "Confluence has no page there that you can open.": "Þar er engin síða í Confluence sem þú getur opnað.",
+  "That is on {0}.{1}, but you are connected to {2}.{1}. Kvasir only reads Confluence pages from the site you are connected to.": "Þetta er á {0}.{1}, en tengingin þín er við {2}.{1}. Kvasir les aðeins Confluence-síður af vefsvæðinu sem þú tengdist."
+}

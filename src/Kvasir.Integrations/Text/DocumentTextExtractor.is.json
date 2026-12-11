@@ -1,0 +1,7 @@
+{
+  "Kvasir can't read this kind of file. Use a text, Markdown, Word, PDF or code file, or paste the text instead.": "Kvasir getur ekki lesið svona skrá. Notaðu texta-, Markdown-, Word-, PDF- eða kóðaskrá, eða límdu textann inn í staðinn.",
+  "Reading this file took too long. Try a smaller file, or paste the text instead.": "Það tók of langan tíma að lesa þessa skrá. Prófaðu minni skrá eða límdu textann inn í staðinn.",
+  "This PDF is protected with a password, so Kvasir can't read it. Save a copy without the password, or paste the text instead.": "Þessi PDF-skrá er varin með lykilorði, svo Kvasir getur ekki lesið hana. Vistaðu afrit án lykilorðs eða límdu textann inn í staðinn.",
+  "Kvasir couldn't read this file. It may be damaged or not really the kind of file its name says. Try saving it again, or paste the text instead.": "Kvasir gat ekki lesið þessa skrá. Hún gæti verið skemmd eða önnur tegund skrár en nafnið segir til um. Prófaðu að vista hana aftur eða límdu textann inn í staðinn.",
+  "This document unpacks into far more than Kvasir reads. Try a smaller file, or paste the part that matters.": "Þetta skjal verður miklu stærra en Kvasir les þegar það er opnað. Prófaðu minni skrá eða límdu inn þann hluta sem skiptir máli."
+}

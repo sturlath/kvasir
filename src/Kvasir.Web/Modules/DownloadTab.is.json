@@ -1,0 +1,8 @@
+{
+  "Kvasir also keeps these files up to date in the feature's folder: <code>{0}</code>": "Kvasir heldur þessum skrám líka uppfærðum í möppu eiginleikans: <code>{0}</code>",
+  "Drawings": "Teikningar",
+  "The files above link to each picture as <code>drawings/D1.svg</code>. Put the pictures in a folder named <code>drawings</code> beside a file, and it shows them.": "Skrárnar hér fyrir ofan vísa á hverja mynd sem <code>drawings/D1.svg</code>. Settu myndirnar í möppu sem heitir <code>drawings</code> við hliðina á skrá, þá sýnir hún þær.",
+  "Copy with formatting": "Afrita með sniði",
+  "As Markdown, for a file or a tool that reads Markdown": "Sem Markdown, fyrir skrá eða tól sem les Markdown",
+  "With headings, lists and tables, for an email, a chat or a document": "Með fyrirsögnum, listum og töflum, fyrir tölvupóst, spjall eða skjal"
+}

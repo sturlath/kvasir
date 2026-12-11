@@ -1,0 +1,8 @@
+{
+  "Install Claude Code (https://claude.com/claude-code), then restart Kvasir.": "Settu upp Claude Code (https://claude.com/claude-code) og endurræstu svo Kvasi.",
+  "Open a terminal, type 'claude', and sign in with your Claude account.": "Opnaðu skipanalínu, sláðu inn „claude“ og skráðu þig inn með Claude-aðganginum þínum.",
+  "Kvasir brings its own Copilot runtime, but you sign in once with GitHub Copilot CLI: install it (winget install GitHub.Copilot), type 'copilot' in a terminal and use /login.": "Kvasir kemur með sitt eigið Copilot-keyrsluumhverfi, en þú skráir þig inn einu sinni með GitHub Copilot CLI: settu það upp (winget install GitHub.Copilot), sláðu inn „copilot“ í skipanalínu og notaðu /login.",
+  "Kvasir's Copilot runtime is missing. Rebuild Kvasir, then restart it.": "Copilot-keyrsluumhverfi Kvasis vantar. Byggðu Kvasi aftur og endurræstu hann svo.",
+  "Enter the Foundry resource and deployment names below.": "Sláðu inn heiti Foundry-tilfangsins og dreifingarinnar hér fyrir neðan.",
+  "Open a terminal and run 'az login', then check again.": "Opnaðu skipanalínu, keyrðu „az login“ og athugaðu svo aftur."
+}

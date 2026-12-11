@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kvasir.Core.Tests" />
+  </ItemGroup>
+
+  <!-- Kvasir's own texts in Icelandic: English text to Icelandic text. See Text/Texts.cs. -->
+  <ItemGroup>
+    <EmbeddedResource Include="**\*.is.json" Exclude="bin\**;obj\**" WithCulture="false" />
+  </ItemGroup>
+
+</Project>

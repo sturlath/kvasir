@@ -1,0 +1,81 @@
+@using Kvasir.Core.Context
+
+@* The feature's context line: what it reads, and the panel where that is managed. *@
+
+@if (Workspace.Session is { } session)
+{
+    var context = Workspace.Context;
+    <div class="context-control">
+        <span class="muted small">
+            @T.Format("Context: {0}", Summary(session, context))
+        </span>
+        <button class="link-btn" aria-expanded="@(_open ? "true" : "false")" @onclick="ToggleAsync">@(_open ? T["Close"] : T["Manage"])</button>
+        @if (context.LeftOut.Count > 0 || context.DuplicateIds.Count > 0)
+        {
+            <span class="small warn-text" title="@Problems(context)">@T["Some notes are not read on every turn."]</span>
+        }
+        @if (_open)
+        {
+            <FeatureContextPanel Workspace="Workspace" />
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    private bool _open;
+
+    private static string Summary(FeatureSession session, FeatureContext context)
+    {
+        if (session.ContextSourceIds.Count == 0)
+        {
+            return T.In("context", "none");
+        }
+
+        // Counted from the sources that still exist; one that was deleted is no longer used.
+        var notes = context.Sources.Count(s => s.Source.IsNotes);
+        var other = context.Sources.Count - notes;
+        var parts = new List<string>();
+        if (notes > 0)
+        {
+            parts.Add(notes == 1 ? T["reference notes"] : T.Format("{0} sets of reference notes", notes));
+        }
+
+        if (other > 0)
+        {
+            parts.Add(notes > 0
+                ? T.Count(other, "{0} other source", "{0} other sources")
+                : T.Count(other, "{0} source", "{0} sources"));
+        }
+
+        return parts.Count == 0 ? T.In("context", "none") : string.Join(" + ", parts);
+    }
+
+    private static string Problems(FeatureContext context)
+    {
+        var parts = new List<string>();
+        if (context.LeftOut.Count > 0)
+        {
+            parts.Add(T.Format("Too long to read on every turn: {0}.", string.Join("; ", context.LeftOut)));
+        }
+
+        if (context.DuplicateIds.Count > 0)
+        {
+            parts.Add(T.Format("Ids that stand for more than one note: {0}.", string.Join(", ", context.DuplicateIds)));
+        }
+
+        return string.Join(" ", parts);
+    }
+
+    private async Task ToggleAsync()
+    {
+        _open = !_open;
+        if (_open)
+        {
+            // Another feature's panel may have changed a source this one reads.
+            await Workspace.RefreshContextAsync();
+        }
+    }
+}

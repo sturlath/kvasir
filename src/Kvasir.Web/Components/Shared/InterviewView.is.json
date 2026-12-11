@@ -1,0 +1,19 @@
+{
+  "Interview": "Viðtal",
+  "Your idea": "Hugmyndin þín",
+  "Check the feature": "Athuga eiginleikann",
+  "Kvasir asks one question at a time. Your answers become suggested lines in the brief on the right. <strong>A line counts only when you accept it.</strong>": "Kvasir spyr einnar spurningar í einu. Svörin þín verða að tillögum að línum í lýsingunni hér til hægri. <strong>Lína gildir ekki fyrr en þú samþykkir hana.</strong>",
+  "You": "Þú",
+  "working": "vinna",
+  "The fresh readers have what they need: the basics and all four planning parts. More interview questions add little now. Find gaps when you're ready.": "Nýju lesendurnir hafa það sem þeir þurfa: það helsta og öll fjögur grunnatriðin. Fleiri viðtalsspurningar bæta litlu við núna. Smelltu á Finna eyður þegar þú vilt.",
+  "The basics are covered (DOR {0}). You can keep talking to sharpen the brief, or let fresh readers look for what is still unclear.": "Það helsta er komið (DOR {0}). Þú getur haldið áfram að spjalla til að skerpa á lýsingunni, eða látið nýja lesendur leita að því sem er enn óljóst.",
+  "Find gaps →": "Finna eyður →",
+  "You asked about a part of the brief that was still empty. Answer here and accept the lines on the right, then go back.": "Þú spurðir um hluta af lýsingunni sem var enn tómur. Svaraðu hér og samþykktu línurnar hér til hægri, og farðu svo til baka.",
+  "Back to Export →": "Til baka í Útflutning →",
+  "Your answer": "Svarið þitt",
+  "Type your answer, in any language. Ctrl+Enter sends.": "Skrifaðu svarið þitt, á hvaða tungumáli sem er. Ctrl+Enter sendir.",
+  "Becomes an open question": "Verður að opinni spurningu",
+  "“I don't know” becomes an open question for the team. “Skip for now” leaves the question without an answer.": "„Ég veit það ekki“ verður að opinni spurningu fyrir teymið. „Sleppa í bili“ skilur spurninguna eftir ósvaraða.",
+  "{0} new suggestion is waiting on the right, to accept, edit or reject.": "{0} ný tillaga bíður hér til hægri: samþykktu, breyttu eða hafnaðu.",
+  "{0} new suggestions are waiting on the right, to accept, edit or reject.": "{0} nýjar tillögur bíða hér til hægri: samþykktu, breyttu eða hafnaðu."
+}

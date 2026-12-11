@@ -1,0 +1,33 @@
+@* DOR level as three steps (0, 1, 2) plus the next missing item, and how many of the four planning parts are there. *@
+
+<div class="readiness @(Compact ? "readiness-compact" : "")" aria-label="@T.Format("Readiness: DOR {0} of 2", Readiness.DorLevel)">
+    <div class="dor-steps">
+        @for (var level = 1; level <= 2; level++)
+        {
+            <span class="dor-step @(Readiness.DorLevel >= level ? "done" : "")" title="DOR @level"></span>
+        }
+        <span class="dor-label">DOR @Readiness.DorLevel</span>
+        @if (!Compact)
+        {
+            <span class="kickoff" title="@(Readiness.KickoffMissing.Count == 0 ? T["Planning parts: goals, non-goals, risks, deliverables. All are there."] : T.Format("Planning parts: goals, non-goals, risks, deliverables. Still missing: {0}.", string.Join(", ", Readiness.KickoffMissing)))">@T.Format("Planning parts {0}/{1}", Readiness.KickoffCoverage, Readiness.KickoffTotal)</span>
+        }
+    </div>
+    @if (!Compact && Readiness.MissingForNextLevel.Count > 0)
+    {
+        <div class="dor-next">@(Readiness.MissingForNextLevel.Count > 1
+            ? T.Format("For DOR {0}: {1} (+{2} more)", Readiness.DorLevel + 1, T.Message(Readiness.MissingForNextLevel[0]), Readiness.MissingForNextLevel.Count - 1)
+            : T.Format("For DOR {0}: {1}", Readiness.DorLevel + 1, T.Message(Readiness.MissingForNextLevel[0])))</div>
+    }
+    else if (!Compact)
+    {
+        <div class="dor-next">@T["Ready for developers (DOR 2)."]</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Readiness Readiness { get; set; } = default!;
+
+    [Parameter]
+    public bool Compact { get; set; }
+}

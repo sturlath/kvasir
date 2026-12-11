@@ -1,0 +1,52 @@
+@using Kvasir.Web.Modules
+@inject IEnumerable<IToolConnection> Connections
+@inject IUserSettingsStore SettingsStore
+
+@* A tool's own connect panel, where the user chose to share a brief through that tool. It is the
+   same panel as in Settings and saves the same settings; a key or token stays in this browser.
+   Showing it sends nothing: the panel calls the tool only on its own "Save and check". *@
+
+@if (_connection is { } connection && _settings is { } settings)
+{
+    <div class="panel connect-in-place">
+        <p class="hint">@T.Format("Connect {0} once to use it here. A key or token you enter is kept encrypted in this browser, not on a server. You can change it later in Settings.", connection.Name)</p>
+        <DynamicComponent @key="connection.Id" Type="connection.Panel" Parameters="Parameters(settings)" />
+    </div>
+}
+else if (_problem is not null)
+{
+    <div class="alert alert-error" role="alert">@_problem</div>
+}
+
+@code {
+    /// <summary>The <see cref="IToolConnection.Id"/> of the tool to connect.</summary>
+    [Parameter, EditorRequired]
+    public string ConnectionId { get; set; } = "";
+
+    /// <summary>Raised once the panel's own check reached the tool and it answered.</summary>
+    [Parameter]
+    public EventCallback Connected { get; set; }
+
+    private IToolConnection? _connection;
+    private KvasirSettings? _settings;
+    private string? _problem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _connection = Connections.FirstOrDefault(c => string.Equals(c.Id, ConnectionId, StringComparison.Ordinal));
+        try
+        {
+            _settings = await SettingsStore.LoadAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _problem = T.Format("Couldn't read your settings: {0}", T.Message(ex.Message));
+        }
+    }
+
+    private Dictionary<string, object> Parameters(KvasirSettings settings) => new()
+    {
+        [nameof(ConnectionPanelBase.Settings)] = settings,
+        [nameof(ConnectionPanelBase.Checked)] = EventCallback.Factory.Create(this, () => Connected.InvokeAsync()),
+    };
+}

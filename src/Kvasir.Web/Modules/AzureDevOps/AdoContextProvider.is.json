@@ -1,0 +1,9 @@
+{
+  "Link to a work item in Azure DevOps": "Hlekkur á verkþátt í Azure DevOps",
+  "Azure DevOps work item": "Verkþáttur í Azure DevOps",
+  "Kvasir reads work items from Azure DevOps. Open the work item and copy the link from the address bar, or save the page as a file and upload it.": "Kvasir les verkþætti úr Azure DevOps. Opnaðu verkþáttinn og afritaðu hlekkinn úr veffangastikunni, eða vistaðu síðuna sem skrá og hlaððu henni upp.",
+  "Azure DevOps isn't connected yet.": "Azure DevOps er ekki tengt enn.",
+  "Kvasir can't read this item from Azure DevOps. Remove it and add it again.": "Kvasir getur ekki lesið þetta úr Azure DevOps. Fjarlægðu það og bættu því við aftur.",
+  "This source has no room for more documents.": "Í þessari heimild er ekki pláss fyrir fleiri skjöl.",
+  "That is in {0}, but you are connected to {1}. Kvasir only reads work items from the organisation you connected.": "Þetta er í {0}, en þú tengdist {1}. Kvasir les aðeins verkþætti úr skipulagsheildinni sem þú tengdir."
+}

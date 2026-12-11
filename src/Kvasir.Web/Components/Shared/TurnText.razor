@@ -1,0 +1,42 @@
+@* The words of one turn in a conversation. The question Kvasir asks stands apart from what it says
+   before it, so the requester sees at a glance what to answer. *@
+
+@{
+    var (lead, question) = Split(Turn);
+}
+<div class="turn-text">@if (lead.Length > 0)
+    {<span class="turn-lead">@lead</span>}@if (question is not null)
+    {<span class="turn-question">@question</span>}</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ConversationTurn Turn { get; set; } = default!;
+
+    /// <summary>
+    /// What a turn says before its question, and the question. The question is the one the turn kept;
+    /// for a Kvasir turn saved before turns kept it, the last of several paragraphs when it asks something
+    /// (a question can end with a request, such as "Give an example."), or a whole turn that ends with a
+    /// question mark.
+    /// A requester's turn and a turn that asks nothing have no question.
+    /// </summary>
+    public static (string Lead, string? Question) Split(ConversationTurn turn)
+    {
+        ArgumentNullException.ThrowIfNull(turn);
+        var text = turn.Text.TrimEnd();
+        if (turn.Role != TurnRole.Kvasir)
+        {
+            return (text, null);
+        }
+
+        if (!string.IsNullOrWhiteSpace(turn.Question))
+        {
+            var kept = turn.Question.Trim();
+            return text.EndsWith(kept, StringComparison.Ordinal) ? (text[..^kept.Length].TrimEnd(), kept) : (text, null);
+        }
+
+        var cut = text.LastIndexOf("\n\n", StringComparison.Ordinal);
+        var last = (cut < 0 ? text : text[(cut + 2)..]).Trim();
+        var asks = cut < 0 ? last.EndsWith('?') : last.Contains('?', StringComparison.Ordinal);
+        return asks ? (cut < 0 ? "" : text[..cut].TrimEnd(), last) : (text, null);
+    }
+}

@@ -1,0 +1,72 @@
+@* The code reader: a developer who reads code the requester picked, beside the brief. It never runs
+   with the other readers. It reads only the documents ticked here, from the feature's own sources,
+   and only on the press below. What it asks is a finding like any other. *@
+
+@if (Workspace.Session is not null && Workspace.ReadableDocuments is { Count: > 0 } documents)
+{
+    <details class="panel code-reader">
+        <summary>
+            <strong>@T["Ask a developer to read code (optional)"]</strong>
+            <span class="hint">@T["For when what is built today matters to the idea."]</span>
+        </summary>
+        <div>
+            <p class="hint">@T["Tick the files the developer should read. They come from this feature's context: add code files there, by upload or by a link to a file or folder. Kvasir reads only what you tick, and only when you press the button."]</p>
+            <ul class="code-documents">
+                @foreach (var document in documents)
+                {
+                    var key = Stable(document);
+                    <li>
+                        <label>
+                            <input type="checkbox" checked="@_picked.Contains(key)" @onchange="e => Pick(key, e.Value is true)" />
+                            @document.Document.Title <span class="muted small">@document.Source.Name</span>
+                        </label>
+                    </li>
+                }
+            </ul>
+            <label class="code-look-for">
+                <span>@T["What should the developer look for? (optional)"]</span>
+                <input type="text" maxlength="300" @bind="_lookFor" @bind:event="oninput" placeholder="@T["For example: how the pickup date is worked out today"]" />
+            </label>
+            <div class="item-actions-left">
+                <button class="btn btn-small btn-primary" disabled="@(Workspace.Busy || Picked(documents).Count == 0)" @onclick="ReadAsync">@T["Read the code and the brief"]</button>
+                <span class="hint">@T.Count(Picked(documents).Count, "{0} file ticked.", "{0} files ticked.")</span>
+            </div>
+            @if (Workspace.CodeLeftOut is { Count: > 0 } leftOut)
+            {
+                <p class="warn-text small">@T.Format("Left out for lack of room: {0}. Tick fewer files to have them read.", string.Join(", ", leftOut))</p>
+            }
+        </div>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    /// <summary>
+    /// What is ticked, by source id and document key: a document's place in the list (S1/D3) moves
+    /// when the feature's sources change, and a tick must never move to another document with it.
+    /// </summary>
+    private readonly HashSet<string> _picked = new(StringComparer.Ordinal);
+    private string _lookFor = "";
+
+    private void Pick(string key, bool on)
+    {
+        if (on)
+        {
+            _picked.Add(key);
+        }
+        else
+        {
+            _picked.Remove(key);
+        }
+    }
+
+    private static string Stable(Kvasir.Core.Context.LookupDocument document) => Kvasir.AI.Gaps.GapsEngine.CodeKey(document);
+
+    /// <summary>The ticked documents that are still in the list.</summary>
+    private List<string> Picked(IReadOnlyList<Kvasir.Core.Context.LookupDocument> documents) =>
+        [.. documents.Select(Stable).Where(_picked.Contains)];
+
+    private Task ReadAsync() => Workspace.CheckCodeAsync(Picked(Workspace.ReadableDocuments), _lookFor);
+}

@@ -1,0 +1,21 @@
+@* What went wrong in the last step, with "Try again" when the step can be repeated as it was. *@
+
+@if (Workspace.Error is { } error)
+{
+    <div class="alert alert-error" role="alert">
+        <span>@T.Message(error)</span>
+        @if (error.Contains("Settings", StringComparison.Ordinal) || T.Message(error).Contains(T["Settings"], StringComparison.Ordinal))
+        {
+            <a href="/settings">@T["Open Settings"]</a>
+        }
+        @if (Workspace.CanRetry)
+        {
+            <button class="btn btn-small" disabled="@Workspace.Busy" @onclick="Workspace.RetryAsync">@T["Try again"]</button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+}

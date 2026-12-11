@@ -1,0 +1,60 @@
+@* Says where a feature came from when it was opened from a Kvasir file, and, while the brief is
+   accepted as it is, offers to go through it again. That is one way: the lines become suggestions. *@
+
+@if (Workspace.Session is { Received: { } received } session)
+{
+    @if (session.IsAcceptedAsReceived)
+    {
+        <div class="panel received-notice" role="note">
+            <p>@T.Markup("<strong>Received from {0}.</strong> A Kvasir file exported {1}. You accepted it as it is on {2}, so its lines are locked: they stay as they were confirmed there, and every export says so.", received.Sender, ConfirmedBrief.Day(received.SentAt), ConfirmedBrief.Day(received.OpenedAt))</p>
+            @if (_choosing)
+            {
+                <fieldset class="pick-up-role">
+                    <legend>@T["Who is checking it?"]</legend>
+                    <label><input type="radio" name="reopen-role" checked="@(_role == PickedUpRole.Author)" @onchange="() => _role = PickedUpRole.Author" /> @T["I asked for this feature"]</label>
+                    <label><input type="radio" name="reopen-role" checked="@(_role == PickedUpRole.Reviewer)" @onchange="() => _role = PickedUpRole.Reviewer" /> @T["I'm checking a feature someone else asked for"]</label>
+                </fieldset>
+                <p class="hint">@T["Every received line becomes a suggestion, and Kvasir asks whether it still holds. You accept, change or reject each one. This can't be turned back: to have the brief as it was received again, open the file once more."]</p>
+                <div class="item-actions">
+                    <button class="btn btn-primary btn-small" id="reopen-received" disabled="@(Workspace.Busy || _role is null)" @onclick="ReopenAsync">@T["Go through it again"]</button>
+                    <button class="btn btn-small" @onclick="() => _choosing = false">@T["Cancel"]</button>
+                </div>
+            }
+            else
+            {
+                <button class="link-btn" id="start-reopen" disabled="@Workspace.Busy" @onclick="() => _choosing = true">@T["Go through it again"]</button>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="muted small received-notice" role="note">@T.Format("Started from a Kvasir file {0} exported {1}. You are going through it again: only the lines you accept here are exported.", received.Sender, ConfirmedBrief.Day(received.SentAt))</p>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    /// <summary>The brief was opened for checking: the page shows the conversation and starts the first turn.</summary>
+    [Parameter]
+    public EventCallback OnReopened { get; set; }
+
+    private bool _choosing;
+    private PickedUpRole? _role;
+
+    private async Task ReopenAsync()
+    {
+        if (_role is not { } role)
+        {
+            return;
+        }
+
+        await Workspace.ReopenReceivedAsync(role);
+        _choosing = false;
+        if (Workspace.Session is { Received.Mode: ReceivedMode.Reviewed })
+        {
+            await OnReopened.InvokeAsync();
+        }
+    }
+}

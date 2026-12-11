@@ -1,0 +1,9 @@
+{
+  "<strong>Received from {0}.</strong> A Kvasir file exported {1}. You accepted it as it is on {2}, so its lines are locked: they stay as they were confirmed there, and every export says so.": "<strong>Móttekin frá {0}.</strong> Kvasis-skrá sem var flutt út {1}. Þú samþykktir hana óbreytta {2}, svo línurnar eru læstar: þær haldast eins og þær voru staðfestar þar, og það kemur fram í öllu sem er flutt út.",
+  "Who is checking it?": "Hver fer yfir þetta?",
+  "I asked for this feature": "Ég bað um þennan eiginleika",
+  "I'm checking a feature someone else asked for": "Ég er að fara yfir eiginleika sem einhver annar bað um",
+  "Every received line becomes a suggestion, and Kvasir asks whether it still holds. You accept, change or reject each one. This can't be turned back: to have the brief as it was received again, open the file once more.": "Hver móttekin lína verður að tillögu og Kvasir spyr hvort hún eigi enn við. Þú samþykkir, breytir eða hafnar hverri og einni. Þetta er ekki hægt að afturkalla: til að fá lýsinguna aftur eins og hún barst skaltu opna skrána einu sinni enn.",
+  "Go through it again": "Fara yfir hana aftur",
+  "Started from a Kvasir file {0} exported {1}. You are going through it again: only the lines you accept here are exported.": "Byrjað út frá Kvasis-skrá sem {0} flutti út {1}. Þú ert að fara yfir hana aftur: aðeins línurnar sem þú samþykkir hér eru fluttar út."
+}

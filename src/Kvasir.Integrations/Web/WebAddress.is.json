@@ -1,0 +1,7 @@
+{
+  "Paste a link first.": "Límdu fyrst inn hlekk.",
+  "That isn't a link Kvasir can read. Paste the whole link from your browser.": "Þetta er ekki hlekkur sem Kvasir getur lesið. Límdu inn allan hlekkinn úr vafranum þínum.",
+  "Kvasir reads links that start with https://. Anything else you can upload as a file.": "Kvasir les hlekki sem byrja á https://. Öllu öðru getur þú hlaðið upp sem skrá.",
+  "Kvasir only reads ordinary https links, without a port number or a sign-in in them.": "Kvasir les aðeins venjulega https-hlekki, án gáttarnúmers og án innskráningar í hlekknum.",
+  "Kvasir only reads public web pages, not pages on this computer or on a private network. Upload the page as a file instead.": "Kvasir les aðeins opinberar vefsíður, ekki síður á þessari tölvu eða á einkaneti. Hlaððu síðunni upp sem skrá í staðinn."
+}

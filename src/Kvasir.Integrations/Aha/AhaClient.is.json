@@ -1,0 +1,7 @@
+{
+  "Aha isn't set up yet. Enter your Aha site name and API key in Settings.": "Aha hefur ekki verið sett upp enn. Sláðu inn heiti Aha-vefsvæðisins þíns og API-lykil í Stillingum.",
+  "The Aha site name isn't right. In Settings, enter the first part of your Aha address, for example \"acme\" for acme.aha.io.": "Heiti Aha-vefsvæðisins er ekki rétt. Sláðu inn í Stillingum fyrsta hlutann af Aha-vistfanginu þínu, til dæmis „acme“ fyrir acme.aha.io.",
+  "Aha didn't accept the API key. Create a new key in Aha under Settings → Personal → Developer and enter it in Settings.": "Aha samþykkti ekki API-lykilinn. Búðu til nýjan lykil í Aha undir Settings → Personal → Developer og sláðu hann inn í Stillingum.",
+  "That doesn't look like an Aha feature number. It should look like APP-123.": "Þetta lítur ekki út eins og númer eiginleika í Aha. Það ætti að líta út eins og APP-123.",
+  "The Aha API key doesn't look right. Copy it again from Aha under Settings → Personal → Developer and enter it in Settings.": "API-lykillinn fyrir Aha virðist ekki vera réttur. Afritaðu hann aftur úr Aha undir Settings → Personal → Developer og sláðu hann inn í Stillingum."
+}

@@ -1,0 +1,11 @@
+{
+  "GitLab isn't connected yet. Open Settings and enter a GitLab token.": "GitLab er ekki tengt enn. Opnaðu Stillingar og sláðu inn GitLab-tóka.",
+  "Kvasir only reads from gitlab.com.": "Kvasir les aðeins af gitlab.com.",
+  "GitLab didn't accept the token. Create a new one on gitlab.com under Edit profile → Access tokens, with the read_api scope, and enter it in Settings.": "GitLab samþykkti ekki tókann. Búðu til nýjan á gitlab.com undir Edit profile → Access tokens, með heimildinni read_api, og sláðu hann inn í Stillingum.",
+  "GitLab says that has moved, for example because the project was renamed. Open it on gitlab.com and paste the link from there.": "GitLab segir að þetta hafi verið fært, til dæmis vegna þess að verkefnið fékk nýtt nafn. Opnaðu það á gitlab.com og límdu inn hlekkinn þaðan.",
+  "That doesn't look like an issue or merge request number.": "Þetta lítur ekki út eins og númer á issue eða merge request.",
+  "That link is to a folder, not a file.": "Þessi hlekkur vísar á möppu, ekki skrá.",
+  "That isn't a GitLab project Kvasir can read.": "Þetta er ekki GitLab-verkefni sem Kvasir getur lesið.",
+  "That isn't a place in a GitLab project Kvasir can read.": "Þetta er ekki staður í GitLab-verkefni sem Kvasir getur lesið.",
+  "The GitLab token doesn't look right. Copy it again from gitlab.com and enter it in Settings.": "GitLab-tókinn virðist ekki vera réttur. Afritaðu hann aftur af gitlab.com og sláðu hann inn í Stillingum."
+}

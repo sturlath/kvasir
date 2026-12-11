@@ -1,0 +1,56 @@
+@inject IJSRuntime JS
+
+@* Light, dark or what the computer asks for. Kept in this browser and applied at once. *@
+
+<fieldset class="theme-choice" aria-label="@T["Appearance"]">
+    @foreach (var (value, label) in Themes)
+    {
+        <label><input type="radio" name="theme" value="@value" checked="@(_theme == value)" @onchange="() => SetThemeAsync(value)" /> @label</label>
+    }
+</fieldset>
+
+@code {
+    /// <summary>The looks a person can choose. Read on every render, so the labels follow the language of the screen.</summary>
+    private static (string Value, string Label)[] Themes =>
+    [
+        ("system", T["Same as this computer"]),
+        ("light", T["Light"]),
+        ("dark", T["Dark"]),
+    ];
+
+    /// <summary>The look chosen in this browser. It is known once the page is on screen.</summary>
+    private string _theme = "system";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // The look lives in the browser, so it can only be read once the page is on screen.
+        try
+        {
+            var theme = await JS.InvokeAsync<string?>("kvasir.theme.get");
+            _theme = Themes.Any(t => t.Value == theme) ? theme! : "system";
+            StateHasChanged();
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or JSException or InvalidOperationException or TaskCanceledException)
+        {
+            // The tab closed, or the page is not on screen yet. The radio stays on what the computer asks for.
+        }
+    }
+
+    private async Task SetThemeAsync(string theme)
+    {
+        _theme = theme;
+        try
+        {
+            await JS.InvokeVoidAsync("kvasir.theme.set", theme);
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or JSException or InvalidOperationException or TaskCanceledException)
+        {
+            // Nothing to apply the look to.
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "The name is what the sender typed. Kvasir checks that the file was not changed after it was made; it can't check who made it.": "Nafnið er það sem sendandinn skrifaði. Kvasir athugar hvort skránni hafi verið breytt eftir að hún var gerð, en getur ekki athugað hver gerði hana.",
+  "The name is what the writer typed. Kvasir reads its own data and checks that it is whole; it can't check who wrote it.": "Nafnið er það sem höfundurinn skrifaði. Kvasir les eigin gögn og athugar hvort þau séu heil, en getur ekki athugað hver skrifaði þau.",
+  "Read the whole brief": "Lesa alla lýsinguna",
+  "How do you want to take it?": "Hvernig viltu taka við henni?",
+  "Accept it as it is": "Samþykkja hana eins og hún er",
+  "The lines stay as they are in the file, and you can't change them. Every export says they were accepted as received. You can still go through them later.": "Línurnar haldast eins og þær eru í skránni og þú getur ekki breytt þeim. Í öllu sem er flutt út kemur fram að þær hafi verið samþykktar eins og þær bárust. Þú getur samt farið yfir þær seinna.",
+  "The lines stay as they are, and you can't change them. Every export says they were accepted as received. You can still go through them later.": "Línurnar haldast eins og þær eru og þú getur ekki breytt þeim. Í öllu sem er flutt út kemur fram að þær hafi verið samþykktar eins og þær bárust. Þú getur samt farið yfir þær seinna.",
+  "Go through it again": "Fara yfir hana aftur",
+  "Every line becomes a suggestion. Kvasir asks whether it still holds, and you accept, change or reject each line.": "Hver lína verður að tillögu. Kvasir spyr hvort hún eigi enn við, og þú samþykkir, breytir eða hafnar hverri línu.",
+  "Opening…": "Opna…",
+  "Open it as it is": "Opna hana eins og hún er",
+  "Who is checking it?": "Hver fer yfir þetta?",
+  "I asked for this feature": "Ég bað um þennan eiginleika",
+  "I'm checking a feature someone else asked for": "Ég er að fara yfir eiginleika sem einhver annar bað um",
+  "Context for this feature": "Samhengi þessa eiginleika",
+  "Opening a file always makes a new feature, also when you opened the same file before.": "Þegar skrá er opnuð verður alltaf til nýr eiginleiki, líka þótt þú hafir opnað sömu skrá áður.",
+  "Picking it up always makes a new feature, also when you picked it up before.": "Þegar þú tekur hana upp verður alltaf til nýr eiginleiki, líka þótt þú hafir tekið hana upp áður."
+}

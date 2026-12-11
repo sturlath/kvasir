@@ -1,0 +1,126 @@
+@using Kvasir.Web.Modules
+@* Opens a brief someone shared through a tool, by a link to what Kvasir wrote there. The tool reads
+   only from the site the user connected, with their own key, and only on their press of Read. What
+   Kvasir finds is offered like a Kvasir file: nothing is created until the user chooses how to take
+   it. A link to something Kvasir didn't write holds no brief; it can be picked up as an idea instead. *@
+
+@if (!_connected)
+{
+    <ConnectInPlace ConnectionId="@Import.Choice!.ConnectionId" Connected="ConnectedAsync" />
+}
+else
+{
+    <form class="pick-up shared-link" @onsubmit="ReadAsync">
+        <label for="shared-link" class="field wide">@T["Link to it"]
+            <input id="shared-link" placeholder="https://…" maxlength="2000" @bind="_link" @bind:event="oninput" />
+        </label>
+        <button class="btn" type="submit" disabled="@(_reading || string.IsNullOrWhiteSpace(_link))">@(_reading ? T["Reading…"] : T["Read"])</button>
+    </form>
+    @if (_problem is not null)
+    {
+        <div class="alert alert-error" role="alert">@T.Message(_problem)</div>
+    }
+    @if (_noBrief)
+    {
+        <div class="panel shared-no-brief">
+            <p>@T["There is no brief from Kvasir there. Kvasir can still read it as an idea and suggest lines from it."]</p>
+            <button class="btn btn-small" id="pick-up-instead" @onclick="() => OnPickUp.InvokeAsync(_readLink)">@T["Pick it up as an idea instead"]</button>
+        </div>
+    }
+    @if (_offer is { } offer)
+    {
+        <Callout Kind="CalloutKind.Info" Class="pick-up-offer">@T["This was written with Kvasir, so Kvasir reads the brief itself, line by line, and not only the text. Take it as it is, or go through it again. You can update what you picked up from the Export step later."]</Callout>
+        <ReceivedOfferView Brief="offer.Brief" Checksum="@offer.Checksum" Offer="offer" Features="Features" Creating="Creating" OnOpen="OnOpen" Group="shared" ButtonId="accept-shared" />
+    }
+}
+
+@code {
+    /// <summary>The tool the brief was shared through. Its <see cref="IIdeaImport.Choice"/> is set.</summary>
+    [Parameter, EditorRequired]
+    public IIdeaImport Import { get; set; } = default!;
+
+    /// <summary>Whether the tool was connected well enough to read from when the page came on screen.</summary>
+    [Parameter]
+    public bool Available { get; set; }
+
+    /// <summary>The user's other features, for "Same context as".</summary>
+    [Parameter]
+    public IReadOnlyList<FeatureSummary> Features { get; set; } = [];
+
+    /// <summary>The user chose how to take the brief.</summary>
+    [Parameter]
+    public EventCallback<ReceiveChoice> OnOpen { get; set; }
+
+    /// <summary>The tool was connected here.</summary>
+    [Parameter]
+    public EventCallback OnConnected { get; set; }
+
+    /// <summary>The link holds no brief, and the user wants it picked up as an idea instead.</summary>
+    [Parameter]
+    public EventCallback<string> OnPickUp { get; set; }
+
+    [Parameter]
+    public bool Creating { get; set; }
+
+    private bool _connected;
+    private string? _link;
+    private string _readLink = "";
+    private bool _reading;
+    private string? _problem;
+    private bool _noBrief;
+    private ReceivedOffer? _offer;
+
+    protected override void OnParametersSet() => _connected |= Available;
+
+    private async Task ConnectedAsync()
+    {
+        try
+        {
+            _connected = await Import.IsAvailableAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JSException)
+        {
+            // The connect panel says what went wrong.
+            return;
+        }
+
+        if (_connected)
+        {
+            await OnConnected.InvokeAsync();
+        }
+    }
+
+    private async Task ReadAsync()
+    {
+        var link = _link?.Trim() ?? "";
+        _problem = null;
+        _noBrief = false;
+        _offer = null;
+        if (!Import.Recognises(link))
+        {
+            _problem = Import.IsOnSite(link)
+                ? T["Kvasir can't read that link. Open what Kvasir wrote and copy the link from the address bar."]
+                : T.Format("That isn't a link to {0}. Paste the link to what Kvasir wrote there.", Import.Name);
+            return;
+        }
+
+        _reading = true;
+        try
+        {
+            var read = await Import.ReadAsync(link, CancellationToken.None);
+            _readLink = link;
+            _offer = read.Offer;
+            _problem = read.Problem;
+            _noBrief = read.Offer is null && read.Problem is null && read.Idea is not null;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or JSException)
+        {
+            // The key is read from the browser; a tool's own failures come back as a problem in the read.
+            _problem = T["Kvasir couldn't read it. Try again in a moment."];
+        }
+        finally
+        {
+            _reading = false;
+        }
+    }
+}

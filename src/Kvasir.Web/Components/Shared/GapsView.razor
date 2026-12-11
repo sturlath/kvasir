@@ -1,0 +1,328 @@
+@using Kvasir.AI.Gaps
+
+@* Step 3: fresh readers look at the confirmed brief and ask what is unclear. Their words never enter the brief. *@
+
+@if (Workspace.Session is { } session)
+{
+    var gaps = session.Gaps;
+    var lenses = Workspace.ApplicableLenses;
+    // A finding stays open until Kvasir has read the answer; while it reads, the answer is shown in its place.
+    var reading = Workspace.Busy ? _lastAnswered : null;
+    var open = gaps.Findings.Where(f => f.Status == FindingStatus.Open && f.Id != reading).OrderBy(f => f.Severity).ToList();
+    var closed = gaps.Findings.Where(f => f.Status != FindingStatus.Open).ToList();
+    var unreviewed = session.Confirmed(BriefSection.AcceptanceCriteria).Count(c => !c.Tester.AppliesTo(c) || c.Tester.State == LensState.Failed);
+    var running = Workspace.Busy && Workspace.ReadersRunning.Count > 0;
+
+    <section class="stage-view" aria-label="@T["Gaps"]">
+        <div class="view-head">
+            <h2>@T["Gaps"]</h2>
+            <a class="small" href="/how-it-works#gaps">@T["How this step works"]</a>
+        </div>
+        <p class="stage-intro">@T["Fresh readers who weren't part of the conversation read your confirmed brief and say what is unclear or missing. You answer; your answers become suggested lines in the brief on the right."]</p>
+
+        <WorkspaceError Workspace="Workspace" />
+
+        @if (running)
+        {
+            <ReaderProgress Workspace="Workspace" Name="@(l => T.Message(Lenses.Name(l)))" />
+        }
+        else if (gaps.Runs == 0 && !gaps.Findings.Exists(f => Lenses.OnRequest.Contains(f.Lens)))
+        {
+            <div class="panel">
+                <ul class="reader-list">
+                    @foreach (var lens in lenses)
+                    {
+                        <li><strong>@T.Message(Lenses.Name(lens))</strong> <span class="muted">@T.Message(Lenses.Blurb(lens))</span></li>
+                    }
+                </ul>
+                @if (Workspace.Readiness.DorLevel == 0)
+                {
+                    <Callout Kind="CalloutKind.Warn" Lead="@T["The brief is still thin."]" Class="thin-brief">@T.Format("DOR 0: {0} missing. The readers will mostly tell you that. You can run them anyway.", string.Join("; ", Workspace.Readiness.MissingForNextLevel))</Callout>
+                }
+                <button class="btn btn-primary" disabled="@Workspace.Busy" @onclick="() => Workspace.RunGapsAsync()">@T["Let the readers read the brief"]</button>
+                <span class="muted small">@T["Takes about a minute."]</span>
+            </div>
+        }
+        else
+        {
+            <div class="reader-status">
+                @foreach (var lens in lenses)
+                {
+                    var run = gaps.Lenses.Find(l => l.Lens == lens);
+                    <span class="chip @ChipClass(run)" title="@(run is { Error: { } error } ? T.Message(error) : T.Message(Lenses.Blurb(lens)))">
+                        @T.Message(Lenses.Name(lens)): @StateName(run)
+                        @if (run?.State == LensState.Failed)
+                        {
+                            <button class="link-btn" disabled="@Workspace.Busy" @onclick="() => Workspace.RunGapsAsync([lens])">@T["run again"]</button>
+                        }
+                    </span>
+                }
+                @if (gaps.Runs == 0)
+                {
+                    <button class="btn btn-small btn-primary" disabled="@Workspace.Busy" @onclick="() => Workspace.RunGapsAsync()">@T["Let the readers read the brief"]</button>
+                }
+                else
+                {
+                    <button class="btn btn-small" disabled="@Workspace.Busy" @onclick="() => Workspace.RunGapsAsync()"
+                            title="@T["Do this after you changed the brief"]">@T["Run all readers again"]</button>
+                }
+                <span class="hint rerun-hint">@T["Run them again after you change the brief."]</span>
+            </div>
+
+            @if (unreviewed > 0 && gaps.Lenses.Exists(l => l.Lens == Lenses.Tester))
+            {
+                <div class="alert alert-info next-step">
+                    <span>@T.Count(unreviewed, "{0} acceptance criterion is new or changed since the Tester read them. DOR 2 needs a Tester review of each.", "{0} acceptance criteria are new or changed since the Tester read them. DOR 2 needs a Tester review of each.")</span>
+                    <button class="btn btn-small" disabled="@Workspace.Busy" @onclick="() => Workspace.RunGapsAsync([Lenses.Tester])">@T["Run the Tester again"]</button>
+                </div>
+            }
+
+            @if (gaps.TeachBack is { } teachBack)
+            {
+                <div class="panel teach-back">
+                    <h3>@T["A developer who wasn't here understood this"]</h3>
+                    <blockquote>@teachBack</blockquote>
+                    @switch (gaps.TeachBackVerdict)
+                    {
+                        case TeachBackVerdict.Unanswered:
+                            <div class="item-actions-left">
+                                <strong>@T["Is that what you mean?"]</strong>
+                                <button class="btn btn-small btn-primary" disabled="@Workspace.Busy" @onclick="() => Workspace.AnswerTeachBackAsync(true)">@T["Yes, that's it"]</button>
+                                <button class="btn btn-small" disabled="@Workspace.Busy" @onclick="() => Workspace.AnswerTeachBackAsync(false)">@T["No, not quite"]</button>
+                            </div>
+                            break;
+                        case TeachBackVerdict.Right:
+                            <p class="ok small">@T["You said this is what you mean."]</p>
+                            break;
+                        default:
+                            <Callout Kind="CalloutKind.Warn" Lead="@T["You said this is not what you mean."]">@T["Answer the first question below to put it right."]</Callout>
+                            break;
+                    }
+                </div>
+            }
+
+            @if (Workspace.Busy)
+            {
+                <div class="panel busy-note" aria-live="polite"><span class="dots"><i></i><i></i><i></i></span> @(Workspace.BusyWith is null ? T["Kvasir is working…"] : T.Format("Kvasir is {0}…", T.Message(Workspace.BusyWith)))</div>
+            }
+
+            @if (open.Count == 0)
+            {
+                <p class="ok">@(closed.Count == 0 ? T["The readers found nothing to ask."] : T["Every finding is dealt with."])</p>
+            }
+            else
+            {
+                <p class="findings-summary">
+                    <strong>@T.Count(open.Count, "{0} finding to look at:", "{0} findings to look at:")</strong>
+                    @Count(open, FindingSeverity.Blocker), @Count(open, FindingSeverity.Important), @Count(open, FindingSeverity.Minor).
+                </p>
+                <Callout Kind="CalloutKind.Tip" Lead="@(open.Exists(f => f.Severity == FindingSeverity.Blocker) ? T["Start with the blockers."] : T["No blockers are left."])" Class="findings-tip">@T["You don't have to answer every one: “Keep as is” and “Not relevant” are fine answers, and “I don't know” becomes an open question for the team."]</Callout>
+            }
+
+            var shown = _showAll ? open : [.. open.Take(FirstShown)];
+            var last = _lastAnswered is { } lastId ? gaps.Findings.Find(f => f.Id == lastId && (f.Status == FindingStatus.Answered || f.Id == reading)) : null;
+            for (var index = 0; index <= shown.Count; index++)
+            {
+                @* What became of the answer just given is shown where its question was, not only in the list at the bottom. *@
+                if (last is not null && index == Math.Min(_lastIndex, shown.Count))
+                {
+                    <div class="panel finding finding-closed last-answered" role="status">
+                        <div class="muted small">@T.Message(Lenses.Name(last.Lens)) · @T["answered"]</div>
+                        <p class="finding-question">@last.Question</p>
+                        @if (last.Id == reading)
+                        {
+                            <p class="hint"><span class="dots"><i></i><i></i><i></i></span> @T["Kvasir is reading your answer…"]</p>
+                        }
+                        else if (last.Note is not null)
+                        {
+                            <p class="hint kvasir-note"><strong>Kvasir:</strong> @last.Note</p>
+                        }
+                        else if (Workspace.Busy)
+                        {
+                            <p class="hint"><span class="dots"><i></i><i></i><i></i></span> @T["Kvasir is reading your answer…"]</p>
+                        }
+                    </div>
+                }
+                if (index == shown.Count)
+                {
+                    break;
+                }
+
+                var finding = shown[index];
+                var position = index;
+                <article class="panel finding finding-@finding.Severity.ToString().ToLowerInvariant()">
+                    <header class="finding-head">
+                        <span class="chip @SeverityClass(finding.Severity)" title="@SeverityHint(finding.Severity)">@SeverityName(finding.Severity)</span>
+                        <span class="muted small">@T.Message(Lenses.Name(finding.Lens))@(finding.Section is null ? "" : " · " + T.Message(finding.Section))</span>
+                    </header>
+                    @if (HasQuote(finding.Quote))
+                    {
+                        <blockquote>@finding.Quote</blockquote>
+                    }
+                    <p>@finding.Problem</p>
+                    <p class="finding-question">@finding.Question</p>
+                    @if (finding.AnswerId is { } earlier && session.FindAnswer(earlier) is { } given)
+                    {
+                        @* An answer that didn't answer this question: it is kept, and the finding stays open. *@
+                        <p class="earlier-answer"><span class="muted small">@T["You"] · @earlier</span><br />@given.Text</p>
+                        @if (finding.Note is not null)
+                        {
+                            <p class="hint kvasir-note"><strong>Kvasir:</strong> @finding.Note</p>
+                        }
+                    }
+                    @if (finding.AlsoAskedBy is { Count: > 0 } others)
+                    {
+                        @* One answer serves them all; their own wording is there to read, so a question that was put together by mistake can be seen. *@
+                        <details class="also-asked">
+                            <summary>@T.Format("Also asked by: {0}", string.Join(", ", others.Select(o => T.Message(Lenses.Name(o.Lens)))))</summary>
+                            <ul>
+                                @foreach (var other in others)
+                                {
+                                    <li><span class="muted small">@T.Message(Lenses.Name(other.Lens)):</span> @other.Question</li>
+                                }
+                            </ul>
+                        </details>
+                    }
+                    <label class="sr-only" for="answer-@finding.Id">@T["Your answer"]</label>
+                    <textarea id="answer-@finding.Id" rows="3" placeholder="@T["Answer in your own words, in any language"]"
+                              value="@Draft(finding.Id)" @oninput="e => _drafts[finding.Id] = e.Value?.ToString() ?? string.Empty" disabled="@Workspace.Busy"></textarea>
+                    <div class="composer-actions">
+                        <button class="btn btn-primary btn-small" disabled="@(Workspace.Busy || string.IsNullOrWhiteSpace(Draft(finding.Id)))" @onclick="() => AnswerAsync(finding.Id, AnswerKind.Answer, position)">@T.In("verb", "Answer")</button>
+                        <button class="btn btn-small" disabled="@Workspace.Busy" @onclick="() => AnswerAsync(finding.Id, AnswerKind.DontKnow, position)" title="@T["Becomes an open question for the team"]">@T["I don't know"]</button>
+                        <button class="btn btn-small" disabled="@Workspace.Busy" @onclick="() => Workspace.CloseFindingAsync(finding.Id, FindingStatus.Kept)" title="@T["The brief stays as it is"]">@T["Keep as is"]</button>
+                        <button class="btn btn-small" disabled="@Workspace.Busy" @onclick="() => Workspace.CloseFindingAsync(finding.Id, FindingStatus.Dismissed)">@T["Not relevant"]</button>
+                    </div>
+                </article>
+            }
+
+            @if (open.Count > FirstShown)
+            {
+                <button class="btn btn-small" @onclick="() => _showAll = !_showAll">
+                    @(_showAll ? T["Show only the first few"] : T.Format("Show the other {0} findings", open.Count - FirstShown))
+                </button>
+            }
+
+            @if (closed.Count > 0)
+            {
+                <details class="closed-findings">
+                    <summary>@T.Count(closed.Count, "{0} finding dealt with", "{0} findings dealt with")</summary>
+                    @foreach (var finding in closed)
+                    {
+                        <div class="panel finding finding-closed">
+                            <div class="muted small">@(finding.AlsoAskedBy is { Count: > 0 } also ? T.Format("{0}, also asked by {1}", T.Message(Lenses.Name(finding.Lens)), string.Join(", ", also.Select(o => T.Message(Lenses.Name(o.Lens))))) : T.Message(Lenses.Name(finding.Lens))) · @StatusName(finding.Status)</div>
+                            <p class="finding-question">@finding.Question</p>
+                            @if (finding.AnswerId is { } answerId && session.FindAnswer(answerId) is { } answer)
+                            {
+                                <p><span class="muted small">@T["You"] · @answerId</span><br />@answer.Text</p>
+                            }
+                            @if (finding.Note is not null)
+                            {
+                                <p class="hint kvasir-note"><strong>Kvasir:</strong> @finding.Note</p>
+                            }
+                        </div>
+                    }
+                </details>
+            }
+
+            <CodeReaderPanel Workspace="Workspace" />
+
+            <div class="alert alert-info next-step">
+                <span>@(open.Count == 0 ? T["Ready for the hard questions?"] : T.Count(open.Count, "{0} finding is still open. You can go on anyway.", "{0} findings are still open. You can go on anyway."))</span>
+                <button class="btn btn-primary" disabled="@Workspace.Busy" @onclick="() => OnGoTo.InvokeAsync(Stage.Challenge)">@T["Go to Challenge →"]</button>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<Stage> OnGoTo { get; set; }
+
+    /// <summary>How many open findings are shown before the requester asks for the rest. Most important first.</summary>
+    private const int FirstShown = 5;
+
+    private readonly Dictionary<string, string> _drafts = [];
+    private bool _showAll;
+
+    /// <summary>The finding the requester answered last in this visit, and where it stood in the list.</summary>
+    private string? _lastAnswered;
+    private int _lastIndex;
+
+    private static string Count(List<GapFinding> findings, FindingSeverity severity)
+    {
+        var count = findings.Count(f => f.Severity == severity);
+        return severity switch
+        {
+            FindingSeverity.Blocker => T.Count(count, "{0} blocker", "{0} blockers"),
+            FindingSeverity.Important => T.Format("{0} important", count),
+            _ => T.Format("{0} minor", count),
+        };
+    }
+
+    private string Draft(string id) => _drafts.GetValueOrDefault(id, "");
+
+    /// <summary>A reader quotes the brief. An empty section has no words to quote, only its placeholder.</summary>
+    private static bool HasQuote(string? quote) =>
+        !string.IsNullOrWhiteSpace(quote)
+        && quote != "(missing)"
+        && !quote.Trim(' ', '_', '.', '*').Equals("Not yet discussed", StringComparison.OrdinalIgnoreCase);
+
+    private async Task AnswerAsync(string findingId, AnswerKind kind, int position)
+    {
+        var text = Draft(findingId);
+        _drafts.Remove(findingId);
+        _lastAnswered = findingId;
+        _lastIndex = position;
+        await Workspace.AnswerFindingAsync(findingId, text, kind);
+    }
+
+    private static string StateName(LensRun? run) => run?.State switch
+    {
+        LensState.Passed => T["nothing to ask"],
+        LensState.Flagged => T["has questions"],
+        LensState.Failed => T["failed to run"],
+        _ => T["not run"],
+    };
+
+    private static string ChipClass(LensRun? run) => run?.State switch
+    {
+        LensState.Passed => "chip-ok",
+        LensState.Flagged => "chip-warn",
+        LensState.Failed => "chip-bad",
+        _ => "chip-muted",
+    };
+
+    private static string SeverityClass(FindingSeverity severity) => severity switch
+    {
+        FindingSeverity.Blocker => "chip-bad",
+        FindingSeverity.Important => "chip-warn",
+        _ => "chip-muted",
+    };
+
+    /// <summary>The severity in a word for the chip. The English words are the enum's names in small letters.</summary>
+    private static string SeverityName(FindingSeverity severity) => severity switch
+    {
+        FindingSeverity.Blocker => T["blocker"],
+        FindingSeverity.Important => T["important"],
+        FindingSeverity.Minor => T["minor"],
+        _ => severity.ToString().ToLowerInvariant(),
+    };
+
+    private static string SeverityHint(FindingSeverity severity) => severity switch
+    {
+        FindingSeverity.Blocker => T["A developer could build the wrong thing, or couldn't start"],
+        FindingSeverity.Important => T["The team will lose time at kickoff without it"],
+        _ => T["Worth fixing, won't mislead anyone"],
+    };
+
+    private static string StatusName(FindingStatus status) => status switch
+    {
+        FindingStatus.Answered => T["answered"],
+        FindingStatus.Kept => T["kept as is"],
+        FindingStatus.Dismissed => T["not relevant"],
+        _ => T["open"],
+    };
+}

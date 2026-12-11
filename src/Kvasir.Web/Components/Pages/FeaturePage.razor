@@ -1,0 +1,289 @@
+@page "/features/{Slug}"
+@implements IDisposable
+@inject FeatureWorkspace Workspace
+
+<PageTitle>@(Workspace.Session?.Title ?? T["Feature"]) · Kvasir</PageTitle>
+
+@if (_notFound && Workspace.Error is { } error)
+{
+    @* The feature is there, and this Kvasir can't open it: say why, and don't say it is missing. *@
+    <h1>@T["This feature can't be opened"]</h1>
+    <div class="alert alert-error">@T.Message(error)</div>
+    <p>@T.Markup("Nothing in it was changed. <a href=\"/\">Back to your features</a>.")</p>
+}
+else if (_notFound)
+{
+    <h1>@T["Feature not found"]</h1>
+    <p>@T.Markup("There is no feature called <code>{0}</code> among your features. <a href=\"/\">Back to your features</a>.", Slug)</p>
+}
+else if (_opening || Workspace.Session is not { } session)
+{
+    <p class="muted">@T["Loading…"]</p>
+}
+else
+{
+    <div class="feature-head">
+        <div>
+            <a class="back" href="/">@T["← Features"]</a>
+            <h1>@session.Title</h1>
+            <ContextControl Workspace="Workspace" />
+        </div>
+        <ReadinessMeter Readiness="Workspace.Readiness" />
+    </div>
+
+    <StageRail Current="session.Stage" Viewing="Viewing(session)" PickedUp="session.PickedUpBy is not null" OnSelect="Show"
+               ShowPlan="session.CanPlan" ViewingPlan="ViewingPlan(session)" OnSelectPlan="ShowPlan"
+               PlanHasLines="session.Items.Exists(i => Sections.IsPlan(i.Section) && i.Status == ItemStatus.Confirmed)" />
+
+    <ReceivedNotice Workspace="Workspace" OnReopened="AfterReopenAsync" />
+
+    <div class="feature-grid">
+        <div class="stage-col">
+            @if (ViewingPlan(session))
+            {
+                <PlanView Workspace="Workspace" FromExport="_fromExport" OnGoToExport="BackToExport" />
+            }
+            else if (session.IsAcceptedAsReceived && Viewing(session) != Stage.Ready)
+            {
+                @* The steps before Export change the brief, and a brief taken as it is can't be changed. *@
+                <section class="stage-view" aria-label="@Board.StageName(Viewing(session))">
+                    <div class="view-head">
+                        <h2>@Board.StageName(Viewing(session))</h2>
+                    </div>
+                    <Callout Kind="CalloutKind.Info" Lead="@T["Nothing to do in this step."]" Class="accepted-step">@T.Markup("You accepted this brief as it was received, so it is not asked about, read or challenged here. Go to Plan to add how you would build it, go to Export to send it on, or choose <strong>Go through it again</strong> above to check it yourself.")</Callout>
+                    <p class="accepted-next"><button class="btn btn-primary" @onclick="ShowPlan">@T["Go to Plan →"]</button>
+                        <button class="btn" @onclick="() => Show(Stage.Ready)">@T["Go to Export →"]</button></p>
+                </section>
+            }
+            else
+            {
+                @switch (Viewing(session))
+                {
+                    case Stage.Gaps:
+                        <GapsView Workspace="Workspace" OnGoTo="GoToAsync" />
+                        break;
+                    case Stage.Challenge:
+                        <ChallengeView Workspace="Workspace" OnGoTo="GoToAsync" />
+                        break;
+                    case Stage.Ready:
+                        <ExportView Workspace="Workspace" OnAskAbout="AskAboutAsync" OnOpenStep="Show" @bind-Place="_exportPlace" />
+                        break;
+                    default:
+                        <InterviewView Workspace="Workspace" OnGoTo="GoToAsync" OnFindGaps="FindGapsAsync" FromExport="_fromExport" OnBackToExport="BackToExport" />
+                        break;
+                }
+            }
+        </div>
+
+        <aside class="brief-col">
+            <BriefPanel Workspace="Workspace" />
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string Slug { get; set; } = "";
+
+    private bool _notFound;
+    private string? _loadedSlug;
+
+    /// <summary>The step on screen, when the user opened another one than the feature has reached.</summary>
+    private Stage? _view;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedSlug == Slug)
+        {
+            return;
+        }
+
+        _loadedSlug = Slug;
+        _moves++;
+        _view = null;
+        _plan = false;
+        _fromExport = false;
+        _exportPlace = null;
+        Workspace.Changed -= OnChanged;
+        Workspace.Changed += OnChanged;
+        // Nothing of the feature is drawn until the step it opens on is known, so no other step shows first.
+        _opening = true;
+        try
+        {
+            _notFound = !await Workspace.LoadAsync(Slug);
+            // A brief that was accepted as it is has one thing left to do in Kvasir: the developer's part.
+            // It opens there until a plan exists; after that it opens where the feature is, like any other.
+            _plan = !_notFound && Workspace.Session is { IsAcceptedAsReceived: true } accepted && !PlanStarted(accepted);
+        }
+        finally
+        {
+            _opening = false;
+        }
+
+        if (!_notFound)
+        {
+            StateHasChanged();
+            await Workspace.FirstTurnIfNeededAsync();
+        }
+    }
+
+    // Idea and Interview share one screen, the conversation.
+    private Stage Viewing(FeatureSession session)
+    {
+        var stage = _view ?? session.Stage;
+        return stage is Stage.Idea or Stage.Interview ? (session.Stage == Stage.Idea ? Stage.Idea : Stage.Interview) : stage;
+    }
+
+    /// <summary>The requester came to the conversation from the Export step, to be asked about a part that was empty there.</summary>
+    private bool _fromExport;
+
+    /// <summary>The place last opened in the Export step of this feature, so coming back from the interview lands there.</summary>
+    private string? _exportPlace;
+
+    /// <summary>The Plan step is on screen. It is a view of a received feature, not a stage the feature is at.</summary>
+    private bool _plan;
+
+    /// <summary>The feature is being read, and the step it opens on is not known yet.</summary>
+    private bool _opening;
+
+    /// <summary>Counts each time the person opens a step or a feature, so a slow answer never moves them from where they went.</summary>
+    private int _moves;
+
+    private bool ViewingPlan(FeatureSession session) => _plan && session.CanPlan;
+
+    /// <summary>The developer has answered in the Plan step, or the feature holds lines of a plan (their own, or one that came with the brief).</summary>
+    private static bool PlanStarted(FeatureSession session) =>
+        session.Plan is { Conversation.Count: > 0 }
+        || session.Items.Exists(i => Sections.IsPlan(i.Section) && i.Status is ItemStatus.Confirmed or ItemStatus.Suggested);
+
+    /// <summary>Opens a step without moving the feature there.</summary>
+    private void Show(Stage stage)
+    {
+        _moves++;
+        _view = stage;
+        _plan = false;
+        _fromExport = false;
+    }
+
+    /// <summary>Opens the Plan step: the developer's part.</summary>
+    private void ShowPlan()
+    {
+        _moves++;
+        _plan = true;
+        _fromExport = false;
+    }
+
+    /// <summary>
+    /// From the Export step: shows the conversation and has Kvasir ask about a part of the brief.
+    /// This page owns the step on screen, so it also starts the turn; the Export view is gone by then.
+    /// </summary>
+    private async Task AskAboutAsync(BriefSection section)
+    {
+        if (Sections.IsPlan(section))
+        {
+            // A part of the plan is asked about in the Plan step, by the prompt for the developer.
+            _plan = true;
+            _fromExport = true;
+            await Workspace.PlanAskAboutAsync(section);
+            return;
+        }
+
+        if (section == BriefSection.Summary)
+        {
+            // A summary is written from the lines already confirmed, so there is nothing to answer first.
+            // The requester stays in the Export step, and the suggested line shows in the brief beside it.
+            var moves = _moves;
+            await Workspace.AskAboutAsync(section);
+            if (moves != _moves)
+            {
+                // They opened another step or another feature while Kvasir was writing. They stay where they went.
+                return;
+            }
+
+            if (Workspace.Error is null
+                && Workspace.Session is { } asked && asked.Items.Exists(i => i.Section == BriefSection.Summary && i.Status == ItemStatus.Suggested))
+            {
+                return;
+            }
+
+            // Kvasir asked a question instead, because the brief does not hold enough for a summary yet,
+            // or the call failed. Both are dealt with in the conversation, where the answer box and "Try again" are.
+            _plan = false;
+            _view = Stage.Interview;
+            _fromExport = true;
+            return;
+        }
+
+        _plan = false;
+        _view = Stage.Interview;
+        _fromExport = true;
+        await Workspace.AskAboutAsync(section);
+    }
+
+    /// <summary>The receiver chose to go through a received brief again: show the conversation, where Kvasir reads it.</summary>
+    private async Task AfterReopenAsync()
+    {
+        Show(Stage.Interview);
+        await Workspace.FirstTurnIfNeededAsync();
+    }
+
+    /// <summary>Back to the Export step, without moving the feature there.</summary>
+    private void BackToExport() => Show(Stage.Ready);
+
+    /// <summary>
+    /// The Find gaps press: opens the step and, when the readers have never read the brief, starts
+    /// them, so one press does it. A brief with confirmed lines and no summary first gets one
+    /// suggested, to accept beside the findings. Opening the step any other way starts nothing.
+    /// </summary>
+    private async Task FindGapsAsync()
+    {
+        // GoToAsync counts its move before it saves, so this press is the last move until the requester makes another.
+        var pressedOn = Workspace.Session;
+        var opening = GoToAsync(Stage.Gaps);
+        var moves = _moves;
+        await opening;
+
+        // The requester may have opened another step or another feature meanwhile: then nothing is
+        // started, since nobody pressed for it there.
+        bool StillHere() => ReferenceEquals(Workspace.Session, pressedOn) && _moves == moves && !Workspace.Busy;
+
+        if (!StillHere() || pressedOn is not { Gaps.Runs: 0 } session)
+        {
+            return;
+        }
+
+        if (!session.IsAcceptedAsReceived
+            && session.Items.Exists(i => i.Status == ItemStatus.Confirmed && !Sections.IsPlan(i.Section))
+            && !session.Items.Exists(i => i.Section == BriefSection.Summary && i.Status is ItemStatus.Confirmed or ItemStatus.Suggested))
+        {
+            await Workspace.AskAboutAsync(BriefSection.Summary);
+            if (!StillHere())
+            {
+                return;
+            }
+        }
+
+        await Workspace.RunGapsAsync();
+    }
+
+    /// <summary>Moves the feature on to a step and opens it. It never moves a feature backwards.</summary>
+    private async Task GoToAsync(Stage stage)
+    {
+        _moves++;
+        _plan = false;
+        _view = stage;
+        _fromExport = false;
+        if (Workspace.Session is { } session && stage > session.Stage)
+        {
+            await Workspace.SetStageAsync(stage);
+        }
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Workspace.Changed -= OnChanged;
+        Workspace.Leave();
+    }
+}

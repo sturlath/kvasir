@@ -1,0 +1,11 @@
+{
+  "That page sends visitors somewhere else, and Kvasir doesn't follow that. Open it in your browser and paste the link you end up on.": "Þessi síða vísar gestum annað og Kvasir fylgir því ekki. Opnaðu hana í vafranum þínum og límdu inn hlekkinn sem þú endar á.",
+  "That page needs a sign-in, so Kvasir can't read it. Save it as a file and upload it instead.": "Það þarf að skrá sig inn til að sjá þessa síðu, svo Kvasir getur ekki lesið hana. Vistaðu hana sem skrá og hlaððu henni upp í staðinn.",
+  "There is no page at that link.": "Það er engin síða á þessum hlekk.",
+  "That site asked Kvasir to slow down. Try again in a minute.": "Þessi vefur bað Kvasi um að hægja á sér. Reyndu aftur eftir mínútu.",
+  "That link isn't a web page Kvasir can read as text. If it is a document, download it and upload the file.": "Þessi hlekkur er ekki vefsíða sem Kvasir getur lesið sem texta. Ef þetta er skjal skaltu sækja það og hlaða skránni upp.",
+  "That page took too long to answer.": "Síðan var of lengi að svara.",
+  "Kvasir couldn't reach that site. Check the link, or try again later.": "Kvasir náði ekki sambandi við þennan vef. Athugaðu hlekkinn eða reyndu aftur síðar.",
+  "Kvasir found no text on that page. A page that is built by scripts in the browser can't be read; save it as a file and upload it instead.": "Kvasir fann engan texta á þessari síðu. Síðu sem skriftur byggja upp í vafranum er ekki hægt að lesa; vistaðu hana sem skrá og hlaððu henni upp í staðinn.",
+  "That page is larger than 2 MB, so Kvasir didn't read it. Save the part you need as a file and upload it.": "Þessi síða er stærri en 2 MB, svo Kvasir las hana ekki. Vistaðu þann hluta sem þú þarft sem skrá og hlaððu henni upp."
+}

@@ -1,0 +1,414 @@
+@page "/"
+@using Kvasir.Web.Hosting
+@using Kvasir.Web.Modules
+@inject IFeatureStore Store
+@inject FeatureStarter Starter
+@inject IEnumerable<IIdeaImport> Imports
+@inject IdeaImporter Importer
+@inject ReceivedImporter Received
+@inject KvasirRuntime Runtime
+@inject NavigationManager Nav
+@inject IUserSettingsStore UserSettings
+
+<PageTitle>@T["Features"] · Kvasir</PageTitle>
+
+<div class="page-head">
+    <div>
+        <h1>@T["Your features"]</h1>
+        @if (Runtime.IsHosted)
+        {
+            <p class="muted">@T["Saved to your account. Only you can open them."]</p>
+        }
+        else
+        {
+            <p class="muted">@T.Markup("Saved in <code>{0}</code>", Store.Location)</p>
+        }
+    </div>
+    <div class="new-feature-col">
+        @* The working title is asked in the step that opens, together with the context the feature reads. *@
+        <button class="btn btn-primary" aria-expanded="@(_choosingContext ? "true" : "false")" disabled="@_creating" @onclick="StartNew">@T["+ New feature"]</button>
+        @* Kvasir starts from a blank idea, or picks up one that already exists: pasted text, or a link a connected tool can read. *@
+        <button class="link-btn" aria-expanded="@(_pickingUp ? "true" : "false")" @onclick="TogglePickUp">@(_pickingUp ? T["Cancel"] : T["or pick up an existing feature"])</button>
+        @* Or carry on from a brief someone shared from their Kvasir: as a file, or through a tool whose module offers that. *@
+        <button class="link-btn" aria-expanded="@(_receiving ? "true" : "false")" @onclick="ToggleReceive">@(_receiving ? T["Cancel"] : T["or open a brief someone shared"])</button>
+    </div>
+</div>
+
+@if (_choosingContext)
+{
+    <section class="import-panel new-context-panel" aria-label="@T["New feature"]">
+        <h2>@T["New feature"]</h2>
+        <label class="field" for="new-title">@T["Working title"]
+            <input id="new-title" @ref="_titleInput" placeholder="@T["A few words, such as Parcel reminders"]" @bind="_newTitle" @bind:event="oninput" maxlength="120" />
+        </label>
+        <fieldset class="language-choice">
+            <legend>@T["Language of the brief"]</legend>
+            @foreach (var (lang, name) in Languages)
+            {
+                <label><input type="radio" name="brief-language" value="@lang" checked="@(_newLanguage == lang)" @onchange="() => _newLanguage = lang" /> @name</label>
+            }
+            <span class="hint">@T["Kvasir's headings and notes in every file follow it. You can answer in any language. It can't be changed later."]</span>
+        </fieldset>
+        <NewFeatureContext Title="@(_newTitle ?? "")" Features="Others" Creating="_creating" OnCreate="CreateAsync" OnBack="() => _choosingContext = false" />
+    </section>
+}
+
+@if (_pickingUp)
+{
+    <section class="import-panel" aria-label="@T["Pick up an existing feature"]">
+        <h2>@T["Pick up an existing feature"]</h2>
+        <PickUpPanel Imports="_imports" Available="_available" Features="Others" OnCreate="ImportAsync" OnOpen="OpenReceivedAsync" Creating="_creating" StartLink="@_pickUpLink" />
+        @if (_importProblem is not null)
+        {
+            <div class="alert alert-error">@_importProblem</div>
+        }
+    </section>
+}
+
+@if (_receiving)
+{
+    <section class="import-panel receive-panel" aria-label="@T["Open a brief someone shared"]">
+        <h2>@T["Open a brief someone shared"]</h2>
+        @{ var sharedThrough = SharedThrough(); }
+        @if (_shareImports.Count > 0)
+        {
+            <fieldset class="share-choice receive-choice">
+                <legend>@T["How was it shared?"]</legend>
+                <label class="share-card @(_receivedAs == FileId ? "share-card-on" : "")">
+                    <input type="radio" name="received-as" value="@FileId" checked="@(_receivedAs == FileId)" @onchange="() => ReceiveAs(FileId)" />
+                    <span><strong>@T["As a file"]</strong>
+                        <span class="hint">@T.Markup("A file whose name ends in <code>-kvasir.md</code>, or its whole text.")</span></span>
+                </label>
+                @foreach (var import in _shareImports)
+                {
+                    <label class="share-card @(sharedThrough == import ? "share-card-on" : "")">
+                        <input type="radio" name="received-as" value="@import.Id" checked="@(sharedThrough == import)" @onchange="() => ReceiveAs(import.Id)" />
+                        <span><strong>@import.Choice!.Label</strong>
+                            <span class="hint">@import.Choice.Blurb</span></span>
+                    </label>
+                }
+            </fieldset>
+        }
+        @if (_shareImports.Count == 0 || _receivedAs == FileId)
+        {
+            <ReceivePanel Features="Others" OnOpen="OpenReceivedAsync" Creating="_creating" />
+        }
+        else if (sharedThrough is { } through)
+        {
+            <SharedLinkPanel @key="through.Id" Import="through" Available="_available.Contains(through.Id)" Features="Others" OnOpen="OpenReceivedAsync"
+                             OnConnected="() => Connected(through)" OnPickUp="PickUpInstead" Creating="_creating" />
+        }
+        @if (_importProblem is not null)
+        {
+            <div class="alert alert-error">@_importProblem</div>
+        }
+    </section>
+}
+
+@if (_error is not null)
+{
+    <div class="alert alert-error">@_error</div>
+}
+
+@if (_features is null)
+{
+    <p class="muted">@T["Loading…"]</p>
+}
+else if (_features.Count == 0)
+{
+    <div class="empty">
+        <h2>@T["No features yet"]</h2>
+        <p>@T.Markup("Press <strong>+ New feature</strong> and give your idea a working title. Kvasir will ask you about it, one question at a time, and write a brief the development team can plan from. Nothing goes into the brief until you confirm it.")</p>
+        <p><a href="/how-it-works">@T["How Kvasir works, step by step"]</a></p>
+    </div>
+}
+else
+{
+    <div class="board">
+        @foreach (var stage in Enum.GetValues<Stage>())
+        {
+            var inStage = _features.Where(f => f.Stage == stage).ToList();
+            <section class="board-col" aria-label="@StageName(stage)">
+                <h2 class="board-col-title">@StageName(stage) <span class="count">@inStage.Count</span></h2>
+                @foreach (var f in inStage)
+                {
+                    <a class="card" href="@($"features/{f.Slug}")">
+                        <div class="card-title">@f.Title</div>
+                        @if (f.LoadError is not null)
+                        {
+                            <div class="card-warn">@T.Format("Can't open: {0}", T.Message(f.LoadError))</div>
+                        }
+                        else
+                        {
+                            <ReadinessMeter Readiness="f.Readiness" Compact="true" />
+                            <div class="card-meta">
+                                @if (f.PublishedUrl is not null) { <span class="chip chip-ok">@T["published"]</span> }
+                                @if (f.Application is not null) { <span class="chip">@f.Application</span> }
+                                @if (f.TargetRelease is not null) { <span class="chip" title="@T["Target release"]">@f.TargetRelease</span> }
+                                <span class="muted">@Ago(f.UpdatedAt)</span>
+                            </div>
+                        }
+                        @if (f.HasConflictCopies)
+                        {
+                            <div class="card-warn" title="@T["A sync tool kept two versions of this feature"]">@T["Two versions found — check the folder"]</div>
+                        }
+                    </a>
+                }
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<FeatureSummary>? _features;
+    private string? _newTitle;
+    private string _newLanguage = "en";
+    private bool _creating;
+    private bool _choosingContext;
+    private bool _focusTitle;
+    private ElementReference _titleInput;
+    private string? _error;
+
+    /// <summary>The tools this user can read a link from, and whether the pick-up panel is open.</summary>
+    private List<IIdeaImport> _imports = [];
+    private IReadOnlySet<string> _available = new HashSet<string>();
+    private bool _pickingUp;
+    private bool _receiving;
+    private string? _importProblem;
+
+    private const string FileId = "file";
+
+    /// <summary>The tools a brief someone shared can be opened from, besides a file, connected or not.</summary>
+    private List<IIdeaImport> _shareImports = [];
+
+    /// <summary>How the brief the user opens was shared: a file, or a tool's id. Null until they choose.</summary>
+    private string? _receivedAs;
+
+    /// <summary>A link to start the pick-up panel with, after a shared link turned out to hold no brief.</summary>
+    private string? _pickUpLink;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await IsFirstStartAsync())
+        {
+            Nav.NavigateTo("/welcome");
+            return;
+        }
+
+        _imports = [.. Imports];
+        _shareImports = [.. _imports.Where(i => i.Choice is not null)];
+        try
+        {
+            _features = await Store.ListAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _error = T.Format("Couldn't read your features: {0}", T.Message(ex.Message));
+            _features = [];
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusTitle)
+        {
+            _focusTitle = false;
+            try
+            {
+                await _titleInput.FocusAsync();
+            }
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)
+            {
+                // Focus is a convenience; the field is there either way.
+            }
+        }
+
+        await LoadImportsAsync(firstRender);
+    }
+
+    /// <summary>
+    /// True for a user who has neither gone through the first-start setup nor, in an earlier
+    /// version, chosen an AI. Hosted users don't choose an AI, so for them only the setup counts.
+    /// </summary>
+    private async Task<bool> IsFirstStartAsync()
+    {
+        try
+        {
+            var settings = await UserSettings.LoadAsync(CancellationToken.None);
+            return settings.Welcomed != true && (Runtime.IsHosted || settings.Provider is null);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            // Settings that can't be read are no reason to keep someone from their features.
+            return false;
+        }
+    }
+
+    private async Task LoadImportsAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // A tool's key lives in the browser, so whether the user can import from it can only be told
+        // once the page is on screen. This reads their settings and the saved key; it sends nothing.
+        var available = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var import in _imports)
+        {
+            try
+            {
+                if (await import.IsAvailableAsync(CancellationToken.None))
+                {
+                    available.Add(import.Id);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JSException)
+            {
+                // An import that can't say whether it is connected is not offered.
+            }
+        }
+
+        if (available.Count > 0)
+        {
+            _available = available;
+            StateHasChanged();
+        }
+    }
+
+    private IIdeaImport? SharedThrough() => _shareImports.Find(i => i.Id == _receivedAs);
+
+    private void ReceiveAs(string how)
+    {
+        _receivedAs = how;
+        _importProblem = null;
+    }
+
+    /// <summary>A tool was connected where the user opens a shared brief: it can now be read from here and in the pick-up panel.</summary>
+    private void Connected(IIdeaImport import) => _available = new HashSet<string>(_available, StringComparer.Ordinal) { import.Id };
+
+    /// <summary>The shared link holds no brief from Kvasir: open the pick-up panel with it, to read it as an idea.</summary>
+    private void PickUpInstead(string link)
+    {
+        _pickUpLink = link;
+        _receiving = false;
+        _pickingUp = true;
+        _importProblem = null;
+    }
+
+    /// <summary>Opens the step that asks for the working title and the context the new feature reads.</summary>
+    private void StartNew()
+    {
+        _pickingUp = false;
+        _receiving = false;
+        if (!_choosingContext)
+        {
+            _choosingContext = true;
+            _focusTitle = true;
+            _newLanguage = Code;
+        }
+    }
+
+    /// <summary>Earlier features that can be opened, for "Same context as".</summary>
+    private IReadOnlyList<FeatureSummary> Others => [.. (_features ?? []).Where(f => f.LoadError is null)];
+
+    private async Task CreateAsync(IReadOnlyList<string> sourceIds)
+    {
+        if (string.IsNullOrWhiteSpace(_newTitle))
+        {
+            return;
+        }
+
+        _creating = true;
+        try
+        {
+            var session = await Starter.CreateAsync(_newTitle, sourceIds, _newLanguage, CancellationToken.None);
+            Nav.NavigateTo($"features/{session.Slug}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _error = T.Format("Couldn't create the feature: {0}", T.Message(ex.Message));
+        }
+        finally
+        {
+            _creating = false;
+        }
+    }
+
+    private void TogglePickUp()
+    {
+        _pickUpLink = null;
+        _pickingUp = !_pickingUp;
+        _receiving = false;
+        _choosingContext = false;
+        _importProblem = null;
+    }
+
+    private void ToggleReceive()
+    {
+        _receivedAs = null;
+        _receiving = !_receiving;
+        _pickingUp = false;
+        _choosingContext = false;
+        _importProblem = null;
+    }
+
+    /// <summary>The user read a file someone sent and chose how to take it: create the feature and open it.</summary>
+    private async Task OpenReceivedAsync(ReceiveChoice choice)
+    {
+        _creating = true;
+        _importProblem = null;
+        try
+        {
+            var session = await Received.OpenAsync(choice, CancellationToken.None);
+            Nav.NavigateTo($"features/{session.Slug}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _importProblem = T.Format("Couldn't create the feature: {0}", T.Message(ex.Message));
+        }
+        finally
+        {
+            _creating = false;
+        }
+    }
+
+    /// <summary>The user chose what to pick up, approved its title, said who checks it and chose its context: create the feature and open it.</summary>
+    private async Task ImportAsync(PickUpChoice choice)
+    {
+        _creating = true;
+        _importProblem = null;
+        try
+        {
+            var session = await Importer.CreateAsync(choice.Idea, choice.SourceIds, CancellationToken.None);
+            Nav.NavigateTo($"features/{session.Slug}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _importProblem = T.Format("Couldn't create the feature: {0}", T.Message(ex.Message));
+        }
+        finally
+        {
+            _creating = false;
+        }
+    }
+
+    internal static string StageName(Stage stage) => stage switch
+    {
+        Stage.Idea => T["Idea"],
+        Stage.Interview => T["Interview"],
+        Stage.Gaps => T["Gaps"],
+        Stage.Challenge => T["Challenge"],
+        Stage.Ready => T["Export"],
+        _ => stage.ToString(),
+    };
+
+    private static string Ago(DateTimeOffset when)
+    {
+        var span = DateTimeOffset.UtcNow - when;
+        return span.TotalMinutes < 1 ? T["just now"]
+            : span.TotalHours < 1 ? T.Format("{0} min ago", (int)span.TotalMinutes)
+            : span.TotalDays < 1 ? T.Format("{0} h ago", (int)span.TotalHours)
+            : when.LocalDateTime.ToString("d MMM", System.Globalization.CultureInfo.InvariantCulture);
+    }
+}

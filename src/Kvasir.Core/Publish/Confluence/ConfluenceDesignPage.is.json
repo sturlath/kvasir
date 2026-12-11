@@ -1,0 +1,5 @@
+{
+  "{0}: the developers' design": "{0}: hönnun forritaranna",
+  "This is the developers' design for the feature “{0}”. The developers wrote it. Nobody checked it in Kvasir, and it is not part of the brief: the brief is on the page above this one.": "Þetta er hönnun forritaranna fyrir eiginleikann „{0}“. Forritararnir skrifuðu hana. Enginn fór yfir hana í Kvasi, og hún er ekki hluti af lýsingunni: lýsingin er á síðunni fyrir ofan þessa.",
+  "{0} put it here from Kvasir on {1}, from the file “{2}”.": "{0} setti hana hingað úr Kvasi {1}, úr skránni „{2}“."
+}

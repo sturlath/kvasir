@@ -1,0 +1,35 @@
+@inherits ExportTabBase
+
+@* The brief as copy blocks for an Aha feature. Everything here is built from confirmed lines only. *@
+
+@if (Feature.Session is { } session)
+{
+    var other = Links.Count > 0 ? Links[0] : null;
+    var aha = AhaTextRenderer.Render(ConfirmedBrief.From(session), other?.Url);
+
+    @if (other is not null)
+    {
+        <p class="muted small">@T.Format("The description ends with the link to your {0}.", T.Message(other.Label))</p>
+    }
+    <CopyBlock Title="@T["Name"]" Text="@aha.Name" OnCopy="() => CopyAsync(aha.Name)" />
+    <CopyBlock Title="@T["Description"]" Text="@aha.DescriptionText" OnCopy="() => CopyRichAsync(aha.DescriptionHtml, aha.DescriptionText)" CopyLabel="@T["Copy with formatting"]"
+               OnCopyPlain="() => CopyAsync(aha.DescriptionText)" />
+    <CopyBlock Title="@T["Hypothesis / benefit"]" Text="@aha.Hypothesis" OnCopy="() => CopyAsync(aha.Hypothesis)"
+               Empty="@T["No hypothesis is confirmed yet."]" Hint="@T["If your Aha workspace has no such field, paste it at the top of the description."]" />
+    <h3>@T["Requirements (one per acceptance criterion)"]</h3>
+    @if (aha.Requirements.Count == 0)
+    {
+        <p class="muted small">@T["No acceptance criteria are confirmed yet."]</p>
+    }
+    @for (var i = 0; i < aha.Requirements.Count; i++)
+    {
+        var requirement = aha.Requirements[i];
+        <CopyBlock Title="@T.Format("Requirement {0}: name", i + 1)" Text="@requirement.Name" OnCopy="() => CopyAsync(requirement.Name)" />
+        <CopyBlock Title="@T.Format("Requirement {0}: description", i + 1)" Text="@requirement.Description" OnCopy="() => CopyAsync(requirement.Description)" />
+    }
+
+    @if (Notice is not null)
+    {
+        <div class="toast" role="status">@T.Message(Notice)</div>
+    }
+}

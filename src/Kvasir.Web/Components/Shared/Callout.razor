@@ -1,0 +1,30 @@
+@* A note the user should not miss: what to do next, a tip that takes the pressure off, or a warning.
+   Status text (counts, dates, who said what) stays small and grey; a note like this never does. *@
+
+<div class="callout callout-@Kind.ToString().ToLowerInvariant() @Class" id="@Id" role="note">
+    @if (!string.IsNullOrWhiteSpace(Lead))
+    {
+        <strong class="callout-lead">@Lead</strong>@(" ")
+    }
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>What kind of note it is: Info says what to do, Tip takes pressure off, Warn names a limit or a risk.</summary>
+    [Parameter]
+    public CalloutKind Kind { get; set; } = CalloutKind.Info;
+
+    /// <summary>A few bold words that carry the point, such as "It's practice."</summary>
+    [Parameter]
+    public string? Lead { get; set; }
+
+    /// <summary>More classes for the box, such as a name a test or a style looks for.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

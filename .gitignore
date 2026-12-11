@@ -1,0 +1,27 @@
+# Real feature sessions stay out of git (names, customers). Anonymise into tests/fixtures first.
+features/
+
+# Local credentials and settings
+*.env
+.env.*
+appsettings.Local.json
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Reference notes for the skills are the user's own. In the app they are added in Settings.
+# Anchored to the top folder: on Windows a bare "context/" would also hide src/Kvasir.Core/Context.
+/context/
+
+# Built files, such as the Claude app skill zip (desktop-skill/build.ps1)
+/artifacts/

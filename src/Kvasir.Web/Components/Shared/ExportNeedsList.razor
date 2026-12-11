@@ -1,0 +1,133 @@
+@using Kvasir.Core.Publish
+
+@* What a destination still lacks, with a way back to the interviewer for each part. Kvasir asks; the
+   requester accepts the lines as usual. Nothing is typed into a destination's field here. *@
+
+@{
+    var sections = Needs.Where(n => !n.Met && n.Field is null && !Sections.IsPlan(n.Section)).ToList();
+    var plan = Needs.Where(n => !n.Met && n.Field is null && Sections.IsPlan(n.Section)).ToList();
+    var details = Needs.Where(n => !n.Met && n.Field is not null).ToList();
+}
+@if (sections.Count == 0 && details.Count == 0 && plan.Count == 0)
+{
+    <p class="ok small export-needs">@AllMet</p>
+}
+else if (sections.Count == 0 && details.Count == 0)
+{
+    <div class="panel export-needs plan-needs">
+        <h4>@T["Still empty in your plan"]</h4>
+        <ul class="needs-list">
+            @foreach (var need in plan)
+            {
+                <li>
+                    <span class="need-name">@T.Message(Sections.Title(need.Section))</span>
+                    <button class="link-btn" disabled="@Busy" aria-label="@(T.Format("Ask me about {0}", T.Message(Sections.Title(need.Section))))"
+                            @onclick="() => OnAsk.InvokeAsync(need.Section)">@T["Ask me about it"]</button>
+                </li>
+            }
+        </ul>
+        <p class="hint">@T["Kvasir asks you in the Plan step. You accept the lines as usual, then come back here. You can also export as it is."]</p>
+    </div>
+}
+else
+{
+    <div class="panel export-needs">
+        <h4>@Lead</h4>
+        <ul class="needs-list">
+            @foreach (var need in sections)
+            {
+                <li>
+                    <span class="need-name">@need.Target</span>
+                    @if (LockedNote is not null)
+                    {
+                        @* Nothing is added to a brief that was accepted as it is: the note under the list says why. *@
+                    }
+                    else if (need.Section == BriefSection.Summary && SummaryWaiting)
+                    {
+                        <span class="need-waiting">@T["A suggested line is waiting in the brief on the right. Accept it there."]</span>
+                    }
+                    else if (need.Section == BriefSection.Summary)
+                    {
+                        @* Kvasir writes it from the lines already confirmed, so nobody is sent to the interview for it. *@
+                        <button class="link-btn" disabled="@Busy" aria-label="@(T.Format("Ask me about {0}", need.Target))"
+                                @onclick="() => OnAsk.InvokeAsync(need.Section)">@(Busy && BusyWith is not null ? T.Format("Kvasir is {0}…", T.Message(BusyWith)) : T["Have Kvasir suggest one"])</button>
+                    }
+                    else
+                    {
+                        <button class="link-btn" disabled="@Busy" aria-label="@(T.Format("Ask me about {0}", need.Target))"
+                                @onclick="() => OnAsk.InvokeAsync(need.Section)">@T["Ask me about it"]</button>
+                    }
+                </li>
+            }
+            @if (details.Count > 0)
+            {
+                <li>
+                    <span class="need-name">@T.Format("Details not set: {0}", string.Join(", ", details.Select(d => d.Target)))</span>
+                    @if (LockedNote is null)
+                    {
+                        <button class="link-btn" disabled="@Busy" @onclick="() => OnAsk.InvokeAsync(BriefSection.Header)">@T["Ask me for the missing details"]</button>
+                        <span class="hint">@T["or set them under Details in the brief."]</span>
+                    }
+                </li>
+            }
+        </ul>
+        @if (LockedNote is not null)
+        {
+            <p class="hint needs-locked">@LockedNote @T["You can also export as it is."]</p>
+        }
+        else
+        {
+            <p class="hint">@T["Kvasir asks you in the interview and suggests lines from your answer. You accept them as usual, then come back here. You can also export as it is."]</p>
+        }
+        @if (plan.Count > 0)
+        {
+            <h4 class="plan-needs-head">@T["Still empty in your plan"]</h4>
+            <ul class="needs-list plan-needs">
+                @foreach (var need in plan)
+                {
+                    <li>
+                        <span class="need-name">@T.Message(Sections.Title(need.Section))</span>
+                        <button class="link-btn" disabled="@Busy" aria-label="@(T.Format("Ask me about {0}", T.Message(Sections.Title(need.Section))))"
+                                @onclick="() => OnAsk.InvokeAsync(need.Section)">@T["Ask me about it"]</button>
+                    </li>
+                }
+            </ul>
+            <p class="hint">@T["Kvasir asks you about these in the Plan step."]</p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ExportNeed> Needs { get; set; } = [];
+
+    /// <summary>Heading over the list: which place the empty parts are for.</summary>
+    [Parameter, EditorRequired]
+    public string Lead { get; set; } = "";
+
+    /// <summary>Shown instead of the list when nothing is missing.</summary>
+    [Parameter, EditorRequired]
+    public string AllMet { get; set; } = "";
+
+    [Parameter]
+    public bool Busy { get; set; }
+
+    /// <summary>What Kvasir is doing while <see cref="Busy"/>, in a few words.</summary>
+    [Parameter]
+    public string? BusyWith { get; set; }
+
+    /// <summary>A suggested summary line waits for the requester's verdict in the brief.</summary>
+    [Parameter]
+    public bool SummaryWaiting { get; set; }
+
+    /// <summary>
+    /// Set when the brief can't be added to here, with the reason and the way out. The empty parts
+    /// are then listed without a way to be asked about them.
+    /// </summary>
+    [Parameter]
+    public string? LockedNote { get; set; }
+
+    /// <summary>The requester wants to be asked about a section, or about the details (<see cref="BriefSection.Header"/>).</summary>
+    [Parameter]
+    public EventCallback<BriefSection> OnAsk { get; set; }
+}

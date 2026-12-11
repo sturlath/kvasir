@@ -1,0 +1,11 @@
+{
+  "Pasted text": "Innlímdur texti",
+  "Pasted by you": "Þú límdir inn",
+  "text you pasted": "texti sem þú límdir inn",
+  "Kvasir can't read that link. Paste the feature's text instead.": "Kvasir getur ekki lesið þennan hlekk. Límdu frekar inn texta eiginleikans.",
+  "That is a link to {0}. Connect {0} in Settings to read it, or paste the feature's text.": "Þetta er hlekkur á {0}. Tengdu {0} í Stillingum til að lesa hann, eða límdu inn texta eiginleikans.",
+  "Paste a link to the feature, or its text.": "Límdu inn hlekk á eiginleikann eða texta hans.",
+  "That is a link. Put it in the link field above to read it, or paste the feature's text here.": "Þetta er hlekkur. Settu hann í hlekkjareitinn hér fyrir ofan til að lesa hann, eða límdu inn texta eiginleikans hér.",
+  "Paste the feature's text.": "Límdu inn texta eiginleikans.",
+  "Picked-up feature": "Eiginleiki sem var tekinn upp"
+}

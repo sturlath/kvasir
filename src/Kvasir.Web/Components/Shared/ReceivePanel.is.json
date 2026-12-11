@@ -1,0 +1,10 @@
+{
+  "Someone exported a brief from their Kvasir and sent you the file. Open it here to read what it is about. Nothing is created until you choose how to take it.": "Einhver flutti út lýsingu úr sínum Kvasi og sendi þér skrána. Opnaðu hana hér til að lesa um hvað hún er. Ekkert er búið til fyrr en þú velur hvernig þú tekur við henni.",
+  "The file (its name ends in <code>-kvasir.md</code>)": "Skráin (nafnið endar á <code>-kvasir.md</code>)",
+  "Or paste the whole text of the file": "Eða límdu inn allan texta skrárinnar",
+  "Paste everything, down to the last line": "Límdu allt inn, niður í síðustu línu",
+  "Read": "Lesa",
+  "A large brief may not fit when pasted. Then ask for the file itself.": "Stór lýsing kemst ekki alltaf fyrir þegar hún er límd inn. Biddu þá um skrána sjálfa.",
+  "This is too large to be a Kvasir file (the limit is {0} KB).": "Þetta er of stórt til að vera Kvasis-skrá (hámarkið er {0} KB).",
+  "Kvasir couldn't read the file. Choose it again.": "Kvasir gat ekki lesið skrána. Veldu hana aftur."
+}

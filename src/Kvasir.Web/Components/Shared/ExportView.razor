@@ -1,0 +1,444 @@
+@using Kvasir.AI.Gaps
+@using Kvasir.Core.Publish
+@using Kvasir.Web.Modules
+@inject IEnumerable<IExportDestination> Destinations
+@inject IEnumerable<IExportHandover> Handovers
+@inject IEnumerable<IToolConnection> Connections
+
+@* Step 5: take the brief out of Kvasir. Everything shown here is built from confirmed lines only.
+   The requester first chooses how to share the brief: as files (always there), or through a tool
+   whose module offers a share choice, named also before it is connected and connected in place.
+   The choice is kept with the feature. A connected tool without a share choice adds a tab under
+   "Also send to". Each place is filled from the brief; what a place still lacks is asked by the
+   interviewer. A tool that takes the brief on from here (a handover the user switched on) adds a
+   card after the gate. *@
+
+@if (Workspace.Session is { } session)
+{
+    var brief = ConfirmedBrief.From(session);
+    var readiness = brief.Readiness;
+    var suggested = session.Items.Count(i => i.Status == ItemStatus.Suggested && i.Section != BriefSection.TechnicalNotes);
+    var openFindings = session.Gaps.Findings.Count(f => f.Status == FindingStatus.Open);
+    var asked = session.Challenge.Questions.Count(q => q.Outcome is not null);
+    var skipped = session.Challenge.Questions.Count(q => q.Status == ChallengeStatus.Skipped);
+    var notAsked = session.Challenge.Questions.Count(q => q.Status == ChallengeStatus.NotAsked);
+    var link = Workspace.FeatureLinkItem;
+    var unreviewed = session.Confirmed(BriefSection.AcceptanceCriteria).Count(c => !c.Tester.AppliesTo(c) || c.Tester.State == LensState.Failed);
+    var testerReading = Workspace.Busy && Workspace.ReadersRunning.Count > 0;
+
+    <section class="stage-view" aria-label="@T["Export"]">
+        <div class="view-head">
+            <h2>@T["Export"]</h2>
+            <a class="small" href="/how-it-works#export">@T["How this step works"]</a>
+        </div>
+
+        <div class="panel gate">
+            <h3>@T["Before you export"]</h3>
+            <ul class="gate-list">
+                <li class="@(readiness.DorLevel == 2 ? "ok" : "warn-text")">
+                    @(readiness.MissingForNextLevel.Count == 0 ? T.Format("Readiness: DOR {0}.", readiness.DorLevel) : T.Format("Readiness: DOR {0}. Still missing: {1}.", readiness.DorLevel, string.Join("; ", readiness.MissingForNextLevel)))
+                </li>
+                <li class="@(readiness.KickoffCoverage == Readiness.KickoffTotal ? "ok" : "warn-text")">
+                    @(readiness.KickoffMissing.Count == 0 ? T.Format("Planning parts: {0} of {1}.", readiness.KickoffCoverage, Readiness.KickoffTotal) : T.Format("Planning parts: {0} of {1}. Not covered: {2}.", readiness.KickoffCoverage, Readiness.KickoffTotal, string.Join(", ", readiness.KickoffMissing)))
+                </li>
+                @if (session.Received is { Mode: ReceivedMode.Accepted } received)
+                {
+                    <li class="warn-text">@T.Format("Accepted as received from {0}. It was not read by the fresh readers or asked by the critics here, and every export says so.", received.Sender)</li>
+                }
+                else
+                {
+                <li class="@(session.Gaps.Runs > 0 && openFindings == 0 ? "ok" : "warn-text")">
+                    @(session.Gaps.Runs == 0 ? T["The fresh readers haven't read the brief."] : openFindings == 0 ? T["Every reader finding is dealt with."] : T.Count(openFindings, "{0} reader finding is still open.", "{0} reader findings are still open."))
+                    @if ((session.Gaps.Runs == 0 || openFindings > 0) && OnOpenStep.HasDelegate)
+                    {
+                        <button class="link-btn gate-open-gaps" disabled="@Workspace.Busy" @onclick="() => OnOpenStep.InvokeAsync(Stage.Gaps)">@T["Open the Gaps step"]</button>
+                    }
+                </li>
+                @if (!string.IsNullOrWhiteSpace(session.Gaps.TeachBack) && session.Gaps.TeachBackVerdict == TeachBackVerdict.Unanswered)
+                {
+                    <li class="warn-text gate-teach-back">
+                        @T["You haven't said whether the newcomer developer understood the brief the way you mean it."]
+                        @if (OnOpenStep.HasDelegate)
+                        {
+                            <button class="link-btn" disabled="@Workspace.Busy" @onclick="() => OnOpenStep.InvokeAsync(Stage.Gaps)">@T["Open the Gaps step"]</button>
+                        }
+                    </li>
+                }
+                <li class="@(asked > 0 ? "ok" : "warn-text")">
+                    @(session.Challenge.Rounds == 0 ? T["No critics were asked."] : notAsked == 0 ? T.Format("Critic questions answered: {0}; skipped: {1}.", asked, skipped) : T.Format("Critic questions answered: {0}; skipped: {1}; not asked: {2}.", asked, skipped, notAsked))
+                </li>
+                }
+                @if (suggested > 0)
+                {
+                    <li class="warn-text">@T.Count(suggested, "{0} suggested line is not accepted yet. Only accepted lines are exported.", "{0} suggested lines are not accepted yet. Only accepted lines are exported.")</li>
+                }
+                @{
+                    var drawings = session.Drawings ?? [];
+                    var waitingDrawings = drawings.Count(d => d.Status == ItemStatus.Suggested);
+                }
+                @if (waitingDrawings > 0)
+                {
+                    <li class="warn-text gate-drawing">@T.Count(waitingDrawings, "{0} suggested drawing is not accepted yet. Only accepted drawings are exported.", "{0} suggested drawings are not accepted yet. Only accepted drawings are exported.")</li>
+                }
+                @foreach (var drawing in drawings.Where(d => d.Status == ItemStatus.Confirmed))
+                {
+                    var shown = brief.Drawings.FirstOrDefault(d => d.Drawing.Id == drawing.Id);
+                    if (shown is null)
+                    {
+                        <li class="warn-text gate-drawing">@T.Format("The drawing “{0}” is left out: a line it shows is no longer in the brief.", drawing.Title)</li>
+                    }
+                    else if (shown.OutOfDate)
+                    {
+                        <li class="warn-text gate-drawing">@T.Format("The drawing “{0}” may be out of date: a line it shows was changed. Every export says so. Keep it or remove it in the brief on the right.", drawing.Title)</li>
+                    }
+                }
+            </ul>
+            @if (testerReading)
+            {
+                <ReaderProgress Workspace="Workspace" Name="@(l => T.Message(Lenses.Name(l)))" />
+            }
+            else if (unreviewed > 0 && !session.IsAcceptedAsReceived)
+            {
+                <p class="gate-action">
+                    <button class="btn btn-small" id="ask-tester" disabled="@Workspace.Busy" @onclick="() => Workspace.RunGapsAsync([Lenses.Tester])">@T["Ask the Tester now"]</button>
+                    <span class="hint">@(unreviewed == 1 ? T["The Tester reads the acceptance criterion that had no review yet. Takes about half a minute."] : T.Format("The Tester reads the {0} acceptance criteria that had no review yet. Takes about half a minute.", unreviewed))</span>
+                </p>
+            }
+            <Callout Kind="CalloutKind.Tip" Lead="@T["You can export at any level."]" Class="gate-note">@T["Each export says which level the brief reached and what is missing."]</Callout>
+        </div>
+
+        @if (_handovers.Count > 0)
+        {
+            <section id="handover" aria-label="@T["Handover"]">
+                @foreach (var handover in _handovers)
+                {
+                    <DynamicComponent @key="(session.Id, handover.Id)" Type="handover.Card" Parameters="TabParameters(session, null)" />
+                }
+            </section>
+        }
+
+        @* Where developers take the brief on, what they write from it can come back. *@
+        @if (_handovers.Count > 0 || session.Design is not null)
+        {
+            <DesignPanel @key="(nameof(DesignPanel), session.Id)" Workspace="Workspace" OnOpenStep="OnOpenStep" />
+        }
+
+        <WorkspaceError Workspace="Workspace" />
+
+        <div class="panel feature-link">
+            <h4>@T["Link to this feature in another tool (optional)"]</h4>
+            <p class="hint">@T["If this idea is also kept somewhere else, such as a roadmap or a planning tool, paste its link here. The brief shows it, and so does a page created from the brief. Kvasir doesn't open the link."]</p>
+            @if (_editingLink)
+            {
+                <div class="inline-edit">
+                    <input @bind="_linkText" @bind:event="oninput" aria-label="@T["Link to this feature in another tool"]" placeholder="https://…" />
+                    <button class="btn btn-small btn-primary" disabled="@(Workspace.Busy || string.IsNullOrWhiteSpace(_linkText))" @onclick="SaveLinkAsync">@T["Save link"]</button>
+                    <button class="btn btn-small" @onclick="CancelLink">@T["Cancel"]</button>
+                </div>
+                @if (_linkProblem is not null)
+                {
+                    <p class="warn-text small" role="alert">@T.Message(_linkProblem)</p>
+                }
+            }
+            else
+            {
+                <span class="@(link is null ? "muted" : "")">@(link?.Text ?? T["Not set"])</span>
+                <button class="link-btn" disabled="@Workspace.Busy" @onclick="() => StartLink(link?.Text)">@(link is null ? T["Set link"] : T["Change link"])</button>
+                @if (link is not null)
+                {
+                    <button class="link-btn" disabled="@Workspace.Busy" @onclick="Workspace.RemoveFeatureLinkAsync">@T["Remove link"]</button>
+                }
+            }
+        </div>
+
+        <h3 id="export-where">@T["How do you want to share the brief?"]</h3>
+        @if (_places is null)
+        {
+            <p class="muted">@T["Looking at what you have connected…"]</p>
+        }
+        else
+        {
+            var shared = SharedPlace();
+            @if (_choices.Count > 0)
+            {
+                <fieldset class="share-choice" aria-labelledby="export-where">
+                    <label class="share-card @(shared?.Id == FilesId ? "share-card-on" : "")">
+                        <input type="radio" name="share-as" value="@FilesId" checked="@(shared?.Id == FilesId)" disabled="@Workspace.Busy" @onchange="() => ShareAsAsync(FilesId)" />
+                        <span><strong>@T["As files"]</strong>
+                            <span class="hint">@T["brief.md, the planning page and the drawings to download, and one Kvasir file to send to someone who uses Kvasir."]</span></span>
+                    </label>
+                    @foreach (var choice in _choices)
+                    {
+                        <label class="share-card @(shared == choice ? "share-card-on" : "")">
+                            <input type="radio" name="share-as" value="@choice.Id" checked="@(shared == choice)" disabled="@Workspace.Busy" @onchange="() => ShareAsAsync(choice.Id)" />
+                            <span><strong>@choice.Choice!.Label</strong>
+                                <span class="hint">@choice.Choice.Blurb</span></span>
+                        </label>
+                    }
+                </fieldset>
+            }
+
+            @if (shared is null)
+            {
+                <p class="hint">@T["Pick one to see what it would get. Nothing is sent anywhere until you press the button for it."]</p>
+            }
+            else if (shared.Id == FilesId)
+            {
+                @PlaceBlock(session, brief, shared)
+                @* One person hands the brief to the next, who opens it in their own Kvasir. *@
+                <SendBriefCard @key="session.Id" Feature="Workspace" OnAskAbout="OnAskAbout" />
+            }
+            else if (_places.Contains(shared))
+            {
+                @PlaceBlock(session, brief, shared)
+            }
+            else
+            {
+                <p class="hint destination-intro">@shared.Intro</p>
+                <ConnectInPlace @key="shared.Id" ConnectionId="@shared.Choice!.ConnectionId" Connected="() => ConnectedAsync(shared)" />
+            }
+
+            @if (_others.Count > 0)
+            {
+                <h3 id="export-also">@T["Also send to"]</h3>
+                <div class="tabs" role="tablist" aria-labelledby="export-also">
+                    @foreach (var place in _others)
+                    {
+                        <button role="tab" class="tab @(_open == place ? "tab-on" : "")" aria-selected="@(_open == place ? "true" : "false")" @onclick="() => OpenAsync(place)">@place.TabTitle</button>
+                    }
+                </div>
+                @if (_open is not null)
+                {
+                    @PlaceBlock(session, brief, _open)
+                }
+            }
+
+            @* Only for a registered tool that is not connected and is not one of the choices above: a
+               copy of Kvasir with no tool at all has nothing to connect, so it doesn't say so. *@
+            @if (Destinations.Any(d => d.Id != FilesId && d.Choice is null && !_places.Contains(d)))
+            {
+                <p class="hint connect-hint">@T["To send the brief somewhere else, connect a tool in Settings."] <a href="/settings">@T["Open Settings"]</a></p>
+            }
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    /// <summary>The requester wants to be asked about a part of the brief that a destination still lacks.</summary>
+    [Parameter]
+    public EventCallback<BriefSection> OnAskAbout { get; set; }
+
+    /// <summary>
+    /// The id of the tab under "Also send to" that is open when this step comes on screen. The feature
+    /// page remembers it, so the requester lands where they were after "Ask me about it" took them to
+    /// the interview. Null on a first visit: none is opened by default. How the brief is shared is
+    /// kept with the feature instead (<see cref="FeatureSession.ShareAs"/>).
+    /// </summary>
+    [Parameter]
+    public string? Place { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> PlaceChanged { get; set; }
+
+    /// <summary>Opens an earlier step, where what the checklist says is still open can be dealt with.</summary>
+    [Parameter]
+    public EventCallback<Stage> OnOpenStep { get; set; }
+
+    private const string FilesId = DownloadDestination.DestinationId;
+
+    /// <summary>The places this user can send the brief to now. Null until that has been looked up.</summary>
+    private List<IExportDestination>? _places;
+
+    /// <summary>The ways to share the whole brief besides files, connected or not.</summary>
+    private List<IExportDestination> _choices = [];
+
+    /// <summary>Connected places that are not a way to share the whole brief: the tabs under "Also send to".</summary>
+    private List<IExportDestination> _others = [];
+
+    private IReadOnlyList<IExportHandover> _handovers = [];
+    private IExportDestination? _open;
+
+    /// <summary>The way the requester chose to share the brief, as long as this step is on screen.</summary>
+    private string? _shareAs;
+
+    private bool _editingLink;
+    private string _linkText = "";
+    private string? _linkProblem;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // Whether a tool is connected can depend on what is kept in the browser, so it can only be
+        // told once the page is on screen. These checks read; they send nothing to any tool.
+        var places = new List<IExportDestination>();
+        foreach (var destination in Destinations)
+        {
+            try
+            {
+                if (await IsReadyAsync(destination))
+                {
+                    places.Add(destination);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JSException)
+            {
+                // A place that can't say whether it is connected is left out.
+            }
+        }
+
+        _places = places;
+        _choices = [.. Destinations.Where(d => d.Id != FilesId && d.Choice is not null)];
+        _others = [.. places.Where(p => p.Id != FilesId && p.Choice is null)];
+        _handovers = await ExportHandovers.AvailableAsync(Handovers, CancellationToken.None);
+        _open = _others.Find(p => string.Equals(p.Id, Place, StringComparison.OrdinalIgnoreCase));
+        _shareAs = Workspace.Session is { } session ? FirstShareAs(session) : null;
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// How the brief is shared when this step comes on screen: what the requester chose for this
+    /// feature, as long as it is still offered; else the place the feature already has something of
+    /// its own in; else the files, which every brief has.
+    /// </summary>
+    private string? FirstShareAs(FeatureSession session)
+    {
+        if (_choices.Count == 0)
+        {
+            return FilesId;
+        }
+
+        if (session.ShareAs is { } chosen && (chosen == FilesId || _choices.Exists(c => c.Id == chosen)))
+        {
+            return chosen;
+        }
+
+        // Nothing chosen yet: the files are shown, since every brief has them. That is not a choice,
+        // so nothing is stored until the requester presses one.
+        return _choices.Find(c => c.HasOwnPlace(session))?.Id ?? FilesId;
+    }
+
+    /// <summary>
+    /// Whether a place can take the brief here. A way to share the brief is also connected in this
+    /// browser: a site saved in settings with no key in this browser still gets its connect panel.
+    /// Reads only; sends nothing.
+    /// </summary>
+    private async Task<bool> IsReadyAsync(IExportDestination destination)
+    {
+        if (!await destination.IsAvailableAsync(CancellationToken.None))
+        {
+            return false;
+        }
+
+        if (destination.Choice is not { } choice)
+        {
+            return true;
+        }
+
+        var connection = Connections.FirstOrDefault(c => string.Equals(c.Id, choice.ConnectionId, StringComparison.Ordinal));
+        return connection is not null && (await connection.StatusAsync(CancellationToken.None)).Connected;
+    }
+
+    /// <summary>The place the brief is shared to, or null while none is chosen.</summary>
+    private IExportDestination? SharedPlace() =>
+        _shareAs is null ? null : Destinations.FirstOrDefault(d => d.Id == _shareAs && (d.Id == FilesId || _choices.Contains(d)));
+
+    /// <summary>The requester chose how to share the brief. It is kept with the feature; nothing is sent.</summary>
+    private async Task ShareAsAsync(string place)
+    {
+        _shareAs = place;
+        await Workspace.SetShareAsAsync(place);
+    }
+
+    /// <summary>The tool of the chosen way was connected in place: it is now a place the brief can go.</summary>
+    private async Task ConnectedAsync(IExportDestination place)
+    {
+        try
+        {
+            if (_places is not null && !_places.Contains(place) && await IsReadyAsync(place))
+            {
+                _places.Add(place);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JSException)
+        {
+            // The connect panel says what went wrong.
+        }
+    }
+
+    /// <summary>What a place shows: what it gets, what it still lacks, and its own tab.</summary>
+    private RenderFragment PlaceBlock(FeatureSession session, ConfirmedBrief brief, IExportDestination place)
+    {
+        var needs = place.Needs(brief);
+        // The files hold the whole brief, so what is empty there is empty in the brief itself.
+        var files = place.Id == FilesId;
+        return @<div class="place-block">
+            <p class="hint destination-intro">@place.Intro</p>
+            @if (needs.Count > 0)
+            {
+                <ExportNeedsList Needs="needs" Lead="@(files ? T["Still empty in the brief"] : T.Format("Still empty for {0}", place.Name))"
+                                 AllMet="@(files ? T["Every part of the brief has something in it."] : T.Format("Nothing is missing for {0}.", place.Name))"
+                                 Busy="Workspace.Busy" BusyWith="@Workspace.BusyWith" OnAsk="OnAskAbout"
+                                 SummaryWaiting="session.Items.Exists(i => i.Section == BriefSection.Summary && i.Status == ItemStatus.Suggested)"
+                                 LockedNote="@(session.IsAcceptedAsReceived ? T.Format("You accepted this brief as {0} sent it, so nothing is added to it here. To fill these, ask {0}, or choose \"Go through it again\" at the top.", session.Received!.Sender) : null)" />
+            }
+            @* Keyed, so opening another place, or another feature, starts the tab afresh. *@
+            <DynamicComponent @key="(session.Id, place.Id)" Type="place.Tab" Parameters="TabParameters(session, place)" />
+        </div>;
+    }
+
+    private async Task OpenAsync(IExportDestination place)
+    {
+        _open = place;
+        await PlaceChanged.InvokeAsync(place.Id);
+    }
+
+    /// <summary>What a tab gets: the open feature, and links to what the other places created.</summary>
+    private Dictionary<string, object> TabParameters(FeatureSession session, IExportDestination? open)
+    {
+        var links = new List<FeatureLink>();
+        foreach (var other in Destinations.Where(d => d.Id != open?.Id))
+        {
+            List<PublishAttempt> succeeded = [.. session.PublishAttempts.Where(a => a.IsFor(other.Id) && a.State == PublishState.Succeeded)];
+            if (other.Link(succeeded) is { } link)
+            {
+                links.Add(link);
+            }
+        }
+
+        return new Dictionary<string, object>
+        {
+            [nameof(ExportTabBase.Feature)] = Workspace,
+            [nameof(ExportTabBase.Links)] = links,
+        };
+    }
+
+    private void StartLink(string? current)
+    {
+        _editingLink = true;
+        _linkProblem = null;
+        _linkText = current ?? "";
+    }
+
+    private void CancelLink()
+    {
+        _editingLink = false;
+        _linkProblem = null;
+        _linkText = "";
+    }
+
+    private async Task SaveLinkAsync()
+    {
+        _linkProblem = await Workspace.SetFeatureLinkAsync(_linkText);
+        if (_linkProblem is null)
+        {
+            CancelLink();
+        }
+    }
+}

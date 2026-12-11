@@ -1,0 +1,8 @@
+{
+  "GitHub Copilot sent an empty reply.": "GitHub Copilot sendi tómt svar.",
+  "GitHub Copilot's default model isn't available to your account. Choose a model in Settings.": "Sjálfgefið líkan GitHub Copilot er ekki í boði fyrir aðganginn þinn. Veldu líkan í Stillingum.",
+  "GitHub Copilot refused the request. Check that the account you signed in with has Copilot, and that your organisation allows it.": "GitHub Copilot hafnaði beiðninni. Athugaðu að aðgangurinn sem þú skráðir þig inn með hafi Copilot og að skipulagsheildin þín leyfi það.",
+  "GitHub Copilot is limiting your requests right now. Wait a minute and try again.": "GitHub Copilot takmarkar beiðnir þínar í augnablikinu. Bíddu í mínútu og reyndu aftur.",
+  "GitHub Copilot isn't signed in. Open a terminal, run 'copilot', and sign in with /login.": "Enginn er skráður inn í GitHub Copilot. Opnaðu skipanalínu, keyrðu „copilot“ og skráðu þig inn með /login.",
+  "Kvasir couldn't start GitHub Copilot: the Copilot runtime that comes with Kvasir is missing. Reinstall Kvasir.": "Kvasir gat ekki ræst GitHub Copilot: Copilot-keyrsluumhverfið sem fylgir Kvasi vantar. Settu Kvasi upp aftur."
+}

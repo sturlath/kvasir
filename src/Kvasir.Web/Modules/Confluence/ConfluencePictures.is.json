@@ -1,0 +1,9 @@
+{
+  "The drawings are on the page.": "Teikningarnar eru á síðunni.",
+  "Kvasir is still checking something it sent to Confluence. Press “Check again and continue” first.": "Kvasir er enn að athuga eitthvað sem hann sendi til Confluence. Ýttu fyrst á „Athuga aftur og halda áfram“.",
+  "This feature has no page of its own yet. Create one first.": "Þessi eiginleiki á enga síðu enn. Búðu fyrst til síðu.",
+  "Confluence isn't connected yet. Open Settings and enter your Confluence site, email and API token.": "Confluence er ekki tengt enn. Opnaðu Stillingar og sláðu inn Confluence-vefsvæðið þitt, netfang og API-tóka.",
+  "This feature's page is on the Confluence site “{0}”, and you are now connected to “{1}”. Connect to “{0}” again in Settings.": "Síða þessa eiginleika er á Confluence-vefsvæðinu „{0}“, en nú er tengingin þín við „{1}“. Opnaðu Stillingar og tengstu „{0}“ aftur.",
+  "{0} drawing is not on the page yet: {1} The page shows it as a list meanwhile. Press “Attach the drawings” to send it.": "{0} teikning er ekki enn á síðunni: {1} Síðan sýnir hana sem lista á meðan. Ýttu á „Hengja teikningarnar við“ til að senda hana.",
+  "{0} drawings are not on the page yet: {1} The page shows them as a list meanwhile. Press “Attach the drawings” to send them.": "{0} teikningar eru ekki enn á síðunni: {1} Síðan sýnir þær sem lista á meðan. Ýttu á „Hengja teikningarnar við“ til að senda þær."
+}

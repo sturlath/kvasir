@@ -1,0 +1,19 @@
+{
+  "Confluence isn't set up yet. Enter your Confluence site name, email and API token in Settings.": "Confluence hefur ekki verið sett upp enn. Sláðu inn heiti Confluence-vefsvæðisins þíns, netfang og API-tóka í Stillingum.",
+  "The Confluence site name isn't right. In Settings, enter the first part of your Confluence address, for example \"acme\" for acme.atlassian.net.": "Heiti Confluence-vefsvæðisins er ekki rétt. Sláðu inn í Stillingum fyrsta hlutann af Confluence-vistfanginu þínu, til dæmis „acme“ fyrir acme.atlassian.net.",
+  "Confluence didn't accept the email and API token. Create a new token at id.atlassian.com under Security → API tokens and enter it in Settings.": "Confluence samþykkti ekki netfangið og API-tókann. Búðu til nýjan tóka á id.atlassian.com undir Security → API tokens og sláðu hann inn í Stillingum.",
+  "The Confluence search was empty or too long, so it wasn't sent.": "Confluence-leitin var tóm eða of löng, svo hún var ekki send.",
+  "Kvasir doesn't know where to put the page. Choose the Confluence page or folder to create it under again.": "Kvasir veit ekki hvar síðan á að vera. Veldu aftur Confluence-síðuna eða möppuna sem á að búa hana til undir.",
+  "Confluence couldn't find the place to create the page. Check that the page or folder still exists and that your account may add pages there.": "Confluence fann ekki staðinn þar sem átti að búa síðuna til. Athugaðu að síðan eða mappan sé enn til og að aðgangurinn þinn megi bæta við síðum þar.",
+  "Confluence already has a page with this title in the space, so no page was created. Use a different title.": "Í Confluence er þegar til síða með þessum titli í rýminu, svo engin síða var búin til. Notaðu annan titil.",
+  "Kvasir doesn't know which version of the page it read. Open the Export step again.": "Kvasir veit ekki hvaða útgáfu síðunnar hann las. Opnaðu skrefið Útflutningur aftur.",
+  "Confluence couldn't find the page to update. Check that it still exists and that your account can edit it.": "Confluence fann ekki síðuna sem átti að uppfæra. Athugaðu að hún sé enn til og að aðgangurinn þinn megi breyta henni.",
+  "Confluence did not take the update, because the page has changed since Kvasir read it. Nothing was changed.": "Confluence tók ekki við uppfærslunni því síðan hefur breyst frá því að Kvasir las hana. Engu var breytt.",
+  "Confluence couldn't find the page to attach the picture to. Check that it still exists and that your account can edit it.": "Confluence fann ekki síðuna sem átti að hengja myndina við. Athugaðu að hún sé enn til og að aðgangurinn þinn megi breyta henni.",
+  "A Confluence label can only have lower-case letters, digits and hyphens.": "Í Confluence-merki mega aðeins vera lágstafir, tölustafir og bandstrik.",
+  "Confluence couldn't find the page to label. Check that it still exists and that your account can edit it.": "Confluence fann ekki síðuna sem átti að merkja. Athugaðu að hún sé enn til og að aðgangurinn þinn megi breyta henni.",
+  "Confluence pointed somewhere unexpected for more results, so Kvasir stopped. Check the Confluence site name in Settings.": "Confluence vísaði á óvæntan stað fyrir fleiri niðurstöður, svo Kvasir hætti. Athugaðu heiti Confluence-vefsvæðisins í Stillingum.",
+  "That isn't a Confluence page number. Paste the link to the page or folder instead.": "Þetta er ekki númer síðu í Confluence. Límdu inn hlekkinn á síðuna eða möppuna í staðinn.",
+  "The Confluence email or API token doesn't look right. Enter them again in Settings.": "Eitthvað er að netfanginu eða API-tókanum fyrir Confluence. Sláðu hvort tveggja inn aftur í Stillingum.",
+  "Confluence couldn't find that page or folder. Check the link, and that your account can see it.": "Confluence fann ekki þessa síðu eða möppu. Athugaðu hlekkinn og að aðgangurinn þinn sjái hana."
+}

@@ -1,0 +1,8 @@
+{
+  "Azure AI Foundry needs a resource name and a deployment name.": "Azure AI Foundry þarf heiti tilfangs og heiti dreifingar.",
+  "The model declined to answer. Try rephrasing your last answer.": "Líkanið neitaði að svara. Prófaðu að orða síðasta svarið þitt öðruvísi.",
+  "Azure AI Foundry sent an empty reply.": "Azure AI Foundry sendi tómt svar.",
+  "The Azure CLI isn't installed. Install it, run 'az login', then check again.": "Azure CLI er ekki uppsett. Settu það upp, keyrðu „az login“ og athugaðu svo aftur.",
+  "The tenant ID in Settings isn't valid. Fix it or leave it empty.": "Auðkenni leigjanda (tenant ID) í Stillingum er ekki gilt. Lagaðu það eða hafðu reitinn auðan.",
+  "Azure AI Foundry is limiting requests right now. Wait a minute and try again.": "Azure AI Foundry takmarkar beiðnir í augnablikinu. Bíddu í mínútu og reyndu aftur."
+}

@@ -1,0 +1,112 @@
+@inherits ExportTabBase
+@inject TimeProvider Clock
+@using System.Globalization
+@using System.Security.Cryptography
+@using System.Text
+@using Kvasir.Core.Publish.Egm
+
+@* The end of the requester's part: the concept brief developers start EGM from, how they start,
+   and whether it was handed over. Built from confirmed lines only, when it is shown or taken. *@
+
+@if (Feature.Session is { } session)
+{
+    var text = EgmConceptBrief.Build(ConfirmedBrief.From(session)).ToMarkdown();
+    var handover = session.Handovers?.LastOrDefault(h => h.Id == EgmConnection.ModuleId);
+    var changed = handover is not null && handover.Fingerprint != Fingerprint(text);
+
+    <div class="handover-card">
+        <div class="copy-head">
+            <h3>@T["Hand over to developers"]</h3>
+            @if (handover is null)
+            {
+                <span class="chip handover-status">@T["Not handed over yet"]</span>
+            }
+            else
+            {
+                <span class="chip handover-status @(changed ? "chip-warn" : "chip-ok")">@T.Format("Handed over {0}", Day(handover.At))</span>
+            }
+        </div>
+        @if (changed)
+        {
+            <p class="warn-text small handover-changed">@T["The brief has changed since, so hand over the new file."]</p>
+        }
+        <p>@(session.IsAcceptedAsReceived ? T["From here the developers carry on in their own coding agent with the Elephant-Goldfish Model (EGM). It drafts a design document from this brief, and fresh reviewers check it. They start from one file."] : T["Your part ends here. The developers carry on in their own coding agent with the Elephant-Goldfish Model (EGM). It drafts a design document from this brief, and fresh reviewers check it. They start from one file."])</p>
+
+        <div class="handover-file">
+            <div class="copy-head">
+                <span>
+                    <strong>@T["EGM concept brief"]</strong> <code>@EgmConceptBrief.FileName</code><br />
+                    <span class="hint">@(session.IsAcceptedAsReceived ? T["Built from the brief as you received it. Copying or downloading it marks the feature as handed over."] : T["Built from the lines you confirmed. Copying or downloading it marks the feature as handed over."])</span>
+                </span>
+                <span class="item-actions">
+                    <button class="btn btn-small" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">@(_open ? T["Hide"] : T["Show"])</button>
+                    <button class="btn btn-small" @onclick="() => CopyAsync(text, () => MarkAsync(session, text))">@T["Copy"]</button>
+                    <button class="btn btn-small btn-primary" @onclick="() => DownloadFileAsync(session, text)">@T["Download"]</button>
+                </span>
+            </div>
+            @if (_open)
+            {
+                <MarkdownView Document="EgmConceptBrief.Build(ConfirmedBrief.From(session))" />
+            }
+        </div>
+
+        <div class="handover-command">
+            <span>@T.Markup("The developer saves it in the project as <code>{0}</code> and runs", EgmConceptBrief.FileName)</span>
+            <code>@Command</code>
+            <button class="btn btn-small" @onclick="() => CopyAsync(Command)">@T["Copy command"]</button>
+        </div>
+        <p class="hint">@T.Markup("That is the command in Claude Code. For other agents, see <a href=\"{0}\" target=\"_blank\" rel=\"noopener noreferrer\">the draft step on egm.dev</a>.", EgmInstall.DraftPage)</p>
+        <details class="install-help-details">
+            <summary>@T["Developers new to EGM? How to install it"]</summary>
+            <EgmInstall />
+        </details>
+
+        <div class="handover-columns">
+            <div>
+                <strong>@T["Already confirmed in Kvasir"]</strong>
+                <ul>
+                    <li>@T["The problem, who has it, and why now"]</li>
+                    <li>@T["Goals and what is out of scope"]</li>
+                    <li>@T["Acceptance criteria from the requester"]</li>
+                    <li>@T["Risks, open questions, the critics' questions"]</li>
+                </ul>
+            </div>
+            <div class="handover-theirs">
+                <strong>@T["Worked out by the developers with EGM"]</strong>
+                <ul>
+                    <li>@T["The design: how it will be built"]</li>
+                    <li>@T["Key decisions and how to stage the work"]</li>
+                    <li>@T["A check of the design by fresh reviewers"]</li>
+                    <li>@T["Answers to the open questions, with the requester"]</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    @if (Notice is not null)
+    {
+        <div class="toast" role="status">@Notice</div>
+    }
+}
+
+@code {
+    private static readonly string Command = $"/egm:egm-draft {EgmConceptBrief.FileName}";
+
+    private bool _open;
+
+    private async Task DownloadFileAsync(FeatureSession session, string text)
+    {
+        if (await DownloadAsync($"{session.Slug}-{EgmConceptBrief.FileName}", text))
+        {
+            await MarkAsync(session, text);
+        }
+    }
+
+    /// <summary>Marks the feature the file was taken from, even if the user opened another one meanwhile.</summary>
+    private Task MarkAsync(FeatureSession session, string text) =>
+        Feature.MarkHandedOverAsync(session.Id, new Handover { Id = EgmConnection.ModuleId, At = Clock.GetUtcNow(), Fingerprint = Fingerprint(text) });
+
+    private static string Fingerprint(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+
+    private static string Day(DateTimeOffset at) => at.ToString("d MMM", CultureInfo.InvariantCulture);
+}

@@ -1,0 +1,14 @@
+{
+  "Kvasir couldn't open this feature: {0}": "Kvasir gat ekki opnað þennan eiginleika: {0}",
+  "reading what you imported": "lesa það sem þú fluttir inn",
+  "thinking": "hugsa",
+  "writing a summary": "skrifa samantekt",
+  "thinking about what to ask": "hugsa um hvað á að spyrja um",
+  "Kvasir couldn't ask about that.": "Kvasir gat ekki spurt um þetta.",
+  "trying again": "reyna aftur",
+  "drawing||busy": "teikna",
+  "Kvasir couldn't draw that.": "Kvasir gat ekki teiknað þetta.",
+  "Kvasir found nothing to draw in those lines. It says why in the conversation.": "Kvasir fann ekkert til að teikna í þessum línum. Hann segir hvers vegna í samtalinu.",
+  "This feature was changed in another window, so it was reloaded. Please repeat your last step.": "Þessum eiginleika var breytt í öðrum glugga, svo hann var sóttur aftur. Endurtaktu síðasta skrefið þitt.",
+  "Kvasir couldn't finish that step: {0}": "Kvasir gat ekki lokið þessu skrefi: {0}"
+}

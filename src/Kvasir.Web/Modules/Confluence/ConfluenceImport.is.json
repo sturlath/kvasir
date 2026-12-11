@@ -1,0 +1,13 @@
+{
+  "This page holds a developers' design that Kvasir put in Confluence. Kvasir doesn't start a feature from it. Paste the link to the feature's own page, the one above it.": "Þessi síða geymir hönnun forritara sem Kvasir setti í Confluence. Kvasir byrjar ekki eiginleika út frá henni. Límdu inn tengilinn á eigin síðu eiginleikans, þá sem er fyrir ofan hana.",
+  "That doesn't look like a link to a page. Open the page in Confluence and copy the link from the address bar.": "Þetta lítur ekki út eins og hlekkur á síðu. Opnaðu síðuna í Confluence og afritaðu hlekkinn úr veffangastikunni.",
+  "Confluence isn't connected yet. Open Settings and enter your Confluence site, email and API token.": "Confluence er ekki tengt enn. Opnaðu Stillingar og sláðu inn Confluence-vefsvæðið þitt, netfang og API-tóka.",
+  "Confluence has no page there that you can open.": "Þar er engin síða í Confluence sem þú getur opnað.",
+  "This page was written with Kvasir, but Kvasir's data on it was changed or damaged, so Kvasir can't read the brief from it. Ask whoever wrote it to update the page from Kvasir, or paste the text you need in the field below.": "Þessi síða var skrifuð með Kvasi, en gögnum Kvasis á henni var breytt eða þau skemmdust, svo Kvasir getur ekki lesið lýsinguna af henni. Biddu þann sem skrifaði hana að uppfæra síðuna úr Kvasi, eða límdu textann sem þú þarft í reitinn hér fyrir neðan.",
+  "This page was changed in Confluence after Kvasir wrote it. Kvasir reads its own data, not the changed text, so the brief can only be gone through again.": "Þessari síðu var breytt í Confluence eftir að Kvasir skrifaði hana. Kvasir les sín eigin gögn, ekki breytta textann, svo aðeins er hægt að fara aftur yfir lýsinguna.",
+  " The page as it reads now comes along as text Kvasir may cite. Nothing in it counts until you accept a line.": " Síðan eins og hún er núna fylgir með sem texti sem Kvasir má vitna í. Ekkert í honum gildir fyrr en þú samþykkir línu.",
+  " The page holds a developer's part, so none of the changed text is taken along.": " Á síðunni er hluti forritara, svo ekkert af breytta textanum er tekið með.",
+  " Kvasir can't tell the brief from its own parts on the page any more, so none of the changed text is taken along.": " Kvasir getur ekki lengur greint lýsinguna frá sínum eigin hlutum á síðunni, svo ekkert af breytta textanum er tekið með.",
+  "As a Confluence page": "Sem Confluence-síða",
+  "Paste the link to a page Kvasir wrote. Kvasir reads the brief from the page's own data.": "Límdu inn hlekkinn á síðu sem Kvasir skrifaði. Kvasir les lýsinguna úr gögnum síðunnar sjálfrar."
+}

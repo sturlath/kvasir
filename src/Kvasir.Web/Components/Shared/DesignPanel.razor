@@ -1,0 +1,195 @@
+@using System.Globalization
+@using System.Text
+@inject TimeProvider Clock
+@inject IJSRuntime JS
+@inject IEnumerable<Kvasir.Web.Modules.IDesignShare> Shares
+
+@* What the developers wrote from the brief and gave back, kept as it came. It is not part of the brief:
+   no line cites it and nothing sent holds it. The design reader compares it with the brief only on
+   the requester's press, and what it asks goes to the Gaps step like any reader's question. *@
+
+@if (Workspace.Session is { } session)
+{
+    var design = session.Design;
+    var asked = session.Gaps.Findings.Count(f => f.Lens == Lenses.Design && f.Status == FindingStatus.Open);
+
+    <section class="panel design-panel" aria-label="@T["The developers' design"]">
+        <h3>@T["The developers' design"]</h3>
+        @if (design is null)
+        {
+            <p class="hint">@T["When the developers have written a design from the brief, add it here. Kvasir keeps it with the feature so you can read it, and a reader can ask you where it and the brief disagree. It never becomes part of the brief."]</p>
+            <div class="design-add">
+                <label class="upload">
+                    <span class="btn btn-small">@T["Upload the design"]</span>
+                    <InputFile OnChange="UploadAsync" accept=".md,.markdown,.txt" disabled="@Workspace.Busy" class="sr-only" />
+                    <span class="hint">@T["A Markdown or text file."]</span>
+                </label>
+                <details class="design-paste">
+                    <summary>@T["Or paste its text"]</summary>
+                    <textarea rows="6" @bind="_pasted" @bind:event="oninput" aria-label="@T["The design's text"]"></textarea>
+                    <button class="btn btn-small btn-primary" disabled="@(Workspace.Busy || string.IsNullOrWhiteSpace(_pasted))" @onclick="() => AddPastedAsync(session)">@T["Add"]</button>
+                </details>
+            </div>
+        }
+        else
+        {
+            <div class="copy-head">
+                <span>
+                    <code class="design-name">@design.Name</code>
+                    <span class="hint">@T.Format("Added {0}", Day(design.AddedAt))</span>
+                </span>
+                <span class="item-actions">
+                    <button class="btn btn-small" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">@(_open ? T["Hide"] : T["Show"])</button>
+                    <button class="btn btn-small" @onclick="() => DownloadAsync(session, design)">@T["Download"]</button>
+                    <button class="btn btn-small" disabled="@Workspace.Busy" @onclick="Workspace.RemoveDesignAsync">@T["Remove"]</button>
+                </span>
+            </div>
+            @if (_open)
+            {
+                <pre class="design-text">@design.Text</pre>
+            }
+            <p class="hint">@T["Kept as the developers wrote it. Nobody in Kvasir checked it, and it is never part of the brief or of what you share of it."]</p>
+            @foreach (var share in _shares)
+            {
+                <DynamicComponent @key="(share.Id, design.AddedAt)" Type="share.Panel" Parameters="@(new Dictionary<string, object> { ["Feature"] = Workspace })" />
+            }
+
+            <div class="item-actions-left design-check">
+                <button class="btn btn-small btn-primary" disabled="@Workspace.Busy" @onclick="Workspace.CheckDesignAsync">@T["Compare it with the brief"]</button>
+                @if (design.CheckedBrief is { } checkedBrief)
+                {
+                    <span class="hint">@(checkedBrief == ReturnedDesign.BriefFingerprint(session) ? T["Compared with the brief as it is now."] : T["The brief has changed since the last comparison."])</span>
+                }
+            </div>
+            @if (asked > 0)
+            {
+                <p class="design-asked">
+                    @T.Count(asked, "The design reader asks you {0} question in the Gaps step.", "The design reader asks you {0} questions in the Gaps step.")
+                    @if (OnOpenStep.HasDelegate)
+                    {
+                        <button class="link-btn" disabled="@Workspace.Busy" @onclick="() => OnOpenStep.InvokeAsync(Stage.Gaps)">@T["Open the Gaps step"]</button>
+                    }
+                </p>
+            }
+            else if (design.CheckedBrief is not null)
+            {
+                <p class="ok small">@T["The design reader has no question open."]</p>
+            }
+        }
+        @if (_problem is not null)
+        {
+            <p class="warn-text small" role="alert">@_problem</p>
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<Stage> OnOpenStep { get; set; }
+
+    private bool _open;
+    private IReadOnlyList<Kvasir.Web.Modules.IDesignShare> _shares = [];
+    private string _pasted = "";
+    private string? _problem;
+
+    /// <summary>The places a connected tool offers for the design. Reads settings only; sends nothing.</summary>
+    protected override async Task OnInitializedAsync()
+    {
+        var on = new List<Kvasir.Web.Modules.IDesignShare>();
+        foreach (var share in Shares)
+        {
+            try
+            {
+                if (await share.IsAvailableAsync(CancellationToken.None))
+                {
+                    on.Add(share);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                // Left out: the design is still kept and shown.
+            }
+        }
+
+        _shares = on;
+    }
+
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        _problem = null;
+        if (Workspace.Session is not { } session)
+        {
+            return;
+        }
+
+        var file = e.File;
+        var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+        if (extension is not (".md" or ".markdown" or ".txt"))
+        {
+            _problem = T["Kvasir reads a design from a Markdown or text file. Paste the text instead."];
+            return;
+        }
+
+        // UTF-8 takes at most four bytes a character, so a file within this many bytes can be within the limit.
+        const long maxBytes = ReturnedDesign.MaxChars * 4L;
+        if (file.Size > maxBytes)
+        {
+            _problem = T["That file is too long for Kvasir to keep."];
+            return;
+        }
+
+        string text;
+        try
+        {
+            await using var stream = file.OpenReadStream(maxBytes);
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+            text = await reader.ReadToEndAsync();
+        }
+        catch (IOException)
+        {
+            _problem = T["Kvasir couldn't read that file. Paste the text instead."];
+            return;
+        }
+
+        await AddAsync(session, Path.GetFileName(file.Name), text);
+    }
+
+    private Task AddPastedAsync(FeatureSession session) => AddAsync(session, T["Pasted design"], _pasted);
+
+    private async Task AddAsync(FeatureSession session, string name, string text)
+    {
+        _problem = null;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            _problem = T["The design is empty."];
+            return;
+        }
+
+        if (text.Length > ReturnedDesign.MaxChars)
+        {
+            _problem = T["That design is too long for Kvasir to keep."];
+            return;
+        }
+
+        await Workspace.AddDesignAsync(session.Id, new ReturnedDesign { Name = name, Text = text, AddedAt = Clock.GetUtcNow() });
+        _pasted = "";
+    }
+
+    private async Task DownloadAsync(FeatureSession session, ReturnedDesign design)
+    {
+        var name = Path.GetExtension(design.Name).ToLowerInvariant() is ".md" or ".markdown" or ".txt" ? design.Name : $"{session.Slug}-design.md";
+        try
+        {
+            await JS.InvokeVoidAsync("kvasir.download", name, design.Text, "text/markdown");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab closed.
+        }
+    }
+
+    private static string Day(DateTimeOffset at) => at.ToString("d MMM", CultureInfo.InvariantCulture);
+}

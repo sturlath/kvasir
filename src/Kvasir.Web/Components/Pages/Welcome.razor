@@ -1,0 +1,200 @@
+@page "/welcome"
+@using Kvasir.Web.Modules
+@using Kvasir.Web.Hosting
+@inject IUserSettingsStore Store
+@inject IEnumerable<IToolConnection> Connections
+@inject KvasirRuntime Runtime
+@inject NavigationManager Nav
+@inject SettingsChanged SettingsSaved
+
+@* The first-start setup: the same parts as Settings, one at a time. Everything here can be changed
+   later in Settings. Nothing is sent to a tool from here except by a panel's own "Save and check". *@
+
+<PageTitle>@T["Welcome"] · Kvasir</PageTitle>
+
+<div class="welcome">
+    <h1>@T["Welcome to Kvasir"]</h1>
+    <p class="muted" id="welcome-step">@T.Format("Step {0} of {1}", _index + 1, Steps.Count)</p>
+
+    @if (_settings is null && _error is not null)
+    {
+        @* Settings that can't be read are never treated as empty: saving them would wipe what is there. *@
+        <div class="alert alert-error" role="alert">@_error</div>
+        <p><a href="/settings">@T["Open Settings"]</a></p>
+    }
+    else if (_settings is null)
+    {
+        <p class="muted">@T["Loading…"]</p>
+    }
+    else
+    {
+        <section class="setup-section" id="@($"welcome-{Current}")">
+            @switch (Current)
+            {
+                case Step.Language:
+                    <h2>@T["Which language should Kvasir's screens use?"]</h2>
+                    <p class="hint">@T["You can answer Kvasir's questions in any language. Each feature's brief has a language of its own, chosen when you start the feature."]</p>
+                    <LanguageChoice Back="@($"/welcome?step={(int)Step.Look}")" />
+                    break;
+
+                case Step.Look:
+                    <h2>@T["Light or dark?"]</h2>
+                    <p class="hint">@T["It applies at once and is kept in this browser."]</p>
+                    <ThemeChoice />
+                    break;
+
+                case Step.Ai:
+                    <h2>@T["Which AI should ask the questions?"]</h2>
+                    <p class="hint">@T["Kvasir uses an AI you already have. Pick one and press Save and check. You can also do this later in Settings."]</p>
+                    <ProviderChoice Settings="_settings" />
+                    break;
+
+                case Step.Folder:
+                    <h2>@T["Where should your work be kept?"]</h2>
+                    <p class="hint">@T["Each feature is a folder of plain files on this computer. You can read, copy or download a brief from it without any other tool."]</p>
+                    <FeaturesFolderField Settings="_settings" />
+                    break;
+
+                case Step.Tools:
+                    <h2>@T["Do you use any of these tools?"]</h2>
+                    <p class="hint">@T["Kvasir works without them. Connect one if you want to pick up features from it or share a brief to it. A key or token you enter is kept encrypted in this browser, not on a server."]</p>
+                    <ConnectionList Settings="_settings" />
+                    break;
+            }
+        </section>
+
+        @if (_error is not null)
+        {
+            <div class="alert alert-error" role="alert">@_error</div>
+        }
+
+        <div class="setup-actions welcome-actions">
+            @if (_index > 0)
+            {
+                <button class="btn" id="welcome-back" @onclick="BackAsync">@T["Back"]</button>
+            }
+            @if (_index < Steps.Count - 1)
+            {
+                <button class="btn btn-primary" id="welcome-next" @onclick="NextAsync">@T["Next"]</button>
+                <button class="btn" id="welcome-skip" @onclick="FinishAsync">@T["Skip setup"]</button>
+            }
+            else if (Current == Step.Tools)
+            {
+                <button class="btn btn-primary" id="welcome-finish" @onclick="FinishAsync">@T["Done"]</button>
+                <button class="btn" id="welcome-files" @onclick="FinishAsync">@T["No tools, just files"]</button>
+            }
+            else
+            {
+                <button class="btn btn-primary" id="welcome-finish" @onclick="FinishAsync">@T["Done"]</button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>The steps, numbered as they are in the address (<c>?step=</c>) when all are shown.</summary>
+    private enum Step
+    {
+        Language = 1,
+        Look = 2,
+        Ai = 3,
+        Folder = 4,
+        Tools = 5,
+    }
+
+    /// <summary>The step to open at, from the address: where the language switch comes back to.</summary>
+    [SupplyParameterFromQuery(Name = "step")]
+    public int? StartAt { get; set; }
+
+    private KvasirSettings? _settings;
+    private int _index;
+    private string? _error;
+
+    /// <summary>
+    /// The steps this user gets. A hosted user's AI and storage are the operator's, and a copy that
+    /// offers no tool has none to connect.
+    /// </summary>
+    private List<Step> Steps =>
+    [
+        Step.Language,
+        Step.Look,
+        .. Runtime.IsHosted ? Array.Empty<Step>() : [Step.Ai, Step.Folder],
+        .. Connections.Any() ? [Step.Tools] : Array.Empty<Step>(),
+    ];
+
+    private Step Current => Steps[_index];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var start = Steps.IndexOf((Step)(StartAt ?? 0));
+        _index = start < 0 ? 0 : start;
+        try
+        {
+            _settings = await Store.LoadAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _error = T.Format("Couldn't read your settings: {0}", T.Message(ex.Message));
+        }
+    }
+
+    private async Task NextAsync()
+    {
+        if (await SaveAsync())
+        {
+            _index = Math.Min(_index + 1, Steps.Count - 1);
+        }
+    }
+
+    private async Task BackAsync()
+    {
+        if (await SaveAsync())
+        {
+            _index = Math.Max(_index - 1, 0);
+        }
+    }
+
+    /// <summary>Done, or skipped: either way the setup is not shown again.</summary>
+    private async Task FinishAsync()
+    {
+        if (_settings is null)
+        {
+            return;
+        }
+
+        _settings.Welcomed = true;
+        if (await SaveAsync())
+        {
+            Nav.NavigateTo("/");
+        }
+        else
+        {
+            _settings.Welcomed = null;
+        }
+    }
+
+    /// <summary>
+    /// Saves what the steps changed, so going back, a language switch or closing the tab loses
+    /// nothing. On failure the step stays and says why.
+    /// </summary>
+    private async Task<bool> SaveAsync()
+    {
+        if (_settings is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            await Store.SaveAsync(_settings, CancellationToken.None);
+            SettingsSaved.Raise();
+            _error = null;
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _error = T.Format("Couldn't save your settings: {0}", T.Message(ex.Message));
+            return false;
+        }
+    }
+}

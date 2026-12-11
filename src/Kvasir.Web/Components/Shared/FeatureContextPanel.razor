@@ -1,0 +1,639 @@
+@using Kvasir.Core.Context
+@inject ContextSourceService Service
+@inject IFeatureStore Features
+@inject IJSRuntime JS
+
+@* The context of one feature: what it reads, adding files and links to it, reusing what other
+   features read, and context a teammate sent. Context is kept as sources, so the same source can be
+   read by several features; this panel only shows the ones this feature reads, and says which other
+   features read them too. Names no tool: what a link can be comes from the tools the user connected. *@
+
+@if (Workspace.Session is { } session)
+{
+    var mine = Mine(session);
+    var others = Others(session);
+    var context = Workspace.Context;
+    <div class="panel context-panel" id="context-panel">
+        <p class="hint">@T["What Kvasir reads about this feature while it interviews you, so it asks sharper questions. Only you can see it. Kvasir keeps a text copy, and sends a document to the AI when it reads it."]</p>
+
+        @if (_problem is not null)
+        {
+            <div class="alert alert-error" role="alert">@T.Message(_problem)</div>
+        }
+
+        @if (_sources is null)
+        {
+            <p class="muted small">@T["Loading…"]</p>
+        }
+        else
+        {
+            <h3 class="context-heading">@T["What this feature reads"]</h3>
+            @if (mine.Count == 0)
+            {
+                <p class="hint" id="no-sources">@T["Nothing yet. Kvasir works without any context: it then asks from what you tell it."]</p>
+            }
+
+            @foreach (var source in mine)
+            {
+                var busy = _busy == source.Id;
+                var usedBy = UsedBy(source.Id);
+                <article class="panel source-card" id="@($"source-{source.Id}")">
+                    @if (_renaming == source.Id)
+                    {
+                        <div class="inline-edit">
+                            <input @bind="_name" @bind:event="oninput" maxlength="@ShareText.MaxNameChars" aria-label="@T["Source name"]" />
+                            <input @bind="_description" @bind:event="oninput" maxlength="@ShareText.MaxDescriptionChars" placeholder="@T["What is it about? (optional)"]" aria-label="@T.In("source", "Description")" />
+                            <button class="btn btn-small btn-primary" disabled="@string.IsNullOrWhiteSpace(_name)" @onclick="() => RenameAsync(source.Id)">@T["Save"]</button>
+                            <button class="btn btn-small" @onclick="() => _renaming = null">@T["Cancel"]</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <header class="source-head">
+                            <div>
+                                <h4>@source.Name @if (source.IsNotes) { <span class="chip chip-muted">@T["reference notes"]</span> }</h4>
+                                @if (source.Description is not null) { <p class="muted small">@source.Description</p> }
+                                <p class="muted small used-by">@(usedBy.Count == 0 ? T["Only this feature reads it."] : T.Format("Also read by: {0}.", string.Join(", ", usedBy)))</p>
+                            </div>
+                            <span class="item-actions">
+                                @if (source.Items.Exists(Service.CanRefresh))
+                                {
+                                    <button class="btn btn-small" disabled="@busy" @onclick="() => RefreshAsync(source.Id)" title="@T["Read the linked documents again"]">@(busy ? T["Working…"] : T["Refresh"])</button>
+                                }
+                                <button class="btn btn-small" disabled="@busy" @onclick="() => StartRename(source)">@T["Rename"]</button>
+                                <button class="btn btn-small" disabled="@busy" @onclick="() => ShareAsync(source.Id)">@(_sharing == source.Id ? T["Close"] : T["Copy for a teammate"])</button>
+                                <button class="btn btn-small" disabled="@(busy || Workspace.Busy)" @onclick="() => RemoveFromFeatureAsync(source.Id)">@T["Remove from this feature"]</button>
+                                @if (_deleting == source.Id)
+                                {
+                                    <button class="btn btn-small btn-danger" @onclick="() => DeleteAsync(source.Id)">@T["Yes, delete it"]</button>
+                                    <button class="btn btn-small" @onclick="() => _deleting = null">@T["Keep it"]</button>
+                                }
+                                else
+                                {
+                                    <button class="link-btn" disabled="@busy" @onclick="() => _deleting = source.Id">@T["Delete"]</button>
+                                }
+                            </span>
+                        </header>
+                        @if (_deleting == source.Id)
+                        {
+                            <p class="warn-text small">@(usedBy.Count > 0 ? T.Format("Deleting removes it and its documents, also from {0}.", string.Join(", ", usedBy)) : T["Deleting removes it and its documents."])</p>
+                        }
+                    }
+
+                    @if (_sharing == source.Id && _shared is { Text: { } text } shared)
+                    {
+                        <div class="share-box">
+                            <pre class="copy-text">@text</pre>
+                            <span class="item-actions">
+                                <button class="btn btn-small btn-primary" @onclick="() => CopyAsync(text)">@T["Copy"]</button>
+                                @if (_copyNotice is not null) { <span class="muted small" role="status">@_copyNotice</span> }
+                            </span>
+                            <p class="hint">@T["Send this text to a teammate. They paste it under “Add context a teammate sent you” in their feature, and Kvasir reads the links with their own access. The text holds the name and the links only: no document text and no key. Uploaded files are listed by name; send the files themselves some other way."]</p>
+                            @if (shared.LeftOut.Count > 0)
+                            {
+                                <p class="warn-text small">@T.Format("Not in the text, because Kvasir has no link for them: {0}.", string.Join(", ", shared.LeftOut))</p>
+                            }
+                        </div>
+                    }
+
+                    <div class="source-switches">
+                        <label class="critic-pick">
+                            <input type="checkbox" checked="@source.IsNotes" disabled="@busy"
+                                   @onchange="e => RunAsync(source.Id, () => Service.SetNotesAsync(source.Id, e.Value is true, CancellationToken.None))" />
+                            <span>@T["Use as reference notes"]<br />
+                                <span class="hint">@T["Tick this only for text that says how things are today and that someone has checked. Kvasir then cites the notes in it by their id, and may write technical notes for the developers from them. Without the tick these documents are unreviewed: Kvasir only suggests lines from them, and you accept or reject each one."]</span></span>
+                        </label>
+                        <label class="critic-pick">
+                            <input type="checkbox" checked="@source.UseForNewFeatures" disabled="@busy"
+                                   @onchange="e => RunAsync(source.Id, () => Service.SetUseForNewFeaturesAsync(source.Id, e.Value is true, CancellationToken.None))" />
+                            <span>@T["Start every new feature with it"]<br /><span class="muted small">@T["It is ticked when you create a feature. You can untick it there."]</span></span>
+                        </label>
+                    </div>
+
+                    @if (source.IsNotes)
+                    {
+                        var ids = source.AlwaysReadDocuments().SelectMany(d => d.ClaimIds ?? []).ToList();
+                        var twice = ids.GroupBy(i => i, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+                        var chars = source.AlwaysReadDocuments().Sum(d => d.Chars);
+                        <p class="muted small notes-summary">
+                            @T.Count(ids.Distinct(StringComparer.Ordinal).Count(), "{0} note with an id.", "{0} notes with an id.")
+                            @T.Format("{0} of {1} characters are read on every turn.", chars.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), ContextLimits.MaxAlwaysReadChars.ToString("N0", System.Globalization.CultureInfo.InvariantCulture))
+                        </p>
+                        @if (ids.Count == 0 && source.Documents.Count > 0)
+                        {
+                            <p class="warn-text small">@T["Kvasir found no note with an id in what is read on every turn, so there is nothing it can cite. A note that can be cited starts with an id such as OV-012 on a line of its own, with a line “Status: current” under it."]</p>
+                        }
+                        @if (twice.Count > 0)
+                        {
+                            <p class="warn-text small">@T.Format("Defined more than once, so Kvasir can't cite them: {0}.", string.Join(", ", twice))</p>
+                        }
+                        @if (chars > ContextLimits.MaxAlwaysReadChars)
+                        {
+                            <p class="warn-text small">@T["That is more than Kvasir reads on every turn: the documents that don't fit are only looked up when needed, and their notes can't be cited. Untick “Read on every turn” for what matters least."]</p>
+                        }
+                    }
+
+                    @if (source.Items.Count == 0)
+                    {
+                        <p class="muted small">@T["Nothing in it yet."]</p>
+                    }
+                    <ul class="source-items">
+                        @foreach (var item in source.Items)
+                        {
+                            var documents = source.Documents.Count(d => d.ItemId == item.Id);
+                            <li>
+                                <span class="chip chip-muted">@Service.KindName(item)</span>
+                                <span>@item.Label</span>
+                                <span class="muted small">@(item.RefreshedAt is { } at ? T.Count(documents, "{0} document · read {1}", "{0} documents · read {1}", at.LocalDateTime.ToString("d MMM yyyy", System.Globalization.CultureInfo.CurrentCulture)) : T.Count(documents, "{0} document", "{0} documents"))</span>
+                                @if (item.Capped) { <span class="chip chip-warn" title="@T.Format("Kvasir reads at most {0} documents under one link", ContextLimits.MaxTreePages)">@T.Format("only the first {0}", ContextLimits.MaxTreePages)</span> }
+                                @if (source.Documents.Exists(d => d.ItemId == item.Id && d.Truncated)) { <span class="chip chip-warn" title="@T["A very long document is cut off"]">@T["cut short"]</span> }
+                                @if (item.LastError is not null) { <span class="chip chip-bad" title="@T.Message(item.LastError)">@T["couldn't be read again"]</span> }
+                                @if (source.IsNotes)
+                                {
+                                    <label class="check" title="@T["Its notes are in front of the AI on every turn, so they can be cited"]">
+                                        <input type="checkbox" checked="@item.AlwaysRead" disabled="@busy"
+                                               @onchange="e => RunAsync(source.Id, () => Service.SetAlwaysReadAsync(source.Id, item.Id, e.Value is true, CancellationToken.None))" />
+                                        @T["Read on every turn"]
+                                    </label>
+                                }
+                                <button class="link-btn" disabled="@busy" @onclick="() => RunAsync(source.Id, () => Service.RemoveItemAsync(source.Id, item.Id, CancellationToken.None))">@T["Remove"]</button>
+                            </li>
+                        }
+                    </ul>
+                </article>
+            }
+
+            <div class="panel source-new" id="context-add">
+                <h3>@T["Add files or links"]</h3>
+                <p class="hint">@AddWhere(session, mine)</p>
+                @if (_providers.Count > 0)
+                {
+                    <form class="new-feature link-add" @onsubmit="AddLinkAsync">
+                        <label class="sr-only" for="context-panel-link">@T["Link to add"]</label>
+                        <input id="context-panel-link" placeholder="@T["Paste a link"]" value="@_link" disabled="@(_busy == AddKey)"
+                               @oninput="e => _link = e.Value?.ToString() ?? string.Empty" />
+                        @if (ChildrenLabel is { } children)
+                        {
+                            <label class="check" title="@children"><input type="checkbox" checked="@_withChildren" @onchange="e => _withChildren = e.Value is true" /> @T["Include what is under it"]</label>
+                        }
+                        <button class="btn btn-small" type="submit" disabled="@(_busy == AddKey)">@T["Add link"]</button>
+                    </form>
+                    <p class="hint link-hint">@ContextSourceService.LinkHint(_providers)</p>
+                }
+                <label class="upload">
+                    <span class="btn btn-small">@T["Upload files"]</span>
+                    <InputFile OnChange="UploadAsync" multiple accept="@Service.UploadAccept" disabled="@(_busy == AddKey)" class="sr-only" />
+                    <span class="hint">@T["Text, Markdown, Word, PDF or code, up to 10 MB each."]</span>
+                </label>
+            </div>
+
+            @if (others.Count > 0)
+            {
+                <div class="panel source-new" id="context-reuse">
+                    <h3>@T["Reuse context from your other features"]</h3>
+                    @if (_summaries.Exists(f => f.Slug != session.Slug && f.ContextSourceIds is { Count: > 0 }))
+                    {
+                        <label class="field">@T["Everything another feature reads"]
+                            <select id="same-context" disabled="@Workspace.Busy" @onchange="SameAsAsync">
+                                <option value="">@T["Choose a feature…"]</option>
+                                @foreach (var feature in _summaries.Where(f => f.Slug != session.Slug && f.ContextSourceIds is { Count: > 0 }))
+                                {
+                                    <option value="@feature.Slug">@feature.Title</option>
+                                }
+                            </select>
+                        </label>
+                    }
+                    <p class="hint">@T["Or tick what to add:"]</p>
+                    @foreach (var source in others)
+                    {
+                        var usedBy = UsedBy(source.Id);
+                        <label class="critic-pick">
+                            <input type="checkbox" value="@source.Id" disabled="@Workspace.Busy" @onchange="e => AddToFeatureAsync(source.Id, e.Value is true)" />
+                            <span><span class="context-name">@source.Name</span>
+                                @if (source.IsNotes) { <span class="chip">@T["reference notes"]</span> }
+                                <span class="muted small">@Documents(source) · @(usedBy.Count == 0 ? T["no feature reads it now"] : T.Format("read by {0}", string.Join(", ", usedBy)))</span></span>
+                        </label>
+                    }
+                </div>
+            }
+
+            <div class="panel source-new" id="import-source">
+                <h3>@T["Add context a teammate sent you"]</h3>
+                <p class="hint">@T["Paste the text they copied. Kvasir shows what it would add before it adds or reads anything."]</p>
+                <textarea rows="4" maxlength="@ShareText.MaxTextChars" aria-label="@T["Text of a source a teammate sent you"]" placeholder="@($"{ShareText.NamePrefix} …")"
+                          @bind="_pasted" @bind:event="oninput" @bind:after="PastedChanged"></textarea>
+                <span class="item-actions">
+                    <button class="btn btn-small" disabled="@(string.IsNullOrWhiteSpace(_pasted) || _busy == ImportKey)" @onclick="PreviewAsync">@T["Show what it adds"]</button>
+                </span>
+
+                @if (_preview is { } preview)
+                {
+                    <div class="share-preview">
+                        <p><strong>@preview.Source.Name</strong>@if (preview.Source.Description is { } about) { <span class="muted"> · @about</span> }</p>
+                        @if (preview.Source.IsNotes)
+                        {
+                            <p class="warn-text small">@T["This is marked as reference notes. Kvasir will treat the notes in it as checked facts that it may cite and write technical notes from. Add it only if you know where it comes from; you can untick that afterwards."]</p>
+                        }
+                        <ul class="source-items">
+                            @foreach (var line in preview.Lines)
+                            {
+                                <li>
+                                    <span class="chip @(line.CanAdd ? "chip-ok" : "chip-warn")">@(line.CanAdd ? T["will be added"] : T["not added"])</span>
+                                    <span class="share-line">@line.Text</span>
+                                    <span class="muted small">@T.Message(line.Note)</span>
+                                </li>
+                            }
+                        </ul>
+                        @if (preview.Lines.Count == 0)
+                        {
+                            <p class="muted small">@T["The text names a source but lists nothing in it."]</p>
+                        }
+                        @if (preview.Unread.Count > 0)
+                        {
+                            <p class="muted small">@T.Count(preview.Unread.Count, "Kvasir skipped {0} line it could not read.", "Kvasir skipped {0} lines it could not read.")</p>
+                        }
+                        <span class="item-actions">
+                            <button class="btn btn-small btn-primary" disabled="@(_busy == ImportKey)" @onclick="ImportAsync">@(_busy == ImportKey ? T["Adding…"] : T["Add it to this feature"])</button>
+                            <button class="btn btn-small" disabled="@(_busy == ImportKey)" @onclick="CancelPreview">@T["Cancel"]</button>
+                        </span>
+                    </div>
+                }
+
+                @if (_imported is { } imported)
+                {
+                    <div class="share-result" role="status">
+                        @if (imported.Source is { } added)
+                        {
+                            <p class="ok small">@T.Count(added.Documents.Count, "Added “{1}” with {0} document.", "Added “{1}” with {0} documents.", added.Name)</p>
+                        }
+                        @foreach (var failure in imported.Problems)
+                        {
+                            <p class="warn-text small">@T.Message(failure)</p>
+                        }
+                        @if (imported.FilesToUpload.Count > 0)
+                        {
+                            <p class="hint">@T.Format("Still to upload, once your teammate sends them: {0}.", string.Join(", ", imported.FilesToUpload))</p>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (context.LeftOut.Count > 0)
+            {
+                <p class="small warn-text">@T.Format("These notes did not fit in what Kvasir reads on every turn, so no line can cite them: {0}. Kvasir can still look them up as unreviewed documents.", string.Join("; ", context.LeftOut))</p>
+            }
+            @if (context.DuplicateIds.Count > 0)
+            {
+                <p class="small warn-text">@T.Format("These ids stand for more than one note, so no line can cite them: {0}.", string.Join(", ", context.DuplicateIds))</p>
+            }
+        }
+    </div>
+}
+
+@code {
+    private const string ImportKey = "import";
+    private const string AddKey = "add";
+
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    private IReadOnlyList<ContextSource>? _sources;
+    private List<FeatureSummary> _summaries = [];
+    private IReadOnlyList<ILinkContextProvider> _providers = [];
+    private string? _problem;
+    private string? _busy;
+    private string? _renaming;
+    private string? _deleting;
+    private string? _sharing;
+    private SharedText? _shared;
+    private string? _copyNotice;
+    private string _name = "";
+    private string _description = "";
+    private string _link = "";
+    private bool _withChildren;
+    private string _pasted = "";
+    private SharePreview? _preview;
+    private string? _previewed;
+    private ShareImport? _imported;
+
+    protected override Task OnInitializedAsync() => ReloadAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // Whether a tool can add links depends on a key kept in the browser, so it is only asked once the page is on screen.
+        try
+        {
+            _providers = await Service.AvailableLinkProvidersAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JSException)
+        {
+            _providers = [];
+        }
+
+        StateHasChanged();
+    }
+
+    /// <summary>The sources this feature reads, in its own order. A source that no longer exists is left out.</summary>
+    private List<ContextSource> Mine(FeatureSession session) =>
+        [.. session.ContextSourceIds.Select(id => _sources?.FirstOrDefault(s => s.Id == id)).OfType<ContextSource>()];
+
+    /// <summary>The user's other sources, most recently used first.</summary>
+    private List<ContextSource> Others(FeatureSession session) =>
+        [.. (_sources ?? []).Where(s => !session.ContextSourceIds.Contains(s.Id))];
+
+    /// <summary>The titles of the other features that read a source.</summary>
+    private List<string> UsedBy(string sourceId) =>
+        [.. _summaries.Where(f => f.Slug != Workspace.Session?.Slug && f.ContextSourceIds?.Contains(sourceId) == true).Select(f => f.Title)];
+
+    /// <summary>
+    /// The source added files and links go into: one this feature reads that no other feature reads.
+    /// Never reference notes: what is added is unreviewed until the user marks it.
+    /// </summary>
+    private ContextSource? OwnSource(List<ContextSource> mine) => mine.Find(s => !s.IsNotes && UsedBy(s.Id).Count == 0);
+
+    private string AddWhere(FeatureSession session, List<ContextSource> mine) => OwnSource(mine) is { } own
+        ? T.Format("They go into “{0}”, which only this feature reads.", own.Name)
+        : T.Format("They go into a new source called “{0}”, which only this feature reads until you reuse it.", session.Title);
+
+    private static string Documents(ContextSource source) =>
+        T.Count(source.Documents.Count, "{0} document", "{0} documents");
+
+    private string? ChildrenLabel =>
+        _providers.Where(p => p.ChildrenLabel is not null).Select(p => $"{p.Name}: {p.ChildrenLabel}").ToList() is { Count: > 0 } labels
+            ? string.Join("; ", labels)
+            : null;
+
+    private async Task ReloadAsync()
+    {
+        try
+        {
+            _sources = await Service.ForPickingAsync(CancellationToken.None);
+            _summaries = [.. await Features.ListAsync(CancellationToken.None)];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _problem = T.Format("Couldn't read the context: {0}", T.Message(ex.Message));
+            _sources ??= [];
+        }
+    }
+
+    private void StartRename(ContextSource source)
+    {
+        _renaming = source.Id;
+        _name = source.Name;
+        _description = source.Description ?? "";
+    }
+
+    private Task RenameAsync(string sourceId) => RunAsync(sourceId, async () =>
+    {
+        var problem = await Service.RenameAsync(sourceId, _name, _description, CancellationToken.None);
+        _renaming = null;
+        return problem;
+    });
+
+    private Task RefreshAsync(string sourceId) => RunAsync(sourceId, () => Service.RefreshAsync(sourceId, CancellationToken.None));
+
+    /// <summary>
+    /// Changes what a feature reads, but only while that feature is still the one open: a change
+    /// that finishes after the user moved on to another feature never touches the other one.
+    /// </summary>
+    private Task<bool> SetContextOfAsync(string slug, Func<IReadOnlyList<string>, IReadOnlyList<string>> change) =>
+        Workspace.ChangeContextAsync(slug, change);
+
+    private async Task RemoveFromFeatureAsync(string sourceId)
+    {
+        if (Workspace.Session is not { } session)
+        {
+            return;
+        }
+
+        await SetContextOfAsync(session.Slug, ids => [.. ids.Where(id => id != sourceId)]);
+        await ReloadAsync();
+    }
+
+    private Task DeleteAsync(string sourceId) => RunAsync(sourceId, async () =>
+    {
+        _deleting = null;
+        if (Workspace.Session is { } session)
+        {
+            await SetContextOfAsync(session.Slug, ids => [.. ids.Where(id => id != sourceId)]);
+        }
+
+        await Service.DeleteAsync(sourceId, CancellationToken.None);
+        return null;
+    });
+
+    private async Task AddToFeatureAsync(string sourceId, bool add)
+    {
+        if (!add || Workspace.Session is not { } session || session.ContextSourceIds.Contains(sourceId))
+        {
+            return;
+        }
+
+        if (await SetContextOfAsync(session.Slug, ids => ids.Contains(sourceId) ? ids : [.. ids, sourceId]))
+        {
+            await Service.MarkUsedAsync([sourceId], CancellationToken.None);
+        }
+
+        await ReloadAsync();
+    }
+
+    /// <summary>Adds everything another feature reads to this one.</summary>
+    private async Task SameAsAsync(ChangeEventArgs e)
+    {
+        if (e.Value?.ToString() is not { Length: > 0 } slug
+            || Workspace.Session is not { } session
+            || _summaries.Find(f => f.Slug == slug)?.ContextSourceIds is not { } ids)
+        {
+            return;
+        }
+
+        var existing = (_sources ?? []).Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+        var added = ids.Where(id => existing.Contains(id) && !session.ContextSourceIds.Contains(id)).ToList();
+        if (added.Count > 0 && await SetContextOfAsync(session.Slug, current => [.. current, .. added.Where(id => !current.Contains(id))]))
+        {
+            await Service.MarkUsedAsync(added, CancellationToken.None);
+        }
+
+        await ReloadAsync();
+    }
+
+    /// <summary>
+    /// Adds to the source this feature adds into: one only it reads that is not reference notes, or a
+    /// new one named after the feature. The add itself refuses a source that became reference notes
+    /// in the meantime (another tab), and then a new source is used instead. A new source that
+    /// nothing could be added to is not left behind; one that took something is read by this feature
+    /// from then on, if it is still the one open.
+    /// </summary>
+    private async Task<string?> AddToOwnSourceAsync(Func<string, Task<string?>> add)
+    {
+        if (Workspace.Session is not { } session)
+        {
+            return null;
+        }
+
+        var slug = session.Slug;
+        var title = session.Title;
+        await ReloadAsync();
+        if (OwnSource(Mine(session)) is { } own)
+        {
+            var added = await add(own.Id);
+            if (added != ContextSourceService.NowReferenceNotes)
+            {
+                return added;
+            }
+        }
+
+        var (source, problem) = await Service.CreateAsync(title, T["Added from the feature."], CancellationToken.None);
+        if (source is null)
+        {
+            return problem;
+        }
+
+        var result = await add(source.Id);
+        if (!await Service.DeleteIfEmptyAsync(source.Id, CancellationToken.None)
+            && await SetContextOfAsync(slug, ids => [.. ids, source.Id]))
+        {
+            await Service.MarkUsedAsync([source.Id], CancellationToken.None);
+        }
+
+        return result;
+    }
+
+    private Task AddLinkAsync() => string.IsNullOrWhiteSpace(_link) ? Task.CompletedTask : RunAsync(AddKey, () => AddToOwnSourceAsync(async sourceId =>
+    {
+        var problem = await Service.AddLinkAsync(sourceId, _link, _withChildren, onlyIfUnreviewed: true, CancellationToken.None);
+        if (problem is null)
+        {
+            _link = "";
+        }
+
+        return problem;
+    }));
+
+    private Task UploadAsync(InputFileChangeEventArgs e) => RunAsync(AddKey, () => AddToOwnSourceAsync(async sourceId =>
+    {
+        // Every file is tried; only the first problem is reported.
+        var results = await Service.AddFilesAsync(sourceId, e.GetMultipleFiles(ContextSourceService.MaxFilesPerUpload), onlyIfUnreviewed: true, CancellationToken.None);
+        return results.Select(r => r.Problem).FirstOrDefault(p => p is not null);
+    }));
+
+    private async Task ShareAsync(string sourceId)
+    {
+        _copyNotice = null;
+        if (_sharing == sourceId)
+        {
+            _sharing = null;
+            _shared = null;
+            return;
+        }
+
+        await RunAsync(sourceId, async () =>
+        {
+            _shared = await Service.ShareTextAsync(sourceId, CancellationToken.None);
+            _sharing = _shared.Text is null ? null : sourceId;
+            return _shared.Problem;
+        });
+    }
+
+    private async Task CopyAsync(string text)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("kvasir.copyText", text);
+            _copyNotice = T["Copied."];
+        }
+        catch (JSException)
+        {
+            _copyNotice = T["Your browser didn't allow copying. Select the text and copy it by hand."];
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab closed.
+        }
+    }
+
+    /// <summary>The text changed, so what was shown no longer describes it. The user asks again before anything can be added.</summary>
+    private void PastedChanged()
+    {
+        if (!string.Equals(_pasted, _previewed, StringComparison.Ordinal))
+        {
+            _preview = null;
+            _previewed = null;
+        }
+    }
+
+    private Task PreviewAsync() => RunAsync(ImportKey, async () =>
+    {
+        _imported = null;
+        _preview = null;
+        _previewed = null;
+        var text = _pasted;
+        var (preview, problem) = await Service.PreviewAsync(text, CancellationToken.None);
+        if (preview is not null && string.Equals(_pasted, text, StringComparison.Ordinal))
+        {
+            _preview = preview;
+            _previewed = text;
+        }
+
+        return problem;
+    });
+
+    private void CancelPreview()
+    {
+        _preview = null;
+        _previewed = null;
+    }
+
+    /// <summary>Adds exactly the text that was shown, never what the box holds by now, and this feature reads it from then on.</summary>
+    private Task ImportAsync() => RunAsync(ImportKey, async () =>
+    {
+        if (_preview is null || _previewed is not { } text || Workspace.Session is not { } session)
+        {
+            return null;
+        }
+
+        var slug = session.Slug;
+        _imported = await Service.ImportAsync(text, CancellationToken.None);
+        _preview = null;
+        _previewed = null;
+        if (_imported.Source is { } added)
+        {
+            await SetContextOfAsync(slug, ids => ids.Contains(added.Id) ? ids : [.. ids, added.Id]);
+
+            if (string.Equals(_pasted, text, StringComparison.Ordinal))
+            {
+                _pasted = "";
+            }
+        }
+
+        return null;
+    });
+
+    /// <summary>Runs one change, shows what went wrong if anything, reloads the lists and what the feature reads.</summary>
+    private async Task RunAsync(string key, Func<Task<string?>> change)
+    {
+        _busy = key;
+        _problem = null;
+        try
+        {
+            _problem = await change();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        {
+            _problem = T.Format("That didn't work: {0}", T.Message(ex.Message));
+        }
+        finally
+        {
+            _busy = null;
+        }
+
+        await ReloadAsync();
+        await Workspace.RefreshContextAsync();
+    }
+}

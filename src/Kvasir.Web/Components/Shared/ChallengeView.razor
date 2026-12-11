@@ -1,0 +1,324 @@
+@* Step 4: a rehearsal. Critics ask hard questions; the requester answers and decides what each answer means. *@
+
+@if (Workspace.Session is { } session)
+{
+    var challenge = session.Challenge;
+    var unfiled = challenge.Questions.Where(q => q.Status == ChallengeStatus.Answered && q.Outcome is null).ToList();
+    var current = unfiled.Count == 0 ? challenge.Questions.Find(q => q.Status == ChallengeStatus.Open) : null;
+    var openCount = challenge.Questions.Count(q => q.Status == ChallengeStatus.Open);
+    var done = challenge.Questions.Where(q => q.Status is ChallengeStatus.Skipped or ChallengeStatus.NotAsked || q.Outcome is not null).ToList();
+    var running = Workspace.Busy && Workspace.ReadersRunning.Count > 0;
+
+    <section class="stage-view" aria-label="@T["Challenge"]">
+        <div class="view-head">
+            <h2>@T["Challenge"]</h2>
+            <a class="small" href="/how-it-works#challenge">@T["How this step works"]</a>
+        </div>
+        <p class="stage-intro">@T["A rehearsal: answer the hardest questions about this feature here, before a planning meeting, a customer or management asks them for real."]</p>
+        <Callout Kind="CalloutKind.Tip" Lead="@T["It's practice."]" Class="practice-note">@T["It's fine if some answers are “we accept that” or “I don't know yet”."]</Callout>
+
+        <WorkspaceError Workspace="Workspace" />
+
+        @if (running)
+        {
+            <ReaderProgress Workspace="Workspace" Name="@(c => T.Message(Critics.Name(c)))" />
+        }
+        else
+        {
+            @if (Workspace.Busy)
+            {
+                <div class="panel busy-note" aria-live="polite"><span class="dots"><i></i><i></i><i></i></span> @(Workspace.BusyWith is null ? T["Kvasir is working…"] : T.Format("Kvasir is {0}…", T.Message(Workspace.BusyWith)))</div>
+            }
+
+            @foreach (var question in unfiled)
+            {
+                var answer = question.AnswerId is { } id ? session.FindAnswer(id) : null;
+                var alsoAsked = AlsoAsked(question);
+                <article class="panel challenge-card">
+                    <div class="muted small">@(alsoAsked is null ? T.Format("{0} asked", T.Message(Critics.Name(question.Critic))) : T.Format("{0} asked, also asked by {1}", T.Message(Critics.Name(question.Critic)), alsoAsked))</div>
+                    <p class="finding-question">@question.Ask</p>
+                    <p><span class="muted small">@T["You"]@(question.AnswerId is null ? "" : $" · {question.AnswerId}")</span><br />@answer?.Text</p>
+                    @if (question.Note is not null)
+                    {
+                        <p class="hint kvasir-note"><strong>Kvasir:</strong> @question.Note</p>
+                    }
+                    else if (!Workspace.Busy)
+                    {
+                        <Callout Kind="CalloutKind.Warn" Lead="@T["Kvasir couldn't weigh this answer."]">@T["You can still choose what it means."]</Callout>
+                    }
+                    @if (question.TopicNeeded == true)
+                    {
+                        @* The critic's own words never reach the brief: the log says what the requester leaves here. *@
+                        <label class="topic-field" for="@($"challenge-topic-{question.Id}")"><strong>@T["In the Challenge Log as:"]</strong></label>
+                        <input id="@($"challenge-topic-{question.Id}")" class="challenge-topic" maxlength="120" disabled="@Workspace.Busy"
+                               value="@Topic(question)" @oninput="e => _topics[question.Id] = e.Value?.ToString() ?? string.Empty" />
+                        <span class="muted small">@T["What was asked about, in a few words. Leave it empty to keep this question out of the Challenge Log."]</span>
+                    }
+                    <p><strong>@T["What does your answer mean for the feature?"]</strong></p>
+                    <div class="outcome-choices">
+                        @foreach (var outcome in Outcomes(question))
+                        {
+                            <button class="btn @(question.ProposedOutcome == outcome ? "btn-primary" : "")" disabled="@Workspace.Busy"
+                                    @onclick="() => Workspace.FileOutcomeAsync(question.Id, outcome, Topic(question))">
+                                @T.Message(Critics.OutcomeName(outcome))
+                                <span class="outcome-hint">@OutcomeHint(outcome)@(question.ProposedOutcome == outcome ? " · " + T["Kvasir's suggestion"] : "")</span>
+                            </button>
+                        }
+                    </div>
+                </article>
+            }
+
+            @if (current is not null)
+            {
+                @if (current.Intensity == Intensity.Rude && !challenge.Questions.Exists(q => q.Round == current.Round && q.Status == ChallengeStatus.Answered))
+                {
+                    <Callout Kind="CalloutKind.Info" Lead="@T["These questions are deliberately unfair."]" Class="rude-note">@T["“Good point, we accept that” is a fine answer, and so is “I don't know”."]</Callout>
+                }
+                <article class="panel challenge-card challenge-current">
+                    <div class="muted small">@T.Format("{0} asks", T.Message(Critics.Name(current.Critic))) · @IntensityName(current.Intensity) · @T.Count(openCount, "{0} question left", "{0} questions left")</div>
+                    <p class="finding-question">@current.Ask</p>
+                    @if (current.AlsoAskedBy is { Count: > 0 } others)
+                    {
+                        @* One answer serves them all. Their own wording is there to read, so a point only one of them made is not lost. *@
+                        <details class="also-asked">
+                            <summary>@T.Format("Also asked by: {0}", string.Join(", ", others.Select(o => T.Message(Critics.Name(o.Critic)))))</summary>
+                            <ul>
+                                @foreach (var other in others)
+                                {
+                                    <li><span class="muted small">@T.Message(Critics.Name(other.Critic)):</span> @other.Question</li>
+                                }
+                            </ul>
+                        </details>
+                    }
+                    @if (current.WhyItMatters is not null)
+                    {
+                        <p class="hint why-it-matters"><strong>@T["Why it matters:"]</strong> @current.WhyItMatters</p>
+                    }
+                    <label class="sr-only" for="challenge-answer">@T["Your answer"]</label>
+                    <textarea id="challenge-answer" rows="4" placeholder="@T["Answer in your own words, in any language"]"
+                              @bind="_draft" @bind:event="oninput" disabled="@Workspace.Busy"></textarea>
+                    <div class="composer-actions">
+                        <button class="btn btn-primary" disabled="@(Workspace.Busy || string.IsNullOrWhiteSpace(_draft))" @onclick="() => AnswerAsync(current.Id, AnswerKind.Answer)">@T.In("verb", "Answer")</button>
+                        <button class="btn" disabled="@Workspace.Busy" @onclick="() => AnswerAsync(current.Id, AnswerKind.DontKnow)">@T["I don't know"]</button>
+                        <button class="btn" disabled="@Workspace.Busy" @onclick="() => Workspace.SkipChallengeAsync(current.Id)">@T["Skip this one"]</button>
+                        <button class="link-btn" disabled="@Workspace.Busy" @onclick="Workspace.StopChallengeAsync">@T["Stop the round"]</button>
+                    </div>
+                </article>
+            }
+            else if (unfiled.Count == 0 && challenge.Rounds > 0 && !_choosing)
+            {
+                var round = challenge.Questions.Where(q => q.Round == challenge.Rounds).ToList();
+                var again = LastCritics(challenge);
+                <div class="panel round-done">
+                    <h3>@T.Format("Round {0} is done", challenge.Rounds)</h3>
+                    <p class="round-summary">@RoundSummary(round)</p>
+                    <p class="round-offer"><strong>@T["Another round of Rude Q&A?"]</strong>
+                        @(again.Count == 1 ? T["The same critic comes back with new, deliberately unfair questions. They attack the idea, never you."] : T["The same critics come back with new, deliberately unfair questions. They attack the idea, never you."])</p>
+                    @if (challenge.FailedCritics.Count > 0)
+                    {
+                        <Callout Kind="CalloutKind.Warn" Lead="@T["Some critics didn't come back last round:"]">@T.Format("{0}. They are asked again.", string.Join(", ", challenge.FailedCritics.Select(c => T.Message(Critics.Name(c)))))</Callout>
+                    }
+                    <div class="composer-actions">
+                        <button class="btn btn-primary" id="rude-round" disabled="@Workspace.Busy" @onclick="() => Workspace.StartChallengeAsync(again, Intensity.Rude)">@T["Start a round of Rude Q&A"]</button>
+                        <button class="link-btn" id="choose-critics" disabled="@Workspace.Busy" @onclick="() => _choosing = true">@T["Choose critics and intensity myself"]</button>
+                    </div>
+                    <span class="muted small">@T["Takes about a minute to prepare."]</span>
+                </div>
+            }
+            else if (unfiled.Count == 0)
+            {
+                <div class="panel">
+                    <h3>@(challenge.Rounds == 0 ? T["Pick your critics"] : T["Start another round"])</h3>
+                    <div class="critic-grid">
+                        @foreach (var critic in Critics.All)
+                        {
+                            <label class="critic-pick">
+                                <input type="checkbox" checked="@_critics.Contains(critic)" @onchange="e => Toggle(critic, e.Value is true)" />
+                                <span><strong>@T.Message(Critics.Name(critic))</strong><br /><span class="muted small">@T.Message(Critics.Blurb(critic))</span></span>
+                            </label>
+                        }
+                    </div>
+                    <fieldset class="intensity">
+                        <legend>@T["How hard should they push?"]</legend>
+                        @foreach (var intensity in Enum.GetValues<Intensity>())
+                        {
+                            <label class="critic-pick">
+                                <input type="radio" name="intensity" checked="@(_intensity == intensity)" @onchange="() => _intensity = intensity" />
+                                <span><strong>@IntensityName(intensity)</strong><br /><span class="muted small">@IntensityHint(intensity)</span></span>
+                            </label>
+                        }
+                    </fieldset>
+                    @if (challenge.FailedCritics.Count > 0)
+                    {
+                        <Callout Kind="CalloutKind.Warn" Lead="@T["Some critics didn't come back last round:"]">@string.Join(", ", challenge.FailedCritics.Select(c => T.Message(Critics.Name(c)))).</Callout>
+                    }
+                    <div class="composer-actions">
+                        <button class="btn btn-primary" disabled="@(Workspace.Busy || _critics.Count == 0)" @onclick="StartPickedAsync">
+                            @(challenge.Rounds == 0 ? T["Start the round"] : T["Start another round"])
+                        </button>
+                        @if (challenge.Rounds > 0)
+                        {
+                            <button class="link-btn" id="back-to-offer" disabled="@Workspace.Busy" @onclick="() => _choosing = false">@T["Back"]</button>
+                        }
+                    </div>
+                    <span class="muted small">@T["Each critic asks one or two questions, and a question two critics share is asked once. Takes about a minute to prepare."]</span>
+                </div>
+            }
+
+            <div class="alert alert-info next-step">
+                <span>@(challenge.Rounds == 0 ? T["You can skip the challenge. The Challenge Log in the brief then stays empty."] : T["Done rehearsing?"])</span>
+                <button class="btn btn-primary" disabled="@Workspace.Busy" @onclick="() => OnGoTo.InvokeAsync(Stage.Ready)">@T["Go to Export →"]</button>
+            </div>
+
+            @if (done.Count > 0)
+            {
+                <details class="closed-findings">
+                    <summary>@T.Count(done.Count, "{0} question so far", "{0} questions so far")</summary>
+                    @foreach (var question in done)
+                    {
+                        var answer = question.AnswerId is { } id ? session.FindAnswer(id) : null;
+                        var alsoAsked = AlsoAsked(question);
+                        <div class="panel finding finding-closed">
+                            <div class="muted small">@(alsoAsked is null ? T.Message(Critics.Name(question.Critic)) : T.Format("{0}, also asked by {1}", T.Message(Critics.Name(question.Critic)), alsoAsked)) · @(question.Outcome is { } outcome ? T.Message(Critics.OutcomeName(outcome)) : question.Status == ChallengeStatus.NotAsked ? T["not asked"] : T["not answered"])</div>
+                            <p class="finding-question">@question.Ask</p>
+                            @if (answer is not null)
+                            {
+                                <p>@answer.Text</p>
+                            }
+                        </div>
+                    }
+                </details>
+            }
+        }
+    </section>
+}
+
+@code {
+    /// <summary>Who else asked a question that is no longer the one on screen: their names, or null when it was nobody.</summary>
+    private static string? AlsoAsked(ChallengeQuestion question) =>
+        question.AlsoAskedBy is { Count: > 0 } others ? string.Join(", ", others.Select(o => T.Message(Critics.Name(o.Critic)))) : null;
+
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<Stage> OnGoTo { get; set; }
+
+    /// <summary>Three critics to start with: enough to rehearse, few enough to answer in one sitting. Any can be added.</summary>
+    internal static IReadOnlyList<string> DefaultCritics { get; } = [Critics.SkepticalDeveloper, Critics.Operator, Critics.Finance];
+
+    private readonly HashSet<string> _critics = [.. DefaultCritics];
+
+    /// <summary>The topic the requester is writing for each answered question, until they file it.</summary>
+    private readonly Dictionary<string, string> _topics = [];
+
+    private string? Topic(ChallengeQuestion question) => _topics.TryGetValue(question.Id, out var typed) ? typed : question.ProposedTopic;
+
+    /// <summary>The outcomes, Kvasir's suggestion first.</summary>
+    private static IEnumerable<ChallengeOutcome> Outcomes(ChallengeQuestion question) =>
+        Enum.GetValues<ChallengeOutcome>().OrderBy(o => o == question.ProposedOutcome ? 0 : 1);
+    private Intensity _intensity = Intensity.Tough;
+    private string _draft = "";
+
+    /// <summary>The picker is open although a round is done: the user wants to choose critics and intensity for the next one.</summary>
+    private bool _choosing;
+
+    private Task StartPickedAsync()
+    {
+        _choosing = false;
+        return Workspace.StartChallengeAsync(_critics.ToList(), _intensity);
+    }
+
+    /// <summary>The critics of the latest round, also the ones that didn't come back; every critic when that is nobody.</summary>
+    private static List<string> LastCritics(ChallengeState challenge)
+    {
+        var last = Critics.All
+            .Where(c => challenge.FailedCritics.Contains(c) || challenge.Questions.Exists(q => q.Round == challenge.Rounds && q.Critic == c))
+            .ToList();
+        return last.Count > 0 ? last : [.. Critics.All];
+    }
+
+    /// <summary>What the round gave, in one or two sentences. Only called when every question of it is filed, skipped or not asked.</summary>
+    private static string RoundSummary(List<ChallengeQuestion> round)
+    {
+        var answered = round.Count(q => q.Outcome is not null);
+        var notAsked = round.Count(q => q.Status == ChallengeStatus.NotAsked);
+        var skipped = round.Count - answered - notAsked;
+        List<string> rest = [];
+        if (skipped > 0)
+        {
+            rest.Add(T.Count(skipped, "{0} was skipped", "{0} were skipped"));
+        }
+
+        if (notAsked > 0)
+        {
+            rest.Add(T.Count(notAsked, "{0} was not asked", "{0} were not asked"));
+        }
+
+        // At most two parts: what was skipped, and what was not asked.
+        var others = rest.Count == 2 ? T.Format("{0} and {1}", rest[0], rest[1]) : string.Concat(rest);
+        if (answered == 0)
+        {
+            var none = round.Count == 1 ? T["The question was not answered."] : T.Format("None of the {0} questions was answered.", round.Count);
+            return notAsked == 0 ? none : none + " " + T.Format("You stopped the round: {0}.", others);
+        }
+
+        var head = answered == round.Count
+            ? (round.Count == 1 ? T["You answered the question."] : T.Format("You answered all {0} questions.", round.Count))
+            : T.Format("You answered {0} of {1} questions; {2}.", answered, round.Count, others);
+        var filed = new List<string>();
+        void Filed(ChallengeOutcome outcome, Func<int, string> text)
+        {
+            var n = round.Count(q => q.Outcome == outcome);
+            if (n > 0)
+            {
+                filed.Add(text(n));
+            }
+        }
+
+        Filed(ChallengeOutcome.AcceptedConsequence, n => T.Count(n, "{0} accepted consequence", "{0} accepted consequences"));
+        Filed(ChallengeOutcome.OpenQuestion, n => T.Count(n, "{0} open question", "{0} open questions"));
+        Filed(ChallengeOutcome.IdeaChanged, n => T.Count(n, "{0} change to the idea", "{0} changes to the idea"));
+        return head + " " + T.Format("You filed {0}. The exported brief lists them in its Challenge Log.", string.Join(", ", filed));
+    }
+
+    private void Toggle(string critic, bool on)
+    {
+        if (on)
+        {
+            _critics.Add(critic);
+        }
+        else
+        {
+            _critics.Remove(critic);
+        }
+    }
+
+    private async Task AnswerAsync(string questionId, AnswerKind kind)
+    {
+        var text = _draft;
+        _draft = "";
+        await Workspace.AnswerChallengeAsync(questionId, text, kind);
+    }
+
+    private static string IntensityName(Intensity intensity) => intensity switch
+    {
+        Intensity.Friendly => T["Friendly"],
+        Intensity.Rude => T["Rude Q&A"],
+        _ => T["Tough"],
+    };
+
+    private static string IntensityHint(Intensity intensity) => intensity switch
+    {
+        Intensity.Friendly => T["A curious colleague who wants it to succeed."],
+        Intensity.Rude => T["Deliberately unfair questions, as the toughest audience would ask them. They attack the idea, never you."],
+        _ => T["A sharp manager in a budget meeting."],
+    };
+
+    private static string OutcomeHint(ChallengeOutcome outcome) => outcome switch
+    {
+        ChallengeOutcome.AcceptedConsequence => T["The downside is real and we accept it"],
+        ChallengeOutcome.OpenQuestion => T["I can't answer this yet"],
+        _ => T["This changes the feature"],
+    };
+}

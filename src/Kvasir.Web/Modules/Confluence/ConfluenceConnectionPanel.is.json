@@ -1,0 +1,22 @@
+{
+  "Lets Kvasir create a page when you export to Confluence, and read Confluence pages you add as context. Pages are created in your name. Create an API token at id.atlassian.com → Security → API tokens.": "Gerir Kvasi kleift að búa til síðu þegar þú flytur út í Confluence og lesa Confluence-síður sem þú bætir við sem samhengi. Síður eru búnar til í þínu nafni. Búðu til API-tóka á id.atlassian.com → Security → API tokens.",
+  "Confluence site": "Confluence-vefsvæði",
+  "the first part of yourcompany.atlassian.net": "fyrsti hlutinn af yourcompany.atlassian.net",
+  "Your Atlassian email": "Atlassian-netfangið þitt",
+  "API token": "API-tóki",
+  "A token is saved. Type a new one to replace it.": "Tóki er vistaður. Sláðu inn nýjan til að skipta honum út.",
+  "Paste your Atlassian API token": "Límdu inn Atlassian API-tókann þinn",
+  "Where pages go": "Hvert síður fara",
+  "Link to the page or folder that new pages go under": "Hlekkur á síðuna eða möppuna sem nýjar síður fara undir",
+  "Checking…": "Athuga…",
+  "Save and check": "Vista og athuga",
+  "Disconnect": "Aftengja",
+  "Your saved Confluence API token can't be read any more. Please enter it again.": "Ekki er lengur hægt að lesa vistaða API-tókann þinn fyrir Confluence. Sláðu hann inn aftur.",
+  "Enter your Confluence site: the first part of yourcompany.atlassian.net.": "Sláðu inn Confluence-vefsvæðið þitt: fyrsta hlutann af yourcompany.atlassian.net.",
+  "Kvasir can't find a page or folder in that link. Open the folder in Confluence and copy the address from the browser.": "Kvasir finnur enga síðu eða möppu í þessum hlekk. Opnaðu möppuna í Confluence og afritaðu slóðina úr vafranum.",
+  "Connected to {0}.atlassian.net as {1}.": "Tengt við {0}.atlassian.net sem {1}.",
+  "{0} But the link for where pages go doesn't open a page or folder you can see.": "{0} En hlekkurinn um hvert síður fara opnar ekki síðu eða möppu sem þú sérð.",
+  "{0} Pages go under “{1}”.": "{0} Síður fara undir „{1}“.",
+  "Kvasir couldn't save that: {0}": "Kvasir gat ekki vistað þetta: {0}",
+  "Confluence is disconnected. The site, the email, the API token and where pages go were removed.": "Confluence hefur verið aftengt. Vefsvæðið, netfangið, API-tókinn og staðurinn sem síður fara á voru fjarlægð."
+}

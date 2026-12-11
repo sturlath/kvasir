@@ -1,0 +1,240 @@
+@page "/how-it-works"
+@using Kvasir.Web.Hosting
+@using Kvasir.Web.Modules
+@inject KvasirRuntime Runtime
+@inject IEnumerable<IExportDestination> Destinations
+@inject IEnumerable<IIdeaImport> Imports
+@inject IEnumerable<IToolConnection> Tools
+@inject IEnumerable<IExportHandover> Handovers
+@inject IEnumerable<Kvasir.Core.Context.ILinkContextProvider> LinkReaders
+
+<PageTitle>@T["How it works · Kvasir"]</PageTitle>
+
+<article class="help">
+    <h1>@T["How Kvasir works"]</h1>
+    <p class="lead">@T["Kvasir helps you turn a feature idea into a brief the development team can plan from. It asks you questions, writes down what you confirm, checks the result for gaps, and lets you rehearse the hard questions."] @(HasTools ? T["At the end you export the brief: read, copy or download it as Markdown files, or send it to a tool you connected in Settings."] : T["At the end you export the brief: read, copy or download it as Markdown files."])</p>
+
+    <nav class="help-nav" aria-label="@T["On this page"]">
+        <a href="/how-it-works#rule">@T["The one rule"]</a>
+        <a href="/how-it-works#brief">@T["The brief"]</a>
+        <a href="/how-it-works#steps">@T["The five steps"]</a>
+        <a href="/how-it-works#dor">@T["Readiness (DOR)"]</a>
+        <a href="/how-it-works#context">@T["Context"]</a>
+        <a href="/how-it-works#after">@T["After exporting"]</a>
+        <a href="/how-it-works#data">@T["Where your data goes"]</a>
+    </nav>
+
+    <section id="rule">
+        <h2>@T["The one rule"]</h2>
+        <p>@T.Markup("<strong>Nothing goes into the brief unless you confirmed it.</strong> Kvasir is a scribe, not an author. It suggests lines; you accept, edit or reject each one. A line you haven't accepted is never exported. If you don't know something, say so: “I don't know” becomes an open question for the team, which is far better than a guess.")</p>
+    </section>
+
+    <section id="brief">
+        <h2>@T["The brief"]</h2>
+        <p>@T["The panel on the right of every feature is the brief: the text the development team will plan from. It starts in Kvasir. It doesn't have to exist anywhere else first. Most lines come from the interview: Kvasir suggests them and you decide. You can also write a line or fill in a detail yourself."]</p>
+        <ul>
+            <li><span class="swatch swatch-suggest"></span> @T.Markup("<strong>Suggested</strong> lines (dashed border) are Kvasir's wording of what you said. Press <em>Accept</em>, <em>Edit</em> or <em>Reject</em>. Typing “ok” in the chat does not accept anything. When a section has several waiting, <em>Accept all in this section</em> takes them together, after you have read them. There is no button for the whole brief.")</li>
+            <li><span class="swatch swatch-confirmed"></span> @T.Markup("<strong>Confirmed</strong> lines are yours. You can still edit or remove them.")</li>
+            <li>@T.Markup("The small tags (<span class=\"tag tag-answer\">A3</span>) show which of your answers a line comes from. Hover to read the answer. <span class=\"tag tag-claim\">OV-012</span> is one of your reference notes; <span class=\"tag tag-material\">M2</span> is text you brought in from somewhere else.")</li>
+            <li>@T.Markup("<em>Write a line yourself</em> adds a line in your own words to any section, and <em>Fill in</em> sets a detail such as the target release. What you write counts as confirmed.")</li>
+            <li>@T.Markup("<strong>Drawings.</strong> When lines you accepted describe steps in order, or who hands what to whom, Kvasir may suggest a drawing of them. A section with three or more accepted lines also has <em>Draw these lines</em>. A drawing shows only what those lines say, and it counts only when you press <em>Accept</em>. If you change a line later, the drawing says that it may be out of date, and you keep it or remove it. The fresh readers and the critics read your lines, not your drawings.")</li>
+            <li>@T.Markup("<strong>Technical notes</strong> at the bottom are the exception: Kvasir writes them for the developers from your reference notes, when the feature uses any (see <a href=\"/how-it-works#context\">Context</a>). They are labelled as unverified, and you can remove any of them.")</li>
+        </ul>
+    </section>
+
+    <section id="steps">
+        <h2>@T["The five steps"]</h2>
+        <p>@T["The numbered bar at the top of a feature shows the steps. You can open any step at any time, stop whenever you like and come back later: everything is saved after each answer."]</p>
+
+        <div class="help-step" id="idea">
+            <h3><span class="stage-num">1</span> @T["Idea"]</h3>
+            <p>@T.Markup("<strong>You:</strong> give the feature a working title and describe the idea in your own words, in any language. If it is already written down somewhere, paste that text in too.")</p>
+            <p class="help-pick-up">@(ReadsWebPages ? T.Markup("<strong>Or pick up a feature that already exists:</strong> on the Features page, choose <em>or pick up an existing feature</em> and give a link to a public page about it, or paste its text.") : T.Markup("<strong>Or pick up a feature that already exists:</strong> on the Features page, choose <em>or pick up an existing feature</em> and paste its text.")) @T["Say whether you asked for it yourself or are checking a feature someone else asked for. Kvasir suggests lines from the text, then checks that it still holds: is the problem still real, what shows it, what happens if nothing is done, and who decided the solution it describes. Nothing from the text counts until you accept it. When a reviewer checked it, the brief says so."]</p>
+            @foreach (var import in _imports)
+            {
+                <p class="help-import">@T.Markup("Because you connected {0} in <a href=\"/settings\">Settings</a>, you can also paste a link to a feature in {0}, and Kvasir reads it from there.", import.Name)</p>
+            }
+            <p>@T.Markup("<strong>Kvasir:</strong> listens. The brief is written in the language you chose for the feature, English or Icelandic. You can answer in any language, and you confirm each line in the brief's language.")</p>
+        </div>
+
+        <div class="help-step" id="interview">
+            <h3><span class="stage-num">2</span> @T["Interview"]</h3>
+            <p>@T.Markup("<strong>You:</strong> answer one question at a time. Real examples and rough numbers help most (“the last time this happened…”, “about 40 minutes per shift”). Use <em>I don't know</em> or <em>Skip for now</em> freely. Accept, edit or reject the lines that appear on the right.")</p>
+            <p>@T.Markup("<strong>Kvasir:</strong> asks about the problem, who is affected, today's workaround, why it matters, how you would notice it worked, what is out of scope, how you would check that it is done, and which other ways you or others thought of and why not.")</p>
+            <p>@T.Markup("<strong>Done when:</strong> the readiness meter shows DOR 1. Kvasir then offers <em>Find gaps</em>.")</p>
+        </div>
+
+        <div class="help-step" id="gaps">
+            <h3><span class="stage-num">3</span> @T["Gaps"]</h3>
+            <p>@T.Markup("<strong>You:</strong> press <em>Let the readers read the brief</em>, then answer what they ask. For each finding you can answer, say you don't know, keep the brief as it is, or mark it not relevant.")</p>
+            <p>@T.Markup("<strong>Kvasir:</strong> sends the confirmed brief, and nothing else, to fresh readers who weren't part of the conversation: a newcomer developer, a tester, a scope reader, a measurement reader and a plain-words reader, who asks what vague words such as “quickly” or “user-friendly” mean. A feature that uses reference notes also gets a platform expert, who reads the brief against those notes. They catch what you and Kvasir took for granted. The newcomer also says in its own words what it understood; you say whether that is what you mean. The readers work alone, so Kvasir puts a question that several of them ask into one.")</p>
+            <p>@T.Markup("<strong>The Tester</strong> checks every acceptance criterion. A flagged criterion can be changed, or kept as it is with the Tester's note shown on the page. DOR 2 needs every criterion reviewed. A verdict stays until you change the line.")</p>
+            <p>@T.Markup("<strong>Done when:</strong> the findings are dealt with. After you change the brief, run the readers again.")</p>
+        </div>
+
+        <div class="help-step" id="challenge">
+            <h3><span class="stage-num">4</span> @T["Challenge"]</h3>
+            <p>@T.Markup("<strong>You:</strong> pick critics and how hard they should push (Friendly, Tough or Rude Q&amp;A), then answer their questions one by one. After each answer you choose what it means: an <em>accepted consequence</em>, an <em>open question</em>, or the <em>idea changed</em>. “I don't know” is filed as an open question straight away.")</p>
+            <p>@T.Markup("<strong>Kvasir:</strong> plays a skeptical developer, an everyday user, finance, service &amp; support, the customer's IT and an inventor, who asks whether a trade-off you accepted has to be made at all. It is a rehearsal: better to meet the hard questions here than in a planning meeting. Unsatisfying answers are normal and useful.")</p>
+            <p>@T.Markup("<strong>Done when:</strong> you have answered or skipped the questions. Your answers go into the Challenge Log on the page. After a round Kvasir sums it up and offers another round of Rude Q&amp;A, with new questions from the same critics. Take it or go on to Export.")</p>
+        </div>
+
+        <div class="help-step" id="plan">
+            <h3><span class="stage-num">+</span> @T["Plan (only for a brief someone sent you)"]</h3>
+            <p>@T["A feature you opened from a file someone sent has one more step, between Challenge and Export. It is for the developer."]</p>
+            <p>@T.Markup("<strong>Kvasir:</strong> asks how you would build what the brief describes: the approach, the slices it could be delivered in, what could go wrong, a rough estimate, and what you need the requester to answer. It does not design anything for you.")</p>
+            <p>@T.Markup("<strong>You:</strong> answer, and accept, change or reject the lines Kvasir suggests for your plan. You can also write a line yourself. The plan is shown under the brief and is kept apart from it: the brief is not changed in this step, also when you accepted it as it is.")</p>
+            <p>@T.Markup("In Export, the plan is its own file, <code>developer-plan.md</code>. It is also on the page a tool creates from the brief, and in the file you send to someone who uses Kvasir. Each of them says that a developer wrote it and that the requester has not confirmed it. The fresh readers and the critics do not read the plan.")</p>
+        </div>
+
+        <div class="help-step" id="export">
+            <h3><span class="stage-num">5</span> @T["Export"]</h3>
+            <p>@T.Markup("<strong>You:</strong> read the summary of what is still missing, then choose how to share the brief. Kvasir keeps the choice with the feature, and you can change it at any time:")</p>
+            <ul>
+                <li>@T.Markup("<strong>As files:</strong> the brief as Markdown files that you can read in Kvasir, copy or download: <code>brief.md</code>, with the sources of every line, and <code>planning-page.md</code>, laid out for the team that plans the work. This needs nothing else and always works.")</li>
+                @foreach (var choice in Destinations.Where(d => d.Choice is not null))
+                {
+                    <li class="help-choice"><strong>@T.Message(choice.Choice!.Label):</strong> @T.Message(choice.Choice.Blurb) @T["If it isn't connected yet, Kvasir asks for what it needs right there."]</li>
+                }
+            </ul>
+            @if (_places.Count > 0)
+            {
+                <p>@T["Also send to:"]</p>
+                <ul>
+                    @foreach (var place in _places)
+                    {
+                        <li class="help-place"><strong>@T.Message(place.TabTitle):</strong> @T.Message(place.Intro)</li>
+                    }
+                </ul>
+            }
+            @if (_places.Count == 0 && Destinations.Any(d => d.Id != DownloadDestination.DestinationId && d.Choice is null))
+            {
+                <p>@T.Markup("To send the brief to another tool, connect that tool in <a href=\"/settings\">Settings</a>. It then gets its own tab here.")</p>
+            }
+            <p>@T.Markup("Each place is filled from your brief; you are not asked anything twice. If a place still has an empty part, such as the hypothesis, press <em>Ask me about it</em>. Kvasir asks you in the interview, you accept the lines, and you come back. The only thing typed in this step is a routing detail, such as a link to this feature in another tool.")</p>
+            <p>@T["You can export at any readiness level. Each export states the level and what is missing, so nobody mistakes a draft for a finished brief."]</p>
+            <p id="send">@T.Markup("<strong>Send it to someone who uses Kvasir.</strong> The card at the end of this step gives one file with the accepted lines and nothing else. It starts with what the brief is about: its own summary lines, and facts counted from it. The receiver opens the file on their <em>Features</em> page with <em>or open a brief someone shared</em> and <em>As a file</em>, reads it, and chooses. <em>Accept it as it is</em> keeps the lines as you confirmed them and locks them, and every export of theirs says they were accepted as received. <em>Go through it again</em> turns every line into a suggestion that they accept, change or reject. The name on the file is what the sender typed: Kvasir checks that the file was not changed, not who made it.")</p>
+            @foreach (var handover in _handovers)
+            {
+                <p class="help-handover">@T.Markup("After Export, the brief goes to {0}. The steps bar ends with them, and a card at the top of this step holds the file they start from, <code>{1}</code>, and what they do with it. Copying or downloading that file marks the feature as handed over, and the card says so if the brief changes afterwards.", T.Message(handover.TakenOnBy).ToLowerInvariant(), handover.FileName)</p>
+            }
+        </div>
+    </section>
+
+    <section id="dor">
+        <h2>@T["Readiness (DOR)"]</h2>
+        <p>@T["The meter at the top right shows how ready the brief is for the team, on a Definition of Ready (DOR) ladder with three levels. Kvasir works it out from the confirmed lines; it is not an opinion."]</p>
+        <ul>
+            <li>@T.Markup("<strong>DOR 0:</strong> a title, and not much more yet.")</li>
+            <li>@T.Markup("<strong>DOR 1:</strong> a hypothesis (what you expect to happen and how you'd notice), the problem and its context, and who requested it or the product manager.")</li>
+            <li>@T.Markup("<strong>DOR 2:</strong> DOR 1, plus at least one acceptance criterion, each reviewed by the Tester (passed, or kept with its note), plus the solution direction, or a confirmed “none given”.")</li>
+        </ul>
+        <p>@T.Markup("<strong>Planning parts</strong> (n of 4) counts the sections the team needs to plan: goals, non-goals, risks and deliverables.")</p>
+    </section>
+
+    <section id="context">
+        <h2>@T["Context"]</h2>
+        <p>@T["Kvasir starts out knowing nothing about your product."] @SourceKinds @T.Markup("When you create a feature, you give it a working title and Kvasir asks which context it uses: context saved with your other features, the same as another feature, or files and links you add there and then. Later, press <em>Manage</em> on the “Context” line under the feature's title to add files and links, remove them, or reuse what another feature reads. Files and links you add are kept as a source named after the feature, so other features can reuse them. Context is one of two kinds:")</p>
+        <ul>
+            <li>@T.Markup("<strong>Unreviewed documents.</strong> This is what context is until you say otherwise. Kvasir uses them to ask better questions and to suggest lines, which you still accept or reject.")</li>
+            <li>@T.Markup("<strong>Reference notes.</strong> You mark context this way when its text says how things are today and someone has checked it. Kvasir reads these notes on every turn, so it can ask things like “the platform already does X; is your idea different?”. It cites a note by its id, such as <span class=\"tag tag-claim\">OV-012</span>, and may write technical notes from them.")</li>
+        </ul>
+        <p>@T.Markup("To give a teammate the same context, press <em>Copy for a teammate</em> on it and send them the text. It holds the name of the source and its links, never the documents or a key. They paste it into a feature of their own, and Kvasir reads the links with their access. Uploaded files are listed by name only; send the files themselves some other way.")</p>
+    </section>
+
+    <section id="after">
+        <h2>@T["After exporting"]</h2>
+        <p>@T["The team reads the brief where you sent it and may come back with questions. Answer them there. If the idea changes a lot, open the feature in Kvasir again, update the brief and export it again."]</p>
+    </section>
+
+    <section id="data">
+        <h2>@T["Where your data goes"]</h2>
+        <ul>
+            @if (Runtime.IsHosted)
+            {
+                <li>@T["Your features, sources and settings are saved to your own account. Other users can't open them."]</li>
+                <li>@T["The interview is sent to the AI model that Kvasir is set up with (Azure AI Foundry) so it can write its replies."]</li>
+            }
+            else
+            {
+                <li>@T.Markup("Your features are saved as folders on your own computer (see <a href=\"/settings\">Settings</a>). Each folder also holds the brief files, rewritten every time the feature is saved.")</li>
+                <li>@T["The interview is sent to the AI provider you chose in Settings so it can write its replies."]</li>
+            }
+            <li>@T["Text from your context sources goes to that same AI: reference notes on every turn, any other document when Kvasir looks it up."]</li>
+            @if (ReadsWebPages)
+            {
+                <li>@T["A public web page you link to is read when you add it and when you press Refresh, never at any other time, and without a key or a sign-in. Kvasir doesn't read pages on your own computer or on a private network."]</li>
+            }
+            @if (HasTools)
+            {
+                <li>@T["A key or token for a tool you connected is kept encrypted in this browser. It is used only for the calls you start, such as an import, reading your own sources, or creating a page."]</li>
+                <li>@T["Nothing is sent to a connected tool unless you press the button for it."]</li>
+            }
+        </ul>
+    </section>
+</article>
+
+@code {
+    private IReadOnlyList<IExportDestination> _places = [];
+    private IReadOnlyList<IIdeaImport> _imports = [];
+    private IReadOnlyList<IExportHandover> _handovers = [];
+
+    /// <summary>False for a copy of Kvasir that offers no tool at all: the page then says nothing about connecting one.</summary>
+    private bool HasTools => Tools.Any();
+
+    /// <summary>True when this copy of Kvasir reads public web pages a user links to.</summary>
+    private bool ReadsWebPages => LinkReaders.Any(r => r.Id == Kvasir.Web.Services.WebContextProvider.ProviderId);
+
+    /// <summary>The sentence that says what a feature's context can be made of, for what this copy of Kvasir reads.</summary>
+    private string SourceKinds => (ReadsWebPages, HasTools) switch
+    {
+        (true, true) => T["Each feature can have context of its own: documents you upload, links to public web pages, and pages from a tool you connected."],
+        (true, false) => T["Each feature can have context of its own: documents you upload and links to public web pages."],
+        (false, true) => T["Each feature can have context of its own: documents you upload, and pages from a tool you connected."],
+        _ => T["Each feature can have context of its own: documents you upload."],
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // What is connected is read from the settings and the browser, so only once the page is on screen.
+        var places = new List<IExportDestination>();
+        var imports = new List<IIdeaImport>();
+        try
+        {
+            foreach (var place in Destinations.Where(d => d.Id != DownloadDestination.DestinationId && d.Choice is null))
+            {
+                if (await place.IsAvailableAsync(CancellationToken.None))
+                {
+                    places.Add(place);
+                }
+            }
+
+            // A public web page is not a tool: the pick-up text above already says links to pages are read.
+            foreach (var import in Imports.Where(i => i.Id != Kvasir.Web.Services.WebPageImport.ImportId))
+            {
+                if (await import.IsAvailableAsync(CancellationToken.None))
+                {
+                    imports.Add(import);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            // The page still explains Kvasir without the connected tools.
+        }
+
+        var handovers = await ExportHandovers.AvailableAsync(Handovers, CancellationToken.None);
+        if (places.Count > 0 || imports.Count > 0 || handovers.Count > 0)
+        {
+            _places = places;
+            _imports = imports;
+            _handovers = handovers;
+            StateHasChanged();
+        }
+    }
+}

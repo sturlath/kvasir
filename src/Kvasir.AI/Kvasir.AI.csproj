@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kvasir.Core\Kvasir.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GitHub.Copilot.SDK" />
+    <PackageReference Include="Anthropic.Foundry" />
+    <PackageReference Include="Azure.AI.OpenAI" />
+    <PackageReference Include="Azure.Identity" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kvasir.AI.Tests" />
+  </ItemGroup>
+
+  <!-- The Icelandic form of messages a person may see. See Kvasir.Core/Text/Texts.cs. -->
+  <ItemGroup>
+    <EmbeddedResource Include="**\*.is.json" Exclude="bin\**;obj\**" WithCulture="false" />
+  </ItemGroup>
+
+</Project>

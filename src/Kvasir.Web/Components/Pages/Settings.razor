@@ -1,0 +1,120 @@
+@page "/settings"
+@page "/setup"
+@using Kvasir.Web.Modules
+@using Kvasir.Web.Hosting
+@inject IUserSettingsStore Store
+@inject IEnumerable<IToolConnection> Connections
+@inject KvasirRuntime Runtime
+@inject AppInfo About
+@inject SettingsChanged SettingsSaved
+@inject IEnumerable<Kvasir.Core.Context.ILinkContextProvider> LinkReaders
+
+<PageTitle>@T["Settings"] · Kvasir</PageTitle>
+
+<h1>@T["Settings"]</h1>
+<p class="settings-welcome"><a href="/welcome">@T["Go through the first-start setup again"]</a></p>
+@* What leaves the computer, and what is kept where. Set apart so nobody misses it. *@
+<Callout Kind="CalloutKind.Warn" Id="privacy" Class="privacy-note" Lead="@(Runtime.IsHosted ? T["Who sees your work."] : T["What leaves this computer."])">
+    <ul>
+        @if (Runtime.IsHosted)
+        {
+            <li>@T["Your features, sources and settings are saved to your own account, and no other user can open them."]</li>
+            <li>@T["The AI this copy of Kvasir uses receives the interview and the context the feature reads, to write Kvasir's questions and suggestions."]</li>
+        }
+        else
+        {
+            <li>@T["Your features, your answers and the context you add stay on this computer."]</li>
+            <li>@T["The AI provider you choose receives the interview and the context the feature reads, to write Kvasir's questions and suggestions. Nothing else gets them."]</li>
+        }
+        @if (Connections.Any())
+        {
+            <li>@T["A tool is used only if you connect it. Kvasir reads from it with your own access, and writes to it only when you press a button for it, and then only to a page it created itself."]</li>
+            <li>@T["Keys and tokens are kept encrypted in this browser, never in a file, a database or a log."]</li>
+        }
+        @if (LinkReaders.Any(r => r.Id == Kvasir.Web.Services.WebContextProvider.ProviderId))
+        {
+            <li>@(Connections.Any() ? T["A link to a tool you connected is read with your own access to it. Any other link is read as a public web page, without a sign-in or cookies."] : T["A web page you add is read from the public internet, without a sign-in or cookies."])</li>
+        }
+        <li>@T["Kvasir sends nothing to the people who make it: no usage data and no reports."]</li>
+    </ul>
+</Callout>
+
+@if (!Runtime.IsHosted)
+{
+    <section class="setup-section">
+        <h2>@T["AI provider"]</h2>
+        <ProviderChoice Settings="_settings" />
+    </section>
+
+    <section class="setup-section">
+        <h2>@T["Where features are saved"]</h2>
+        <FeaturesFolderField Settings="_settings" />
+    </section>
+}
+
+<div class="setup-actions">
+    <button class="btn btn-primary" @onclick="SaveAsync">@T["Save"]</button>
+    @if (_saved)
+    {
+        <span class="ok small">@T["Saved."]</span>
+    }
+</div>
+
+@* A copy of Kvasir that offers no tool has nothing to connect, so it shows no such part. *@
+@if (Connections.Any())
+{
+<section class="setup-section" id="connections">
+    <h2>@T["Connections"]</h2>
+    <p class="hint">@T["Kvasir works on its own: you can always download the finished brief as a file. Connect a tool here if you want Kvasir to work with it. A key or token you enter is kept encrypted in this browser, not on a server."]</p>
+    <ConnectionList Settings="_settings" />
+</section>
+}
+
+<section class="setup-section" id="language">
+    <h2>@T["Language"]</h2>
+    <p class="hint">@T["The language of Kvasir's screens. It is kept in this browser. Each feature keeps the language its brief was written in."]</p>
+    <LanguageChoice />
+</section>
+
+<section class="setup-section" id="appearance">
+    <h2>@T["Appearance"]</h2>
+    <p class="hint">@T["Light or dark. The choice is kept in this browser and applies at once."]</p>
+    <ThemeChoice />
+</section>
+
+<section class="about" id="about">
+    <h2>@T["About"]</h2>
+    <dl>
+        <dt>@T["Version"]</dt>
+        <dd id="about-version">Kvasir @About.Version@(About.Commit is null ? "" : " " + T.Format("(build {0})", About.Commit))</dd>
+        <dt>@T["Runs"]</dt>
+        <dd>@(Runtime.IsHosted ? T["Hosted: your work is saved to your account."] : T["On this computer."])</dd>
+        <dt>@T["The name"]</dt>
+        <dd id="about-name">@T["In Norse myth, Kvasir was the wisest of men. He was made when two tribes of gods made peace, and nobody could ask him a question he couldn't answer. He travelled the world teaching people. After his death his blood was brewed into the mead of poetry. This Kvasir works the other way round: it asks the questions, and you know the answers."]</dd>
+        <dt>@T["Kvasir file"]</dt>
+        <dd>@T.Format("Format {0}. A brief sent as a file opens in a Kvasir of this version or newer.", Kvasir.Core.Sharing.KvasirFile.Format)</dd>
+        @if (About.RepositoryUrl is { } repository)
+        {
+            <dt>@T.In("code", "Source")</dt>
+            <dd><a id="about-source" href="@repository" target="_blank" rel="noopener noreferrer">@T["Source code and issues"]</a></dd>
+        }
+    </dl>
+</section>
+
+@code {
+    /// <summary>
+    /// The one settings object of this page. The connection panels edit this same object, so saving
+    /// from one part of the page never undoes what another part changed.
+    /// </summary>
+    private KvasirSettings _settings = new();
+    private bool _saved;
+
+    protected override async Task OnInitializedAsync() => _settings = await Store.LoadAsync(CancellationToken.None);
+
+    private async Task SaveAsync()
+    {
+        await Store.SaveAsync(_settings, CancellationToken.None);
+        SettingsSaved.Raise();
+        _saved = true;
+    }
+}

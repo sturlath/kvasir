@@ -1,0 +1,13 @@
+{
+  "GitHub isn't connected yet. Open Settings and enter a GitHub token.": "GitHub er ekki tengt enn. Opnaðu Stillingar og sláðu inn GitHub-tóka.",
+  "Kvasir only reads from github.com.": "Kvasir les aðeins af github.com.",
+  "GitHub didn't accept the token. Create a new one on github.com under Settings → Developer settings → Personal access tokens, and enter it in Settings.": "GitHub samþykkti ekki tókann. Búðu til nýjan á github.com undir Settings → Developer settings → Personal access tokens og sláðu hann inn í Stillingum.",
+  "GitHub says that has moved, for example because the repository was renamed. Open it on github.com and paste the link from there.": "GitHub segir að þetta hafi verið fært, til dæmis vegna þess að kóðasafnið fékk nýtt nafn. Opnaðu það á github.com og límdu inn hlekkinn þaðan.",
+  "That doesn't look like an issue or pull request number.": "Þetta lítur ekki út eins og númer á issue eða pull request.",
+  "That link is to a folder, not a file.": "Þessi hlekkur vísar á möppu, ekki skrá.",
+  "That link is to a file, not a folder.": "Þessi hlekkur vísar á skrá, ekki möppu.",
+  "That link isn't to a file Kvasir can read.": "Þessi hlekkur vísar ekki á skrá sem Kvasir getur lesið.",
+  "That isn't a GitHub repository Kvasir can read.": "Þetta er ekki GitHub-kóðasafn sem Kvasir getur lesið.",
+  "That isn't a place in a GitHub repository Kvasir can read.": "Þetta er ekki staður í GitHub-kóðasafni sem Kvasir getur lesið.",
+  "The GitHub token doesn't look right. Copy it again from github.com and enter it in Settings.": "GitHub-tókinn virðist ekki vera réttur. Afritaðu hann aftur af github.com og sláðu hann inn í Stillingum."
+}

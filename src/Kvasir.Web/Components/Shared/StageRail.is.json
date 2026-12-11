@@ -1,0 +1,19 @@
+{
+  "Steps": "Skref",
+  "For the developer: how you would build it, in which steps, and what you need to ask": "Fyrir forritarann: hvernig þú myndir smíða þetta, í hvaða skrefum, og hvað þú þarft að spyrja um",
+  "Plan": "Áætlun",
+  "Check||step": "Athugun",
+  "After Export, the brief goes to {0}. The Export step shows how to hand it over.": "Eftir Útflutning er lýsingin afhent næsta hópi: {0}. Skrefið Útflutningur sýnir hvernig þú afhendir hana.",
+  "Idea": "Hugmynd",
+  "Interview": "Viðtal",
+  "Gaps": "Eyður",
+  "Challenge": "Gagnrýni",
+  "Export": "Útflutningur",
+  "Check whether the feature you brought still holds": "Athugaðu hvort eiginleikinn sem þú komst með standist enn",
+  "Describe the idea in your own words": "Lýstu hugmyndinni með þínum eigin orðum",
+  "Kvasir asks, you answer, and you accept the lines for the brief": "Kvasir spyr, þú svarar og þú samþykkir línurnar í lýsinguna",
+  "Fresh readers check the brief for what is unclear or missing": "Nýir lesendur leita að því sem er óljóst eða vantar í lýsinguna",
+  "Critics ask the hard questions before someone else does": "Gagnrýnendur spyrja erfiðu spurninganna áður en einhver annar gerir það",
+  "Read or download the finished brief as files, or send it to a tool you connected": "Lestu eða sæktu fullbúnu lýsinguna sem skrár, eða sendu hana í verkfæri sem þú tengdir",
+  "Read or download the finished brief as files": "Lestu eða sæktu fullbúnu lýsinguna sem skrár"
+}

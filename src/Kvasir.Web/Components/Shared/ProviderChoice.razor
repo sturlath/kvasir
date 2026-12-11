@@ -1,0 +1,101 @@
+@using Kvasir.AI.Models
+@inject IUserSettingsStore Store
+@inject IModelProviderFactory Providers
+@inject SettingsChanged SettingsSaved
+
+@* The AI providers a person can choose, each with its own fields and its own "Save and check".
+   Settings and the first-start setup both show it, on the settings object of their page. *@
+
+<div class="provider-grid">
+    @foreach (var (kind, title, blurb) in ProviderCards)
+    {
+        var status = _status.GetValueOrDefault(kind);
+        <div class="provider-card @(Settings.Provider == kind ? "selected" : "")">
+            <label class="provider-pick">
+                <input type="radio" name="provider" checked="@(Settings.Provider == kind)" @onchange="() => Settings.Provider = kind" />
+                <span class="provider-title">@title</span>
+            </label>
+            <p class="hint">@blurb</p>
+
+            @switch (kind)
+            {
+                case ProviderKind.ClaudeCode:
+                    <label class="field">@T["Model (optional)"]
+                        <input @bind="Settings.ClaudeModel" placeholder="@T["default, or e.g. sonnet"]" />
+                    </label>
+                    break;
+                case ProviderKind.GitHubCopilot:
+                    <label class="field">@T["Model (optional)"]
+                        <input @bind="Settings.CopilotModel" placeholder="@T["default"]" />
+                    </label>
+                    break;
+                case ProviderKind.Foundry:
+                    <label class="field">@T["Resource name"]
+                        <input @bind="Settings.FoundryResource" placeholder="@T["the first part of the resource's address"]" />
+                    </label>
+                    <label class="field">@T["Deployment name"]
+                        <input @bind="Settings.FoundryDeployment" placeholder="@T["e.g. gpt-6.1-sol or claude-sonnet"]" />
+                    </label>
+                    <label class="field">@T["Model family"]
+                        <select @bind="Settings.FoundryFamily">
+                            <option value="@FoundryModelFamily.Gpt">GPT</option>
+                            <option value="@FoundryModelFamily.Claude">Claude</option>
+                        </select>
+                    </label>
+                    <label class="field">@T["Tenant id (optional)"]
+                        <input @bind="Settings.FoundryTenantId" />
+                    </label>
+                    break;
+            }
+
+            <div class="provider-check">
+                <button class="btn btn-small" disabled="@_checking.Contains(kind)" @onclick="() => CheckProviderAsync(kind)">
+                    @(_checking.Contains(kind) ? T["Checking…"] : T["Save and check"])
+                </button>
+                @if (status is not null)
+                {
+                    <div class="check-result @(status.Available ? "ok" : "bad")">
+                        <strong>@(status.Available ? T["Works."] : T["Not working."])</strong> @T.Message(status.Summary)
+                        @if (status.HowToFix is not null)
+                        {
+                            <div class="small">@T.Message(status.HowToFix)</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>The settings of the page that shows this. "Save and check" saves all of them.</summary>
+    [Parameter, EditorRequired]
+    public KvasirSettings Settings { get; set; } = new();
+
+    /// <summary>The AI providers a person can choose. Read on every render, so the text follows the language of the screen.</summary>
+    private static (ProviderKind Kind, string Title, string Blurb)[] ProviderCards =>
+    [
+        (ProviderKind.ClaudeCode, "Claude Code", T["Uses your Claude account through the Claude Code app on this computer. Sign in once by typing 'claude' in a terminal."]),
+        (ProviderKind.GitHubCopilot, "GitHub Copilot", T["Uses your GitHub Copilot seat. Sign in once by typing 'copilot' in a terminal."]),
+        (ProviderKind.Foundry, "Azure AI Foundry", T["Uses your organisation's Azure AI Foundry with your Azure sign-in ('az login'). Works with a GPT or a Claude deployment."]),
+    ];
+
+    private readonly Dictionary<ProviderKind, ProviderStatus?> _status = [];
+    private readonly HashSet<ProviderKind> _checking = [];
+
+    private async Task CheckProviderAsync(ProviderKind kind)
+    {
+        await Store.SaveAsync(Settings, CancellationToken.None);
+        SettingsSaved.Raise();
+        _checking.Add(kind);
+        _status[kind] = null;
+        try
+        {
+            _status[kind] = await Providers.CheckAsync(kind, CancellationToken.None);
+        }
+        finally
+        {
+            _checking.Remove(kind);
+        }
+    }
+}

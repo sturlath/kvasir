@@ -1,0 +1,13 @@
+{
+  "Check again": "Athuga aftur",
+  "Kvasir can put the design on a Confluence page of its own, under the feature's page. The page opens with a note that the developers wrote it, nobody checked it in Kvasir, and it is not part of the brief. Kvasir never reads that page back.": "Kvasir getur sett hönnunina á eigin Confluence-síðu, undir síðu eiginleikans. Síðan hefst á athugasemd um að forritararnir skrifuðu hana, enginn hafi farið yfir hana í Kvasi og að hún sé ekki hluti af lýsingunni. Kvasir les þá síðu aldrei aftur inn.",
+  "Checking your Confluence connection…": "Athuga tenginguna þína við Confluence…",
+  "Design page:": "Hönnunarsíða:",
+  "Open the page": "Opna síðuna",
+  "The page holds the design as it is now.": "Síðan geymir hönnunina eins og hún er núna.",
+  "putting the design on its Confluence page": "að setja hönnunina á Confluence-síðuna hennar",
+  "Update the design page": "Uppfæra hönnunarsíðuna",
+  "Replace the design page": "Skipta út hönnunarsíðunni",
+  "Check again and continue": "Athuga aftur og halda áfram",
+  "Put the design on a Confluence page": "Setja hönnunina á Confluence-síðu"
+}

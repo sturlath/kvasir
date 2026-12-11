@@ -1,0 +1,348 @@
+@using Kvasir.Core.Context
+@implements IAsyncDisposable
+@inject ContextSourceService Sources
+@inject IFeatureStore Store
+@* The context a new feature reads: sources the user has, the same as an earlier feature, or files
+   added here, which become a new source named after the feature. Nothing is read by the AI here,
+   and the feature is only created when the user presses Create. The context is folded away: most
+   features start from a title, and a line says what will be read. *@
+
+<div class="new-context">
+    <details class="context-details">
+    <summary>@T["Add context (optional)"] <span class="muted small context-reads">@Reads</span></summary>
+    <p class="hint">@T.Markup("Kvasir reads this context when it asks questions and suggests lines. Reuse context saved with your other features, or add files and links for this feature. <strong>You can change it later from the feature.</strong>")</p>
+
+    @if (!_loaded)
+    {
+        <p class="muted small">@T["Loading your saved context…"]</p>
+    }
+    else
+    {
+        @if (Features.Count > 0)
+        {
+            <label class="field">@T["Same context as"]
+                <select id="same-context" @onchange="SameAsAsync" disabled="@_busy">
+                    <option value="">@T["Choose a feature…"]</option>
+                    @foreach (var feature in Features)
+                    {
+                        <option value="@feature.Slug">@feature.Title</option>
+                    }
+                </select>
+            </label>
+        }
+
+        <fieldset class="context-sources">
+            <legend>@T["Context saved with your other features"]</legend>
+            @* The source made from what is added below is this feature's own: it is listed with what was added, not here. *@
+            @if (!_sources.Exists(s => s.Id != _newSourceId))
+            {
+                <p class="hint">@T["Nothing saved yet. Files and links you add below are saved with this feature."]</p>
+            }
+            @foreach (var source in _sources.Where(s => s.Id != _newSourceId))
+            {
+                <label class="critic-pick">
+                    <input type="checkbox" value="@source.Id" checked="@_chosen.Contains(source.Id)" disabled="@_busy" @onchange="e => Toggle(source.Id, e.Value is true)" />
+                    <span><span class="context-name">@source.Name</span>
+                        @if (source.IsNotes) { <span class="chip">@T["reference notes"]</span> }
+                        <span class="muted small">@Documents(source)</span></span>
+                </label>
+            }
+        </fieldset>
+
+        <div class="context-add">
+            <label class="upload">
+                <span class="btn btn-small">@T["Add files"]</span>
+                <InputFile OnChange="UploadAsync" multiple accept="@Sources.UploadAccept" disabled="@_busy" class="sr-only" />
+                <span class="hint">@T.Format("Text, Markdown, Word, PDF or code, up to 10 MB each. They are saved with this feature as \"{0}\", and later features can reuse them.", NewSourceName)</span>
+            </label>
+            @if (_providers.Count > 0)
+            {
+                <form class="new-feature link-add" @onsubmit="AddLinkAsync">
+                    <label class="sr-only" for="context-link">@T["Link to add"]</label>
+                    <input id="context-link" placeholder="@T["Paste a link"]" value="@_link" disabled="@_busy"
+                           @oninput="e => _link = e.Value?.ToString() ?? string.Empty" />
+                    <button class="btn btn-small" type="submit" disabled="@_busy">@T["Add link"]</button>
+                </form>
+                <p class="hint link-hint">@ContextSourceService.LinkHint(_providers) @T["Links go into the same new source as files."]</p>
+            }
+            @if (_added.Count > 0)
+            {
+                <ul class="context-added">
+                    @foreach (var added in _added)
+                    {
+                        <li>@added.Name @if (added.Problem is { } problem) { <span class="warn-text small">@T.Message(problem)</span> } else { <span class="chip chip-ok">@T["added"]</span> }</li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+    </details>
+
+    @if (_problem is not null)
+    {
+        <div class="alert alert-error" role="alert">@T.Message(_problem)</div>
+    }
+
+    @if (NoTitle)
+    {
+        <p class="hint new-context-title-hint"><strong>@T["Give the feature a working title first."]</strong></p>
+    }
+
+    <div class="new-context-actions">
+        <button class="btn btn-primary" disabled="@(!_loaded || _busy || Creating || NoTitle)" @onclick="CreateAsync">@(Creating ? T["Creating…"] : T["Create feature"])</button>
+        @if (OnBack.HasDelegate)
+        {
+            <button class="link-btn" disabled="@(_busy || Creating)" @onclick="BackAsync">@T["Cancel"]</button>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>The feature's working title, used as the name of a source made from files added here.</summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    /// <summary>The user's earlier features, for "Same context as".</summary>
+    [Parameter]
+    public IReadOnlyList<FeatureSummary> Features { get; set; } = [];
+
+    /// <summary>The feature is being created.</summary>
+    [Parameter]
+    public bool Creating { get; set; }
+
+    /// <summary>Raised with the sources the feature reads, in the order they are listed; empty for none.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<string>> OnCreate { get; set; }
+
+    /// <summary>When set, a Back button is shown.</summary>
+    [Parameter]
+    public EventCallback OnBack { get; set; }
+
+    private List<ContextSource> _sources = [];
+    private readonly HashSet<string> _chosen = new(StringComparer.Ordinal);
+    private IReadOnlyList<ILinkContextProvider> _providers = [];
+    private string _link = "";
+    private readonly List<UploadResult> _added = [];
+    private string? _newSourceId;
+    private bool _loaded;
+    private bool _busy;
+    private bool _done;
+    private string? _problem;
+
+    private bool NoTitle => string.IsNullOrWhiteSpace(Title);
+
+    private string NewSourceName => string.IsNullOrWhiteSpace(Title) ? T["New source"] : Title.Trim();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _sources = [.. await Sources.ForPickingAsync(CancellationToken.None)];
+            _chosen.UnionWith(_sources.Where(s => s.UseForNewFeatures).Select(s => s.Id));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _problem = T.Format("Couldn't read your sources: {0}", T.Message(ex.Message));
+        }
+
+        _loaded = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // Whether a tool can add links depends on a key kept in the browser, so it is only asked once the page is on screen.
+        try
+        {
+            _providers = await Sources.AvailableLinkProvidersAsync(CancellationToken.None);
+            if (_providers.Count > 0)
+            {
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JSException)
+        {
+            _providers = [];
+        }
+    }
+
+    private static string Documents(ContextSource source) =>
+        T.Count(source.Documents.Count, "{0} document", "{0} documents");
+
+
+    private void Toggle(string id, bool on)
+    {
+        if (on)
+        {
+            _chosen.Add(id);
+        }
+        else
+        {
+            _chosen.Remove(id);
+        }
+    }
+
+    /// <summary>Ticks exactly the sources the chosen feature reads, and keeps the files added here.</summary>
+    private async Task SameAsAsync(ChangeEventArgs e)
+    {
+        if (e.Value?.ToString() is not { Length: > 0 } slug)
+        {
+            return;
+        }
+
+        // Creating waits until the chosen feature's sources are ticked, and a second choice waits for the first.
+        _busy = true;
+        _problem = null;
+        try
+        {
+            var feature = await Store.LoadAsync(slug, CancellationToken.None);
+            if (feature is null)
+            {
+                _problem = T["That feature can't be opened any more."];
+                return;
+            }
+
+            var existing = _sources.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+            _chosen.Clear();
+            _chosen.UnionWith(feature.ContextSourceIds.Where(existing.Contains));
+            if (_newSourceId is not null)
+            {
+                _chosen.Add(_newSourceId);
+            }
+
+            if (feature.ContextSourceIds.Count > 0 && _chosen.Count == 0)
+            {
+                _problem = T["The sources that feature used no longer exist."];
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            _problem = T.Format("Couldn't read that feature: {0}", T.Message(ex.Message));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private Task UploadAsync(InputFileChangeEventArgs e) => WithNewSourceAsync(async sourceId =>
+    {
+        var files = e.FileCount > ContextSourceService.MaxFilesPerUpload
+            ? null
+            : await Sources.AddFilesAsync(sourceId, e.GetMultipleFiles(ContextSourceService.MaxFilesPerUpload), CancellationToken.None);
+        if (files is null)
+        {
+            _problem = T.Format("Add at most {0} files at a time.", ContextSourceService.MaxFilesPerUpload);
+            return;
+        }
+
+        _added.AddRange(files);
+    });
+
+    private Task AddLinkAsync() => string.IsNullOrWhiteSpace(_link) ? Task.CompletedTask : WithNewSourceAsync(async sourceId =>
+    {
+        var link = _link;
+        var problem = await Sources.AddLinkAsync(sourceId, link, withChildren: false, CancellationToken.None);
+        _added.Add(new UploadResult(link.Trim(), problem));
+        if (problem is null)
+        {
+            _link = "";
+        }
+    });
+
+    /// <summary>Makes the source for this feature on first use, runs the change, then shows the source as it is now.</summary>
+    private async Task WithNewSourceAsync(Func<string, Task> add)
+    {
+        _busy = true;
+        _problem = null;
+        try
+        {
+            if (_newSourceId is null)
+            {
+                var (source, problem) = await Sources.CreateAsync(NewSourceName, T["Added when a feature was created."], CancellationToken.None);
+                if (source is null)
+                {
+                    _problem = problem;
+                    return;
+                }
+
+                _newSourceId = source.Id;
+                _chosen.Add(source.Id);
+            }
+
+            await add(_newSourceId);
+            _sources = [.. await Sources.ForPickingAsync(CancellationToken.None)];
+            if (_sources.Find(s => s.Id == _newSourceId) is { } made && _sources.Remove(made))
+            {
+                // The source made here is listed first, ticked, so the user sees what they added.
+                _sources.Insert(0, made);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _problem = T.Format("Couldn't add that: {0}", T.Message(ex.Message));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        _done = true;
+        await OnCreate.InvokeAsync([.. _sources.Where(s => _chosen.Contains(s.Id)).Select(s => s.Id)]);
+    }
+
+    /// <summary>What the feature will read, for the folded line: the chosen sources by name, or none.</summary>
+    private string Reads
+    {
+        get
+        {
+            if (!_loaded)
+            {
+                return "";
+            }
+
+            var names = _sources.Where(s => _chosen.Contains(s.Id)).Select(s => s.Name).ToList();
+            return names.Count == 0 ? T["No context: Kvasir works from your answers."] : T.Format("Reads: {0}", string.Join(", ", names));
+        }
+    }
+
+    private async Task BackAsync()
+    {
+        await RemoveEmptyNewSourceAsync();
+        await OnBack.InvokeAsync();
+    }
+
+    /// <summary>A source this step made but nothing could be added to is not left behind.</summary>
+    private async Task RemoveEmptyNewSourceAsync()
+    {
+        if (_newSourceId is not { } id)
+        {
+            return;
+        }
+
+        try
+        {
+            await Sources.DeleteIfEmptyAsync(id, CancellationToken.None);
+            _newSourceId = null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            // An empty source left behind does no harm: a feature can take it on from its context panel and delete it there.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (!_done)
+        {
+            await RemoveEmptyNewSourceAsync();
+        }
+    }
+}

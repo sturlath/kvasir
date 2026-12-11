@@ -1,0 +1,14 @@
+{
+  "With a token you can pick up an issue or merge request on the Features page by pasting its link, and add links to files, folders and READMEs on gitlab.com to a context source. Kvasir only reads from GitLab; it never changes anything there. Create the token on gitlab.com under Edit profile → Access tokens: a personal access token with the read_api scope is enough.": "Með tóka geturðu tekið upp issue eða merge request á síðunni Eiginleikar með því að líma inn hlekkinn á það, og bætt hlekkjum á skrár, möppur og README-skrár á gitlab.com við heimild. Kvasir les aðeins af GitLab; hann breytir aldrei neinu þar. Búðu tókann til á gitlab.com undir Edit profile → Access tokens: persónulegur aðgangstóki (personal access token) með heimildinni read_api dugar.",
+  "Token": "Tóki",
+  "A token is saved. Type a new one to replace it.": "Tóki er vistaður. Sláðu inn nýjan til að skipta honum út.",
+  "Paste your GitLab token": "Límdu inn GitLab-tókann þinn",
+  "Checking…": "Athuga…",
+  "Save and check": "Vista og athuga",
+  "Disconnect": "Aftengja",
+  "Your saved GitLab token can't be read any more. Please enter it again.": "Ekki er lengur hægt að lesa vistaða GitLab-tókann þinn. Sláðu hann inn aftur.",
+  "Connected to gitlab.com as {0}.": "Tengt við gitlab.com sem {0}.",
+  "Kvasir couldn't save that: {0}": "Kvasir gat ekki vistað þetta: {0}",
+  "GitLab is disconnected. The token was removed from this browser.": "GitLab hefur verið aftengt. Tókinn var fjarlægður úr þessum vafra.",
+  "Kvasir couldn't remove the token: {0}": "Kvasir gat ekki fjarlægt tókann: {0}"
+}

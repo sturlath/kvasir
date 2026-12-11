@@ -1,0 +1,12 @@
+{
+  "Feature": "Eiginleiki",
+  "This feature can't be opened": "Ekki er hægt að opna þennan eiginleika",
+  "Nothing in it was changed. <a href=\"/\">Back to your features</a>.": "Engu var breytt í honum. <a href=\"/\">Til baka í eiginleikana þína</a>.",
+  "Feature not found": "Eiginleiki fannst ekki",
+  "There is no feature called <code>{0}</code> among your features. <a href=\"/\">Back to your features</a>.": "Enginn af eiginleikunum þínum heitir <code>{0}</code>. <a href=\"/\">Til baka í eiginleikana þína</a>.",
+  "← Features": "← Eiginleikar",
+  "Nothing to do in this step.": "Ekkert að gera í þessu skrefi.",
+  "You accepted this brief as it was received, so it is not asked about, read or challenged here. Go to Plan to add how you would build it, go to Export to send it on, or choose <strong>Go through it again</strong> above to check it yourself.": "Þú samþykktir þessa lýsingu eins og hún barst, svo hér er ekki spurt um hana og hún er hvorki lesin yfir né gagnrýnd. Farðu í Áætlun til að bæta við hvernig þú myndir smíða þetta, farðu í Útflutning til að senda hana áfram, eða veldu <strong>Fara yfir hana aftur</strong> hér fyrir ofan til að athuga hana upp á eigin spýtur.",
+  "Go to Plan →": "Fara í Áætlun →",
+  "Go to Export →": "Fara í Útflutning →"
+}

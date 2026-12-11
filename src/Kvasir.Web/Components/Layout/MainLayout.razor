@@ -1,0 +1,83 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@using Kvasir.Web.Hosting
+@inject IUserSettingsStore Settings
+@inject IUserContext User
+@inject KvasirRuntime Runtime
+@inject SettingsChanged SettingsSaved
+
+<div class="shell">
+    <header class="topbar">
+        <a class="brand" href="/">
+            <img class="brand-mark" src="@Assets["kvasir-mark.svg"]" alt="" aria-hidden="true" />
+            <span class="brand-name">Kvasir</span>
+            <span class="brand-sub">@T["feature briefs"]</span>
+        </a>
+        <nav class="topnav">
+            <NavLink href="/" Match="NavLinkMatch.All">@T["Features"]</NavLink>
+            <NavLink href="/how-it-works">@T["How it works"]</NavLink>
+            <NavLink href="/settings">@T["Settings"]</NavLink>
+        </nav>
+        @if (Runtime.IsHosted)
+        {
+            <span class="pill pill-ok" title="@T["Your work is saved to your account only"]">@(_userName ?? T["Signed in"])</span>
+        }
+        else if (_provider is { } provider)
+        {
+            <a class="pill pill-ok" href="/settings" title="@T["AI provider used for interviews"]">@T.Format("AI: {0}", ProviderName(provider))</a>
+        }
+        else if (_loaded)
+        {
+            <a class="pill pill-warn" href="/settings">@T["Choose an AI provider"]</a>
+        }
+    </header>
+    <main class="content">
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    @T["Something went wrong."] <a href="." class="reload">@T["Reload"]</a>
+</div>
+
+@code {
+    private ProviderKind? _provider;
+    private string? _userName;
+    private bool _loaded;
+
+    protected override void OnInitialized() => SettingsSaved.Saved += OnSettingsSaved;
+
+    /// <summary>Settings saved on the page in view, such as a newly checked AI provider: the top bar shows it at once.</summary>
+    private void OnSettingsSaved() => _ = InvokeAsync(async () =>
+    {
+        if (!Runtime.IsHosted)
+        {
+            _provider = (await Settings.LoadAsync(CancellationToken.None)).Provider;
+            StateHasChanged();
+        }
+    });
+
+    public void Dispose() => SettingsSaved.Saved -= OnSettingsSaved;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Runtime.IsHosted)
+        {
+            _userName = (await User.GetAsync(CancellationToken.None)).DisplayName;
+        }
+        else
+        {
+            _provider = (await Settings.LoadAsync(CancellationToken.None)).Provider;
+        }
+
+        _loaded = true;
+    }
+
+    internal static string ProviderName(ProviderKind kind) => kind switch
+    {
+        ProviderKind.ClaudeCode => "Claude Code",
+        ProviderKind.GitHubCopilot => "GitHub Copilot",
+        ProviderKind.Foundry => "Azure AI Foundry",
+        _ => kind.ToString(),
+    };
+}

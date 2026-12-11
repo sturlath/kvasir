@@ -1,0 +1,8 @@
+@page "/context"
+@inject NavigationManager Navigation
+
+@* Context used to be a page of its own, then a part of Settings. It belongs to each feature now, so an old link goes to the board. *@
+
+@code {
+    protected override void OnInitialized() => Navigation.NavigateTo("/", replace: true);
+}

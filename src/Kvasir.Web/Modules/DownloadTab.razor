@@ -1,0 +1,110 @@
+@inherits ExportTabBase
+@using Kvasir.Core.Publish.Drawings
+@inject IUserSettingsStore SettingsStore
+@inject IEnumerable<IBriefFile> AllFiles
+@inject IEnumerable<IExportHandover> Handovers
+
+@* The brief as Markdown files: read here, copied, or downloaded. Each is built from confirmed lines
+   only, when it is shown or taken, so it always matches the brief on screen. *@
+
+@if (Feature.Session is { } session)
+{
+    @* Only a store that keeps a folder per feature has one to name. On a server the location names an account, not a folder. *@
+    @if (session.StoreLocation is { } location && System.IO.Path.IsPathFullyQualified(location))
+    {
+        <p class="muted small">@T.Markup("Kvasir also keeps these files up to date in the feature's folder: <code>{0}</code>", System.IO.Path.Combine(location, session.Slug))</p>
+    }
+
+    <ul class="brief-files">
+        @{
+            // A file for a part this brief does not have, such as a plan, is not offered.
+            var brief = ConfirmedBrief.From(session);
+        }
+        @foreach (var file in _files.Where(f => f.AppliesTo(brief)))
+        {
+            var open = _open == file.FileName;
+            <li class="brief-file">
+                <div class="copy-head">
+                    <span>
+                        <strong>@T.Message(file.Title)</strong> <code>@file.FileName</code><br />
+                        <span class="muted small">@T.Message(file.Description)</span>
+                    </span>
+                    <span class="item-actions">
+                        <button class="btn btn-small" aria-expanded="@(open ? "true" : "false")" @onclick="() => Toggle(file)">@(open ? T["Hide"] : T["Show"])</button>
+                        <button class="btn btn-small" @onclick="() => CopyAsync(Text(file, session))" title="@T["As Markdown, for a file or a tool that reads Markdown"]">@T["Copy"]</button>
+                        <button class="btn btn-small copy-rich" @onclick="() => CopyRichAsync(file, session)" title="@T["With headings, lists and tables, for an email, a chat or a document"]">@T["Copy with formatting"]</button>
+                        <button class="btn btn-small btn-primary" @onclick="() => DownloadAsync(DownloadName(file, session), Text(file, session))">@T["Download"]</button>
+                    </span>
+                </div>
+                @if (open)
+                {
+                    <MarkdownView Document="file.Build(ConfirmedBrief.From(session))" />
+                }
+            </li>
+        }
+    </ul>
+
+    var pictures = ConfirmedBrief.From(session).Drawings;
+    @if (pictures.Count > 0)
+    {
+        <h4 class="brief-drawings-head">@T["Drawings"]</h4>
+        <p class="muted small">@T.Markup("The files above link to each picture as <code>drawings/D1.svg</code>. Put the pictures in a folder named <code>drawings</code> beside a file, and it shows them.")</p>
+        <ul class="brief-files brief-drawings">
+            @foreach (var picture in pictures)
+            {
+                var drawing = picture.Drawing;
+                var open = _open == drawing.Id;
+                <li class="brief-file">
+                    <div class="copy-head">
+                        <span>
+                            <strong>@drawing.Title</strong> <code>@SvgDrawing.FileName(drawing)</code><br />
+                            <span class="muted small">@picture.Caption</span>
+                        </span>
+                        <span class="item-actions">
+                            <button class="btn btn-small" aria-expanded="@(open ? "true" : "false")" @onclick="() => _open = open ? null : drawing.Id">@(open ? T["Hide"] : T["Show"])</button>
+                            <button class="btn btn-small btn-primary" @onclick="() => DownloadAsync(SvgDrawing.FileName(drawing), SvgDrawing.Render(drawing), SvgType)">@T["Download"]</button>
+                        </span>
+                    </div>
+                    @if (open)
+                    {
+                        <DrawingView Drawing="drawing" />
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Notice is not null)
+    {
+        <div class="toast" role="status">@Notice</div>
+    }
+}
+
+@code {
+    private const string SvgType = "image/svg+xml";
+
+    private IReadOnlyList<IBriefFile> _files = [];
+    private string? _open;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var settings = await SettingsStore.LoadAsync(CancellationToken.None);
+        // A file a handover card shows is offered there, not twice.
+        var handedOver = (await ExportHandovers.AvailableAsync(Handovers, CancellationToken.None)).Select(h => h.FileName).ToHashSet(StringComparer.Ordinal);
+        _files = [.. AllFiles.Where(f => f.IsOn(settings) && !handedOver.Contains(f.FileName))];
+    }
+
+    private void Toggle(IBriefFile file) => _open = _open == file.FileName ? null : file.FileName;
+
+    private static string Text(IBriefFile file, FeatureSession session) => file.Build(ConfirmedBrief.From(session)).ToMarkdown();
+
+    /// <summary>Copies the file as formatted text, with the Markdown for places that take only plain text.</summary>
+    private Task CopyRichAsync(IBriefFile file, FeatureSession session)
+    {
+        var document = file.Build(ConfirmedBrief.From(session));
+        return CopyRichAsync(document.ToHtml(), document.ToMarkdown());
+    }
+
+    /// <summary>The feature's name first, so files from several features don't overwrite each other in Downloads.</summary>
+    private static string DownloadName(IBriefFile file, FeatureSession session) => $"{session.Slug}-{file.FileName}";
+}

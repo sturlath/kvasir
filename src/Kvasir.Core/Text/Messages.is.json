@@ -1,0 +1,19 @@
+{
+  "There is nothing to read.": "Hér er ekkert að lesa.",
+  "There is no data for Kvasir here.": "Hér eru engin gögn fyrir Kvasi.",
+  "This is not a Kvasir file: it has no block of data for Kvasir. A Kvasir file is what the Export step gives under \"Send it to someone who uses Kvasir\".": "Þetta er ekki Kvasis-skrá: í henni er engin gagnablokk fyrir Kvasi. Kvasis-skrá er það sem skrefið Útflutningur gefur undir „Senda einhverjum sem notar Kvasi“.",
+  "This brief can't be sent as a file: something in it has no text.": "Ekki er hægt að senda þessa lýsingu sem skrá: eitthvað í henni er án texta.",
+  "The data in this file was changed or damaged after it was made. Ask the sender to send it again.": "Gögnunum í þessari skrá var breytt eða þau skemmdust eftir að hún var búin til. Biddu sendandann að senda hana aftur.",
+  "This file was made by a newer Kvasir. Update Kvasir to open it.": "Þessi skrá var búin til með nýrri útgáfu af Kvasi. Uppfærðu Kvasi til að opna hana.",
+  "The file is cut off: its end is missing. Ask the sender to send it again.": "Skráin er klippt: endann vantar. Biddu sendandann að senda hana aftur.",
+  "This file holds something this Kvasir can't read. If a newer Kvasir made it, update Kvasir to open it.": "Í þessari skrá er eitthvað sem þessi útgáfa af Kvasi getur ekki lesið. Ef hún var búin til með nýrri útgáfu skaltu uppfæra Kvasi til að opna hana.",
+  "The file's data is not whole. Ask the sender to send it again.": "Gögn skrárinnar eru ekki heil. Biddu sendandann að senda hana aftur.",
+  "A brief line needs at least one source.": "Lína í lýsingu þarf að minnsta kosti eina heimild.",
+  "A drawing shows lines of the brief, so it must cite at least one.": "Teikning sýnir línur úr lýsingunni og verður því að vísa í að minnsta kosti eina.",
+  "A drawing belongs under a section of lines, not under the details or the technical notes.": "Teikning á heima undir kafla með línum, ekki undir grunnupplýsingum eða tæknilegum athugasemdum.",
+  "Technical notes are the developers' to verify, not the requester's to confirm.": "Tæknilegar athugasemdir eru forritaranna að sannreyna, ekki beiðandans að staðfesta.",
+  "Technical notes can be removed, not edited.": "Tæknilegar athugasemdir má fjarlægja en ekki breyta.",
+  "Technical notes are written from the reference notes only.": "Tæknilegar athugasemdir eru aðeins skrifaðar upp úr tilvísunarglósunum.",
+  "A brief someone sent can only be opened as a new feature.": "Lýsingu sem einhver sendi er aðeins hægt að opna sem nýjan eiginleika.",
+  "Only a brief that was accepted as received can be gone through again.": "Aðeins er hægt að fara aftur yfir lýsingu sem var samþykkt óbreytt."
+}

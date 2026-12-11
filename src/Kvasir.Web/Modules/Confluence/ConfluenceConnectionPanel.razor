@@ -1,0 +1,164 @@
+@inherits ConnectionPanelBase
+@inject IUserSettingsStore Store
+@inject IUserSecrets Secrets
+@inject ConfluenceConnection Connection
+@inject IConfluenceClient Confluence
+
+<p class="hint">@T["Lets Kvasir create a page when you export to Confluence, and read Confluence pages you add as context. Pages are created in your name. Create an API token at id.atlassian.com → Security → API tokens."]</p>
+<div class="connection">
+    <label class="field">@T["Confluence site"]
+        <input @bind="_site" placeholder="@T["the first part of yourcompany.atlassian.net"]" autocomplete="off" />
+    </label>
+    <label class="field">@T["Your Atlassian email"]
+        <input type="email" @bind="_email" autocomplete="off" />
+    </label>
+    <label class="field">@T["API token"]
+        <input type="password" @bind="_token" placeholder="@(_state.Saved ? T["A token is saved. Type a new one to replace it."] : T["Paste your Atlassian API token"])" autocomplete="off" />
+    </label>
+    <label class="field wide">@T["Where pages go"]
+        <input @bind="_parent" placeholder="@T["Link to the page or folder that new pages go under"]" />
+    </label>
+    <div class="provider-check">
+        <div class="connection-actions">
+            <button class="btn btn-small" disabled="@_state.Checking" @onclick="SaveAndCheckAsync">@(_state.Checking ? T["Checking…"] : T["Save and check"])</button>
+            @if (_state.Saved || ConfluenceSettings.Site(Settings) is not null)
+            {
+                <button class="btn btn-small" disabled="@_state.Checking" @onclick="DisconnectAsync">@T["Disconnect"]</button>
+            }
+        </div>
+        <ConnectionResult State="_state" />
+    </div>
+</div>
+
+@code {
+    private readonly ConnectionState _state = new();
+    private string _site = "";
+    private string _email = "";
+    private string _token = "";
+    private string _parent = "";
+
+    protected override void OnInitialized()
+    {
+        _site = ConfluenceSettings.Site(Settings) ?? "";
+        _email = ConfluenceSettings.Email(Settings) ?? "";
+        _parent = ConfluenceSettings.Parent(Settings) ?? "";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // The token lives in the browser, so it can only be looked at once the panel is on screen.
+        try
+        {
+            var read = await Secrets.GetAsync(ConfluenceSettings.ApiTokenSecret, CancellationToken.None);
+            _state.Saved = read.Value is not null;
+            if (read.Unreadable)
+            {
+                _state.Set(false, T["Your saved Confluence API token can't be read any more. Please enter it again."]);
+            }
+
+            StateHasChanged();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab closed.
+        }
+    }
+
+    private async Task SaveAndCheckAsync()
+    {
+        if (!SiteNames.TryNormalize(_site, ConfluenceSite.Suffix, out var site))
+        {
+            _state.Set(false, T["Enter your Confluence site: the first part of yourcompany.atlassian.net."]);
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_parent) && !ConfluenceLinks.TryParseContentId(_parent, out _))
+        {
+            _state.Set(false, T["Kvasir can't find a page or folder in that link. Open the folder in Confluence and copy the address from the browser."]);
+            return;
+        }
+
+        _site = site;
+        Settings.Set(ConfluenceSettings.SiteKey, site);
+        Settings.Set(ConfluenceSettings.EmailKey, _email.Trim());
+        Settings.Set(ConfluenceSettings.ParentKey, _parent.Trim());
+        _state.Start();
+        try
+        {
+            await Store.SaveAsync(Settings, CancellationToken.None);
+            if (!string.IsNullOrWhiteSpace(_token))
+            {
+                await Secrets.SetAsync(ConfluenceSettings.ApiTokenSecret, _token, CancellationToken.None);
+                _token = "";
+                _state.Saved = true;
+            }
+
+            var connection = await Connection.CredentialAsync(CancellationToken.None);
+            if (connection.Credential is null)
+            {
+                _state.Set(false, connection.Problem!);
+                return;
+            }
+
+            var user = await Confluence.GetCurrentUserAsync(connection.Credential, CancellationToken.None);
+            var message = T.Format("Connected to {0}.atlassian.net as {1}.", site, user.DisplayName);
+            if (ConfluenceLinks.TryParseContentId(_parent, out var parentId))
+            {
+                var parent = await Confluence.GetContainerAsync(connection.Credential, parentId, CancellationToken.None);
+                if (parent is null)
+                {
+                    _state.Set(false, T.Format("{0} But the link for where pages go doesn't open a page or folder you can see.", message));
+                    return;
+                }
+
+                message = T.Format("{0} Pages go under “{1}”.", message, parent.Title);
+            }
+
+            _state.Set(true, message);
+            await Checked.InvokeAsync();
+        }
+        catch (IntegrationException ex)
+        {
+            _state.Set(false, T.Message(ex.Message));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            // The settings or the browser storage couldn't be written. Say so and keep the page alive.
+            _state.Set(false, T.Format("Kvasir couldn't save that: {0}", ex.Message));
+        }
+        finally
+        {
+            await Changed.InvokeAsync();
+        }
+    }
+
+    private async Task DisconnectAsync()
+    {
+        _state.Start();
+        try
+        {
+            await Secrets.RemoveAsync(ConfluenceSettings.ApiTokenSecret, CancellationToken.None);
+            Settings.Set(ConfluenceSettings.SiteKey, null);
+            Settings.Set(ConfluenceSettings.EmailKey, null);
+            Settings.Set(ConfluenceSettings.ParentKey, null);
+            await Store.SaveAsync(Settings, CancellationToken.None);
+            _site = "";
+            _email = "";
+            _token = "";
+            _parent = "";
+            _state.Saved = false;
+            _state.Set(true, T["Confluence is disconnected. The site, the email, the API token and where pages go were removed."]);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _state.Set(false, T.Format("Kvasir couldn't save that: {0}", ex.Message));
+        }
+
+        await Changed.InvokeAsync();
+    }
+}

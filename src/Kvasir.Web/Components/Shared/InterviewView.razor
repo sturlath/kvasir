@@ -1,0 +1,142 @@
+@inject IJSRuntime JS
+
+@* Steps 1 and 2: the conversation. One question at a time; the answers become suggested lines on the right. *@
+
+@if (Workspace.Session is { } session)
+{
+    <section class="conversation" aria-label="@T["Interview"]">
+        <div class="view-head">
+            <h2>@(session.Stage != Stage.Idea ? T["Interview"] : session.PickedUpBy is null ? T["Your idea"] : T["Check the feature"])</h2>
+            <a class="small" href="/how-it-works#interview">@T["How this step works"]</a>
+        </div>
+        <p class="stage-intro conversation-intro">@T.Markup("Kvasir asks one question at a time. Your answers become suggested lines in the brief on the right. <strong>A line counts only when you accept it.</strong>")</p>
+        <div class="turns" @ref="_turns">
+            @foreach (var turn in session.Conversation)
+            {
+                var isLastQuestion = ReferenceEquals(turn, session.Conversation.LastOrDefault(t => t.Role == TurnRole.Kvasir)) && !Workspace.Busy;
+                <div class="turn turn-@(turn.Role == TurnRole.Kvasir ? "kvasir" : "requester") @(isLastQuestion ? "turn-current" : "")">
+                    <div class="turn-who">@(turn.Role == TurnRole.Kvasir ? "Kvasir" : T["You"])@(turn.AnswerId is null ? "" : $" · {turn.AnswerId}")</div>
+                    <TurnText Turn="turn" />
+                    @if (turn.NewLines is > 0 and var added)
+                    {
+                        @* Counted by the app from what the turn added, never taken from Kvasir's own words. *@
+                        <div class="turn-waiting">@T.Count(added, "{0} new suggestion is waiting on the right, to accept, edit or reject.", "{0} new suggestions are waiting on the right, to accept, edit or reject.")</div>
+                    }
+                </div>
+            }
+            @if (Workspace.Busy)
+            {
+                <div class="turn turn-kvasir thinking" aria-live="polite">
+                    <div class="turn-who">Kvasir</div>
+                    <div class="turn-text"><span class="dots"><i></i><i></i><i></i></span> @(Workspace.BusyWith is null ? T["working"] : T.Message(Workspace.BusyWith))…</div>
+                </div>
+            }
+        </div>
+
+        <WorkspaceError Workspace="Workspace" />
+
+        @if (session.ReadyForGaps || Workspace.Readiness.DorLevel >= 1)
+        {
+            <div class="alert alert-info next-step">
+                @if (Workspace.Readiness.DorLevel >= 1 && Workspace.Readiness.KickoffMissing.Count == 0)
+                {
+                    <span>@T["The fresh readers have what they need: the basics and all four planning parts. More interview questions add little now. Find gaps when you're ready."]</span>
+                }
+                else
+                {
+                    <span>@T.Format("The basics are covered (DOR {0}). You can keep talking to sharpen the brief, or let fresh readers look for what is still unclear.", Workspace.Readiness.DorLevel)</span>
+                }
+                <button class="btn btn-primary" disabled="@Workspace.Busy" @onclick="FindGapsAsync">@T["Find gaps →"]</button>
+            </div>
+        }
+
+        @if (FromExport)
+        {
+            <div class="alert alert-info next-step">
+                <span>@T["You asked about a part of the brief that was still empty. Answer here and accept the lines on the right, then go back."]</span>
+                <button class="btn" disabled="@Workspace.Busy" @onclick="OnBackToExport">@T["Back to Export →"]</button>
+            </div>
+        }
+
+        <div class="composer">
+            <label for="answer" class="sr-only">@T["Your answer"]</label>
+            <textarea id="answer" rows="4" placeholder="@T["Type your answer, in any language. Ctrl+Enter sends."]"
+                      @bind="_draft" @bind:event="oninput" @onkeydown="OnKeyDownAsync" disabled="@Workspace.Busy"></textarea>
+            <div class="composer-actions">
+                <button class="btn btn-primary" disabled="@(Workspace.Busy || string.IsNullOrWhiteSpace(_draft))" @onclick="SendAsync">@T["Send"]</button>
+                <button class="btn" disabled="@Workspace.Busy" @onclick="() => SendKindAsync(AnswerKind.DontKnow)" title="@T["Becomes an open question"]">@T["I don't know"]</button>
+                <button class="btn" disabled="@Workspace.Busy" @onclick="() => SendKindAsync(AnswerKind.Skip)">@T["Skip for now"]</button>
+            </div>
+            <p class="hint composer-hint">@T["“I don't know” becomes an open question for the team. “Skip for now” leaves the question without an answer."]</p>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<Stage> OnGoTo { get; set; }
+
+    /// <summary>Find gaps: opens the step and starts the readers. Without it, the button only opens the step.</summary>
+    [Parameter]
+    public EventCallback OnFindGaps { get; set; }
+
+    private Task FindGapsAsync() => OnFindGaps.HasDelegate ? OnFindGaps.InvokeAsync() : OnGoTo.InvokeAsync(Stage.Gaps);
+
+    /// <summary>The requester came here from the Export step, to be asked about a part that was empty there.</summary>
+    [Parameter]
+    public bool FromExport { get; set; }
+
+    [Parameter]
+    public EventCallback OnBackToExport { get; set; }
+
+    private string _draft = "";
+    private ElementReference _turns;
+    private int _renderedTurns;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var count = Workspace.Session?.Conversation.Count ?? 0;
+        if (count != _renderedTurns || Workspace.Busy)
+        {
+            _renderedTurns = count;
+            try
+            {
+                await JS.InvokeVoidAsync("kvasir.scrollToEnd", _turns);
+            }
+            catch (Exception ex) when (ex is JSDisconnectedException or JSException or InvalidOperationException)
+            {
+                // The tab closed or the view was swapped; nothing to scroll.
+            }
+        }
+    }
+
+    private async Task SendAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_draft))
+        {
+            return;
+        }
+
+        var text = _draft;
+        _draft = "";
+        await Workspace.AnswerAsync(text, AnswerKind.Answer);
+    }
+
+    private async Task SendKindAsync(AnswerKind kind)
+    {
+        var text = _draft;
+        _draft = "";
+        await Workspace.AnswerAsync(text, kind);
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && (e.CtrlKey || e.MetaKey))
+        {
+            await SendAsync();
+        }
+    }
+}

@@ -1,0 +1,25 @@
+@* Shown while fresh readers or critics are reading the brief: who is still reading, who is back. *@
+
+<div class="panel reader-progress" aria-live="polite">
+    <div><span class="dots"><i></i><i></i><i></i></span> @(Workspace.BusyWith is null ? T["Reading"] : T.Message(Workspace.BusyWith))…</div>
+    <ul class="reader-list">
+        @foreach (var reader in Workspace.ReadersRunning)
+        {
+            var done = Workspace.ReadersDone.Contains(reader);
+            <li class="@(done ? "ok" : "muted")">@(done ? "✓" : "…") @Name(reader)</li>
+        }
+        @if (Workspace.ReadersRunning.Count > 1 && Workspace.ReadersRunning.All(Workspace.ReadersDone.Contains))
+        {
+            <li class="muted">@T["… Putting questions that were asked twice together"]</li>
+        }
+    </ul>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    /// <summary>Turns a reader key into its display name.</summary>
+    [Parameter, EditorRequired]
+    public Func<string, string> Name { get; set; } = default!;
+}

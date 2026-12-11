@@ -1,0 +1,226 @@
+@inherits ExportTabBase
+@inject ConfluencePublisher Publisher
+@inject ConfluencePageUpdater Updater
+@inject ConfluencePictures Pictures
+
+@* Creates a new page from the confirmed brief, or writes the brief again to the page the feature
+   has. Opening the tab only reads. Nothing is sent until the user presses a button. *@
+
+@if (Feature.Session is { } session)
+{
+    var openAttempt = ConfluencePublisher.HasOpenAttempt(session);
+    var openUpdate = session.PublishAttempts.Exists(a => a.IsFor(ConfluenceConnection.ModuleId) && a.State == PublishState.Started && a.IsUpdate);
+    var published = session.PublishAttempts.LastOrDefault(a => a.IsFor(ConfluenceConnection.ModuleId) && a.State == PublishState.Succeeded);
+    var last = Feature.LastSend(ConfluenceConnection.ModuleId);
+
+    @if (published is not null)
+    {
+        <div class="alert alert-info">
+            <span>@T["Published:"] <a href="@SafeLinks.HttpsOrNull(published.PageUrl)" target="_blank" rel="noopener">@published.Title</a>.
+            @T["The developers will @-mention you on that page with follow-up questions."]</span>
+        </div>
+    }
+    @if (last is { Problem: { } note })
+    {
+        <div class="alert @(last.Succeeded ? "alert-info" : "alert-error")" role="status">
+            @T.Message(note) @if (NamesSettings(note)) { <a href="/settings">@T["Open Settings"]</a> }
+        </div>
+    }
+
+    @if (_look is { } look)
+    {
+        <div class="panel page-update" id="page-update">
+            <p><strong>@T["Update the page"]</strong>@(" ")@if (SafeLinks.HttpsOrNull(look.Page.Url) is { } pageUrl) { <a href="@pageUrl" target="_blank" rel="noopener">@(look.Page.Title ?? T["Open the page"])</a> }</p>
+            <p class="hint">@T["Kvasir writes the brief to this page again and adds a row to its history, so readers see what changed. It changes no other page."]</p>
+            @if (look.Problem is { } cannot)
+            {
+                <p class="warn-text" role="alert">@T.Message(cannot)@(" ")@if (NamesSettings(cannot)) { <a href="/settings">@T["Open Settings"]</a> }</p>
+                @if (openUpdate)
+                {
+                    @* An update whose result is unknown is settled by a read, whatever has become of the page. *@
+                    <button class="btn btn-primary" id="update-page" disabled="@Feature.Busy" @onclick="() => UpdateAsync(false)">@(Feature.Busy ? T["Working…"] : T["Check again and continue"])</button>
+                }
+            }
+            else
+            {
+                @if (look.Elsewhere is { } elsewhere)
+                {
+                    <p class="warn-text" role="alert">@T.Message(elsewhere)</p>
+                }
+                @if (look.NothingToWrite && look.Elsewhere is null)
+                {
+                    <p class="muted" id="page-same">@T["The page holds the brief as it is now. There is nothing to update."]</p>
+                }
+                else if (look.Changes.Count > 0)
+                {
+                    <p>@T["What the update writes into the history:"]</p>
+                    <ul class="page-changes">
+                        @foreach (var change in look.Changes)
+                        {
+                            <li>@change</li>
+                        }
+                    </ul>
+                }
+                @if (!openAttempt && look.NothingToWrite && look.Elsewhere is null && ConfluencePictures.Missing(session) is { Count: > 0 } missing)
+                {
+                    @* The page is written, but a picture did not land. Only those are sent. *@
+                    <p class="warn-text" id="pictures-missing">@T.Count(missing.Count, "{0} drawing is not on the page yet: {1}. The page shows it as a list meanwhile.", "{0} drawings are not on the page yet: {1}. The page shows them as a list meanwhile.", string.Join(", ", missing.Select(m => T.Format("“{0}”", m.Drawing.Title))))</p>
+                    <button class="btn btn-primary" id="attach-drawings" disabled="@Feature.Busy" @onclick="AttachAsync">@(Feature.Busy ? T["Working…"] : T["Attach the drawings"])</button>
+                }
+                @if (openUpdate || look.Elsewhere is not null || !look.NothingToWrite)
+                {
+                    <button class="btn btn-primary" id="update-page" disabled="@(Feature.Busy || (openAttempt && !openUpdate))" @onclick="() => UpdateAsync(look.Elsewhere is not null)">
+                        @(Feature.Busy ? T["Working…"] : openUpdate ? T["Check again and continue"] : look.Elsewhere is not null ? T["Replace the page"] : T["Update the page"])
+                    </button>
+                }
+            }
+        </div>
+    }
+
+    @if (_planProblem is not null)
+    {
+        <div class="alert alert-error">@T.Message(_planProblem) @if (NamesSettings(_planProblem)) { <a href="/settings">@T["Open Settings"]</a> }</div>
+        @* With no connection, the place can't be checked yet, so changing it here would not help. *@
+        @if (_connected && !openAttempt && !_editingParent)
+        {
+            <button class="link-btn" @onclick="StartParent">@T["Change where the page goes"]</button>
+        }
+    }
+    else if (_plan is { } plan)
+    {
+        <div class="panel">
+            <p>@T.Markup("Kvasir will create a <strong>new page</strong> in your name:")</p>
+            <dl class="header-fields">
+                <dt>@T["Title"]</dt><dd>@plan.Title</dd>
+                <dt>@T["Under"]</dt>
+                <dd>
+                    @(plan.Parent.IsFolder ? T.Format("{0} (folder)", plan.Parent.Title) : plan.Parent.Title)
+                    @if (!openAttempt && !_editingParent)
+                    {
+                        <button class="link-btn" disabled="@Feature.Busy" @onclick="StartParent">@T["Change where the page goes"]</button>
+                    }
+                </dd>
+                <dt>@T["Readiness"]</dt><dd>DOR @ConfirmedBrief.From(session).Readiness.DorLevel</dd>
+            </dl>
+            @if (published is not null || _look is not null)
+            {
+                <p class="warn-text small">@T["This feature already has a page. Creating again makes a second page."]</p>
+            }
+            <button class="btn @(_look is null ? "btn-primary" : "")" id="create-page" disabled="@(Feature.Busy || _editingParent || openUpdate)" @onclick="CreateAsync">
+                @(Feature.Busy ? T["Working…"] : openAttempt && !openUpdate ? T["Check again and continue"] : published is null && _look is null ? T["Create page"] : T["Create another page"])
+            </button>
+        </div>
+    }
+    else
+    {
+        <p class="muted">@T["Checking your Confluence connection…"]</p>
+    }
+
+    @if (_editingParent && !openAttempt)
+    {
+        <div class="panel page-parent">
+            <label class="field wide">@T["Where pages go"]
+                <input @bind="_parentText" @bind:event="oninput" placeholder="@T["Link to the page or folder that new pages go under"]" />
+            </label>
+            <p class="hint">@T["This is your own setting, the same one as in Settings. It applies to all your features."]</p>
+            <div class="item-actions">
+                <button class="btn btn-small btn-primary" disabled="@(_savingParent || string.IsNullOrWhiteSpace(_parentText))" @onclick="SaveParentAsync">@(_savingParent ? T["Checking…"] : T["Save and check"])</button>
+                <button class="btn btn-small" disabled="@_savingParent" @onclick="() => _editingParent = false">@T["Cancel"]</button>
+            </div>
+        </div>
+    }
+
+}
+
+@code {
+    private PublishPlan? _plan;
+    private PageLook? _look;
+    private long? _lookedAt;
+    private string? _planProblem;
+    private bool _connected;
+
+    private bool _editingParent;
+    private bool _savingParent;
+    private string _parentText = "";
+
+    /// <summary>Checks the connection and where the page would go. Reads only; nothing is created.</summary>
+    protected override async Task OnInitializedAsync()
+    {
+        _connected = await Feature.ReadAsync((_, ct) => Publisher.IsSetUpAsync(ct), whenGone: false);
+        (_plan, _planProblem) = await Feature.ReadAsync<(PublishPlan?, string?)>((session, ct) => Publisher.PlanAsync(session, ct), whenGone: (null, null));
+        await LookAsync();
+    }
+
+    /// <summary>
+    /// The brief changed since the page was read, for example a line was edited beside this panel:
+    /// read the page again, so the panel says what an update would write now. Reads only.
+    /// </summary>
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_look is not null && Feature.Session is { } session && session.Revision != _lookedAt)
+        {
+            await LookAsync();
+        }
+    }
+
+    /// <summary>Reads the feature's page, when it has one, to say what an update would write. Reads only.</summary>
+    private async Task LookAsync()
+    {
+        _lookedAt = Feature.Session?.Revision;
+        _look = _connected ? await Feature.ReadAsync<PageLook?>((session, ct) => Updater.LookAsync(session, ct), whenGone: null) : null;
+    }
+
+    /// <summary>Updates the page. Only ever called from the user's own press of the button; Replace is its own press, after the reason was shown.</summary>
+    private async Task UpdateAsync(bool replace)
+    {
+        await Feature.SendAsync(ConfluenceConnection.ModuleId, T["updating the Confluence page"], (session, ct) => Updater.UpdateAsync(session, replace, ct));
+        await LookAsync();
+    }
+
+    /// <summary>Sends the drawings the page does not have yet. Only ever called from the user's own press of the button.</summary>
+    private async Task AttachAsync()
+    {
+        await Feature.SendAsync(ConfluenceConnection.ModuleId, T["attaching the drawings"], (session, ct) => Pictures.AttachAsync(session, ct));
+        await LookAsync();
+    }
+
+    /// <summary>Creates the page. Only ever called from the user's own press of the button.</summary>
+    private async Task CreateAsync()
+    {
+        await Feature.SendAsync(ConfluenceConnection.ModuleId, T["creating the Confluence page"], (session, ct) => Publisher.PublishAsync(session, ct));
+        await LookAsync();
+    }
+
+    /// <summary>
+    /// True when a message sends the user to Settings, so the link to it is shown beside it. A
+    /// message that is translated here is still in English; one that was made with a value in it
+    /// is already in the language of the screen, and names Settings by the word the screens use.
+    /// </summary>
+    private static bool NamesSettings(string message) =>
+        message.Contains("Settings", StringComparison.Ordinal) || message.Contains(T["Settings"], StringComparison.Ordinal);
+
+    private void StartParent()
+    {
+        _editingParent = true;
+        _parentText = "";
+    }
+
+    private async Task SaveParentAsync()
+    {
+        _savingParent = true;
+        try
+        {
+            (_plan, _planProblem) = await Feature.ReadAsync<(PublishPlan?, string?)>(
+                (session, ct) => Publisher.SetParentAndPlanAsync(session, _parentText, ct), whenGone: (null, null));
+            if (_plan is not null)
+            {
+                _editingParent = false;
+                _parentText = "";
+            }
+        }
+        finally
+        {
+            _savingParent = false;
+        }
+    }
+}

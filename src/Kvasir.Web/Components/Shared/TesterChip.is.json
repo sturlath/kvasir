@@ -1,0 +1,12 @@
+{
+  "The Tester review runs in the Gaps stage": "Yfirferð Prófarans fer fram í skrefinu Eyður",
+  "Not reviewed": "Ekki yfirfarin",
+  "Tester: passed": "Prófari: stóðst",
+  "The review couldn't run. Run the Tester again in the Gaps step.": "Yfirferðin tókst ekki. Keyrðu Prófarann aftur í skrefinu Eyður.",
+  "Review failed to run": "Yfirferðin tókst ekki",
+  "You kept this line; the note is exported with it": "Þú hélst þessari línu; athugasemdin er flutt út með henni",
+  "Kept, with the Tester's note: {0}": "Óbreytt, með athugasemd Prófarans: {0}",
+  "Tester: {0}": "Prófari: {0}",
+  "The line stays as it is, and this note is exported next to it": "Línan helst eins og hún er og þessi athugasemd er flutt út með henni",
+  "Keep as is and show this note": "Halda óbreyttri og sýna þessa athugasemd"
+}

@@ -1,0 +1,51 @@
+@using Kvasir.Core.Context
+
+@* Where a line came from: answers (hover shows the words), imported material and reference notes. *@
+
+<span class="source-tags">
+    @foreach (var id in Item.SourceIds)
+    {
+        <span class="tag @TagClass(id)" title="@Describe(id)">@id</span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public BriefItem Item { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public FeatureSession Session { get; set; } = default!;
+
+    // An answer or a piece of material is found in the feature itself. Anything else that reads like
+    // a note id was checked against the notes when the line was written, and is shown as one.
+    private string TagClass(string id) =>
+        Session.FindAnswer(id) is not null ? "tag-answer"
+        : Session.FindMaterial(id) is not null ? "tag-material"
+        : ClaimText.IsId(id) ? "tag-claim"
+        : "tag-answer";
+
+    private string Describe(string id)
+    {
+        if (Session.FindAnswer(id) is { } answer)
+        {
+            var text = answer.Text.Length > 240 ? answer.Text[..240] + "…" : answer.Text;
+            return answer.Kind == AnswerKind.BriefEdit ? T.Format("Your own wording: {0}", text) : T.Format("Your answer: {0}", text);
+        }
+
+        if (Session.FindMaterial(id) is { } material)
+        {
+            return T.Format("Imported, unreviewed: {0} ({1})", material.Title, material.Origin);
+        }
+
+        if (Session.FindCitedNote(id) is { } note)
+        {
+            // The note as it read when this feature first cited it.
+            var title = string.IsNullOrWhiteSpace(note.Title) ? "" : $": {note.Title}";
+            return string.IsNullOrWhiteSpace(note.Source)
+                ? T.Format("Reference note {0}{1} ({2})", id, title, note.Status)
+                : T.Format("Reference note {0}{1} ({2}, from {3})", id, title, note.Status, note.Source);
+        }
+
+        return ClaimText.IsId(id) ? T.Format("Reference note {0}", id) : id;
+    }
+}

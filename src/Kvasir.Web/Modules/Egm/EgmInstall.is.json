@@ -1,0 +1,8 @@
+{
+  "Developers who don't have EGM yet install it once in their coding agent, then start a new session. See <a href=\"{0}\" target=\"_blank\" rel=\"noopener noreferrer\">egm.dev/install</a> for other agents.": "Forritarar sem eru ekki enn með EGM setja það upp einu sinni í forritunarfulltrúanum sínum og hefja svo nýja lotu. Sjá <a href=\"{0}\" target=\"_blank\" rel=\"noopener noreferrer\">egm.dev/install</a> fyrir aðra forritunarfulltrúa.",
+  "Copy commands": "Afrita skipanir",
+  "What EGM is": "Hvað EGM er",
+  "The draft step": "Skrefið fyrir drög",
+  "Copied the {0} commands.": "Skipanirnar fyrir {0} voru afritaðar.",
+  "Your browser didn't allow copying. Select the commands and copy them by hand.": "Vafrinn þinn leyfði ekki afritun. Veldu skipanirnar og afritaðu þær handvirkt."
+}

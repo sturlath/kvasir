@@ -1,0 +1,8 @@
+{
+  "Create a page from the finished brief, and use Confluence pages as context.": "Búðu til síðu úr fullbúinni lýsingu og notaðu Confluence-síður sem samhengi.",
+  "Your saved API token can't be read any more. Enter it again.": "Ekki er lengur hægt að lesa vistaða API-tókann þinn. Sláðu hann inn aftur.",
+  "There is no API token in this browser. Enter it to finish connecting.": "Enginn API-tóki er í þessum vafra. Sláðu hann inn til að ljúka tengingunni.",
+  "Confluence isn't connected yet. Open Settings and enter your Confluence site, email and API token.": "Confluence er ekki tengt enn. Opnaðu Stillingar og sláðu inn Confluence-vefsvæðið þitt, netfang og API-tóka.",
+  "Your saved Confluence API token can't be read any more. Open Settings and enter it again.": "Ekki er lengur hægt að lesa vistaða API-tókann þinn fyrir Confluence. Opnaðu Stillingar og sláðu hann inn aftur.",
+  "There is no Confluence API token in this browser. Open Settings and enter it.": "Enginn API-tóki fyrir Confluence er í þessum vafra. Opnaðu Stillingar og sláðu hann inn."
+}

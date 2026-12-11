@@ -1,0 +1,80 @@
+@using Kvasir.Web.Modules
+@inject IEnumerable<IToolConnection> Connections
+
+@* The tools this copy of Kvasir offers, each with its status and its own connect panel, one open at
+   a time. Settings and the first-start setup both show it. Reading a status sends nothing to a
+   tool; a panel calls its tool only on its own "Save and check". *@
+
+@foreach (var connection in Connections)
+{
+    var status = _connectionStatus.GetValueOrDefault(connection.Id);
+    var open = _openConnection == connection.Id;
+    <div class="connection-row" id="@($"connection-{connection.Id}")">
+        <div class="connection-head">
+            <strong>@connection.Name</strong>
+            <span class="@(status is { Connected: true } ? "ok" : "muted") small">· @(status is null ? T["Checking…"] : status.Label is null ? (status.Connected ? T["Connected"] : T["Not connected"]) : T.Message(status.Label))</span>
+            <button class="btn btn-small" aria-expanded="@(open ? "true" : "false")" @onclick="() => _openConnection = open ? null : connection.Id">
+                @(open ? T["Close"] : status is { Connected: true } ? T["Change"] : T.Message(connection.OpenLabel))
+            </button>
+        </div>
+        <p class="hint">@T.Message(connection.Summary)</p>
+        @if (status?.Note is { } note)
+        {
+            <p class="warn-text small">@T.Message(note)</p>
+        }
+        @if (open)
+        {
+            <DynamicComponent @key="connection.Id" Type="connection.Panel" Parameters="PanelParameters()" />
+        }
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// The settings of the page that shows this. The panels edit and save this same object, so saving
+    /// from one part of the page never undoes what another part changed.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public KvasirSettings Settings { get; set; } = new();
+
+    private readonly Dictionary<string, ConnectionStatus> _connectionStatus = [];
+    private string? _openConnection;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // The secrets live in the browser, so a status can only be read once the page is on screen.
+            await ReadConnectionsAsync();
+
+            // After a render nothing draws again by itself; the panels' Changed callback does.
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>Reads each tool's status from the settings and the browser. Sends nothing to any tool.</summary>
+    private async Task ReadConnectionsAsync()
+    {
+        foreach (var connection in Connections)
+        {
+            try
+            {
+                _connectionStatus[connection.Id] = await connection.StatusAsync(CancellationToken.None);
+            }
+            catch (JSDisconnectedException)
+            {
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JSException)
+            {
+                _connectionStatus[connection.Id] = new ConnectionStatus(false, T["Kvasir couldn't read this connection."]);
+            }
+        }
+    }
+
+    private Dictionary<string, object> PanelParameters() => new()
+    {
+        [nameof(ConnectionPanelBase.Settings)] = Settings,
+        [nameof(ConnectionPanelBase.Changed)] = EventCallback.Factory.Create(this, ReadConnectionsAsync),
+    };
+}

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="AngleSharp" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="PdfPig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kvasir.Integrations.Tests" />
+  </ItemGroup>
+
+  <!-- The Icelandic form of messages a person may see. See Kvasir.Core/Text/Texts.cs. -->
+  <ItemGroup>
+    <EmbeddedResource Include="**\*.is.json" Exclude="bin\**;obj\**" WithCulture="false" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,36 @@
+@inherits ConnectionPanelBase
+@inject IUserSettingsStore Store
+@using Kvasir.Core.Publish.Egm
+
+<p class="hint">@T.Markup("The Elephant-Goldfish Model (EGM) is a free plugin for coding agents such as Claude Code and Codex. Developers use it to draft a design document and have fresh reviewers check it. Kvasir can write the confirmed brief in the shape EGM's draft starts from, so the developers aren't asked again for what the requester already confirmed. See <a href=\"https://egm.dev\" target=\"_blank\" rel=\"noopener noreferrer\">egm.dev</a>.")</p>
+<label class="critic-pick tool-file">
+    <input type="checkbox" checked="@EgmSettings.FileOn(Settings)" @onchange="e => SetFileAsync(e.Value is true)" />
+    <span>@T["Keep an EGM concept brief with each feature"]<br />
+        <span class="hint">@T.Markup("Kvasir writes {0} next to brief.md and shows it in the Export step. A developer copies it into the project and runs <code>/egm:egm-draft {0}</code>. It needs no account and sends nothing.", EgmConceptBrief.FileName)</span></span>
+</label>
+<EgmInstall />
+@if (_problem is { } problem)
+{
+    <p class="warn-text small" role="alert">@problem</p>
+}
+
+@code {
+    private string? _problem;
+
+    private async Task SetFileAsync(bool on)
+    {
+        _problem = null;
+        EgmSettings.SetFile(Settings, on);
+        try
+        {
+            await Store.SaveAsync(Settings, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            EgmSettings.SetFile(Settings, !on);
+            _problem = T.Format("Kvasir couldn't save that: {0}", ex.Message);
+        }
+
+        await Changed.InvokeAsync();
+    }
+}

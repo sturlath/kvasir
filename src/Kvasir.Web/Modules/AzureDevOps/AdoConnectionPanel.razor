@@ -1,0 +1,125 @@
+@inherits ConnectionPanelBase
+@inject IUserSettingsStore Store
+@inject IUserSecrets Secrets
+@inject AdoConnection Connection
+@inject IAdoClient Ado
+
+<p class="hint">@T["With your organisation and a personal access token, you can pick up a work item on the Features page by pasting its link. Kvasir only reads from Azure DevOps; it never changes anything there. Create the token in Azure DevOps under User settings → Personal access tokens. Work Items: Read is enough."]</p>
+<div class="connection">
+    <label class="field">@T["Organisation"]
+        <input @bind="_organization" placeholder="@T["the part after dev.azure.com/"]" autocomplete="off" />
+    </label>
+    <label class="field">@T["Personal access token"]
+        <input type="password" @bind="_token" placeholder="@(_state.Saved ? T["A token is saved. Type a new one to replace it."] : T["Paste your personal access token"])" autocomplete="off" />
+    </label>
+    <div class="provider-check">
+        <div class="connection-actions">
+            <button class="btn btn-small" disabled="@_state.Checking" @onclick="SaveAndCheckAsync">@(_state.Checking ? T["Checking…"] : T["Save and check"])</button>
+            @if (_state.Saved || AdoSettings.Organization(Settings) is not null)
+            {
+                <button class="btn btn-small" disabled="@_state.Checking" @onclick="DisconnectAsync">@T["Disconnect"]</button>
+            }
+        </div>
+        <ConnectionResult State="_state" />
+    </div>
+</div>
+
+@code {
+    private readonly ConnectionState _state = new();
+    private string _organization = "";
+    private string _token = "";
+
+    protected override void OnInitialized() => _organization = AdoSettings.Organization(Settings) ?? "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // The token lives in the browser, so it can only be looked at once the panel is on screen.
+        try
+        {
+            var read = await Secrets.GetAsync(AdoSettings.TokenSecret, CancellationToken.None);
+            _state.Saved = read.Value is not null;
+            if (read.Unreadable)
+            {
+                _state.Set(false, T["Your saved personal access token can't be read any more. Please enter it again."]);
+            }
+
+            StateHasChanged();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab closed.
+        }
+    }
+
+    private async Task SaveAndCheckAsync()
+    {
+        if (!AdoOrganization.TryNormalize(_organization, out var organization))
+        {
+            _state.Set(false, T["Enter your organisation: the part after dev.azure.com/, for example acme for dev.azure.com/acme."]);
+            return;
+        }
+
+        _organization = organization;
+        Settings.Set(AdoSettings.OrganizationKey, organization);
+        _state.Start();
+        try
+        {
+            await Store.SaveAsync(Settings, CancellationToken.None);
+            if (!string.IsNullOrWhiteSpace(_token))
+            {
+                await Secrets.SetAsync(AdoSettings.TokenSecret, _token, CancellationToken.None);
+                _token = "";
+                _state.Saved = true;
+            }
+
+            var connection = await Connection.CredentialAsync(CancellationToken.None);
+            if (connection.Credential is null)
+            {
+                _state.Set(false, connection.Problem!);
+                return;
+            }
+
+            var user = await Ado.GetCurrentUserAsync(connection.Credential, CancellationToken.None);
+            _state.Set(true, T.Format("Connected to dev.azure.com/{0} as {1}.", organization, user.Name));
+        }
+        catch (IntegrationException ex)
+        {
+            _state.Set(false, T.Message(ex.Message));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            // The settings or the browser storage couldn't be written. Say so and keep the page alive.
+            _state.Set(false, T.Format("Kvasir couldn't save that: {0}", ex.Message));
+        }
+        finally
+        {
+            await Changed.InvokeAsync();
+        }
+    }
+
+    private async Task DisconnectAsync()
+    {
+        _state.Start();
+        try
+        {
+            await Secrets.RemoveAsync(AdoSettings.TokenSecret, CancellationToken.None);
+            Settings.Set(AdoSettings.OrganizationKey, null);
+            await Store.SaveAsync(Settings, CancellationToken.None);
+            _organization = "";
+            _token = "";
+            _state.Saved = false;
+            _state.Set(true, T["Azure DevOps is disconnected. The organisation and the token were removed."]);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _state.Set(false, T.Format("Kvasir couldn't save that: {0}", ex.Message));
+        }
+
+        await Changed.InvokeAsync();
+    }
+}

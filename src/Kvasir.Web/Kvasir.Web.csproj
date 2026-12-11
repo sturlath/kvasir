@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kvasir.ServiceDefaults\Kvasir.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\Kvasir.Core\Kvasir.Core.csproj" />
+    <ProjectReference Include="..\Kvasir.AI\Kvasir.AI.csproj" />
+    <ProjectReference Include="..\Kvasir.Integrations\Kvasir.Integrations.csproj" />
+    <ProjectReference Include="..\Kvasir.Data\Kvasir.Data.csproj" />
+  </ItemGroup>
+
+  <!-- Hosted mode only: sign-in, and wrapping the key ring with a Key Vault key when one is configured. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Identity.Web" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="Azure.Extensions.AspNetCore.DataProtection.Keys" />
+  </ItemGroup>
+
+  <!-- The prompts and templates ship next to the app; the skills read the same files. Nothing under
+       context/ is copied: reference notes are the user's own and are added in Settings. -->
+  <ItemGroup>
+    <None Include="..\..\prompts\**\*" LinkBase="prompts" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\templates\**\*" LinkBase="templates" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kvasir.Web.Tests" />
+  </ItemGroup>
+
+  <!-- The screens' texts in Icelandic, each file beside the screen it is for. They are read from
+       the assembly, so they are not also copied out as content. See Text/Ui.cs. -->
+  <ItemGroup>
+    <Content Remove="**\*.is.json" />
+    <EmbeddedResource Include="**\*.is.json" Exclude="bin\**;obj\**" WithCulture="false" />
+  </ItemGroup>
+
+  <!-- Where the source is, for About in Settings. The address is set once, in Directory.Build.props. -->
+  <ItemGroup Condition="'$(RepositoryUrl)' != ''">
+    <AssemblyMetadata Include="RepositoryUrl" Value="$(RepositoryUrl)" />
+  </ItemGroup>
+
+</Project>

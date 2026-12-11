@@ -1,0 +1,14 @@
+{
+  "Context: {0}": "Samhengi: {0}",
+  "Manage": "Stjórna",
+  "Some notes are not read on every turn.": "Sumar glósur eru ekki lesnar í hvert skipti.",
+  "none||context": "ekkert",
+  "reference notes": "tilvísunarglósur",
+  "{0} sets of reference notes": "{0} sett af tilvísunarglósum",
+  "{0} other source": "{0} önnur heimild",
+  "{0} other sources": "{0} aðrar heimildir",
+  "{0} source": "{0} heimild",
+  "{0} sources": "{0} heimildir",
+  "Too long to read on every turn: {0}.": "Of langt til að lesa í hvert skipti: {0}.",
+  "Ids that stand for more than one note: {0}.": "Auðkenni sem standa fyrir fleiri en eina glósu: {0}."
+}

@@ -1,0 +1,11 @@
+{
+  "Ask a developer to read code (optional)": "Biðja forritara að lesa kóða (valfrjálst)",
+  "For when what is built today matters to the idea.": "Fyrir þegar það sem er til í dag skiptir máli fyrir hugmyndina.",
+  "Tick the files the developer should read. They come from this feature's context: add code files there, by upload or by a link to a file or folder. Kvasir reads only what you tick, and only when you press the button.": "Hakaðu við skrárnar sem forritarinn á að lesa. Þær koma úr samhengi þessa eiginleika: bættu kóðaskrám við þar, með upphleðslu eða tengli á skrá eða möppu. Kvasir les aðeins það sem þú hakar við, og aðeins þegar þú ýtir á hnappinn.",
+  "What should the developer look for? (optional)": "Að hverju á forritarinn að leita? (valfrjálst)",
+  "For example: how the pickup date is worked out today": "Til dæmis: hvernig síðasti afhendingardagur er reiknaður út í dag",
+  "Read the code and the brief": "Lesa kóðann og lýsinguna",
+  "{0} file ticked.": "{0} skrá valin.",
+  "{0} files ticked.": "{0} skrár valdar.",
+  "Left out for lack of room: {0}. Tick fewer files to have them read.": "Sleppt vegna plássleysis: {0}. Hakaðu við færri skrár til að fá þær lesnar."
+}

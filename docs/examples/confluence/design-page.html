@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Recipients extend their pickup time: the developers&#39; design</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { margin: 0; font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #172b4d; background: #fff; }
+.topbar { height: 44px; background: #f4f5f7; border-bottom: 1px solid #dfe1e6; display: flex; align-items: center; padding: 0 20px; gap: 10px; font-size: 13px; color: #5e6c84; }
+.topbar b { color: #172b4d; }
+.demo-note { background: #fffae6; border-bottom: 1px solid #f5e2a8; padding: 6px 20px; font-size: 12.5px; color: #5e4b00; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 32px 64px; }
+.crumbs { font-size: 13px; color: #5e6c84; } .crumbs span { margin: 0 4px; color: #a5adba; }
+h1.title { font-size: 28px; font-weight: 600; margin: 10px 0 2px; }
+.byline { font-size: 12.5px; color: #6b778c; margin: 0 0 20px; }
+h1, h2, h3 { color: #172b4d; } .page h1 { font-size: 23px; } .page h2 { font-size: 20px; margin-top: 28px; } .page h3 { font-size: 16px; }
+table { border-collapse: collapse; margin: 12px 0; width: 100%; font-size: 14px; }
+th, td { border: 1px solid #c1c7d0; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #f4f5f7; font-weight: 600; }
+.panel.info { display: flex; gap: 10px; background: #deebff; border-radius: 3px; padding: 10px 14px; margin: 12px 0; }
+.panel .icon { flex: none; width: 18px; height: 18px; border-radius: 50%; background: #0052cc; color: #fff; font: bold 12px/18px Georgia, serif; text-align: center; margin-top: 3px; }
+.panel p { margin: 2px 0; }
+sub { font-size: 10px; color: #97a0af; }
+details.expand { margin: 12px 0; } details.expand summary { cursor: pointer; color: #0052cc; font-size: 14px; }
+details.expand > div { border-left: 2px solid #dfe1e6; padding: 4px 12px; margin-top: 6px; }
+pre.code, pre { background: #f4f5f7; border: 1px solid #dfe1e6; border-radius: 3px; padding: 10px 12px; font: 12.5px/1.45 Consolas, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
+code { background: #f4f5f7; padding: 0 3px; border-radius: 3px; font-family: Consolas, Menlo, monospace; font-size: 13px; }
+blockquote { border-left: 3px solid #c1c7d0; margin: 10px 0; padding: 2px 14px; color: #42526e; }
+img { max-width: 100%; border: 1px solid #ebecf0; border-radius: 3px; background: #fff; }
+a { color: #0052cc; text-decoration: none; } a:hover { text-decoration: underline; }
+.labels span { display: inline-block; background: #ebecf0; border-radius: 3px; padding: 1px 6px; margin-right: 6px; font-size: 12px; color: #42526e; }
+.children { border-top: 1px solid #dfe1e6; margin-top: 28px; padding-top: 8px; } .children h3 { font-size: 14px; color: #5e6c84; }
+ul.tree li { margin: 4px 0; }
+</style></head>
+<body>
+<div class="topbar"><b>acme</b> · Wiki · Spaces · Planning</div>
+<div class="demo-note">An example of a page Kvasir writes, from a made-up feature. Confluence shows the same content in its own look.</div>
+<main>
+<div class="crumbs">Planning <span>/</span> Plans 2027 <span>/</span> Recipients extend their pickup time</div>
+<h1 class="title">Recipients extend their pickup time: the developers&#39; design</h1>
+<p class="byline">By Dana Requester · version 1 · 10 Dec 2026, 22:18</p><div class="page"><div class="panel info"><span class="icon">i</span><div><p>This is the developers' design for the feature “Recipients extend their pickup time”. The developers wrote it. Nobody checked it in Kvasir, and it is not part of the brief: the brief is on the page above this one. Dana Requester put it here from Kvasir on 2026-12-10, from the file “Pasted design”. <sub>kvasirdesign671a8c8b8ba94f81b802f8efdd7ea5ea 431047cecc55bc49</sub></p></div></div><h1>Design: Recipients extend their pickup time</h1><p>Status: draft from the EGM draft step, checked by two fresh reviewers.</p><h2>Overview</h2><p>The pickup reminder text gets a link. The link opens a small page where the recipient extends the pickup time by two days, once per parcel.</p><h2>Flow</h2><ol><li>The reminder job sends the text with a signed link, valid until the old deadline.</li><li>The recipient opens the page and presses <strong>Extend by two days</strong>.</li><li>The page writes the new last day to the parcel record.</li><li>The locker bank reads the new last day at its next sync, at most 15 minutes later.</li></ol><h2>Data</h2><table><tbody><tr><th>Field</th><th>Type</th><th>Notes</th></tr><tr><td><code>pickup_deadline</code></td><td>date-time</td><td>moved by two days</td></tr><tr><td><code>extended_at</code></td><td>date-time</td><td>empty until extended</td></tr><tr><td><code>extended_by</code></td><td>text</td><td>always <code>recipient-link</code></td></tr></tbody></table><h2>Payment</h2><p>Each extension costs €7, paid by card on the page.</p><h2>Scope</h2><p>All 140 locker banks and the staffed depots get it in the first release.</p><h2>Out of scope</h2><p>Customer service tools are not changed in this version.</p><h2>Decisions</h2><ul><li>The link is signed with the existing reminder key, so there is no new sign-in.</li><li>One new endpoint:</li></ul><pre>PATCH /parcels/{id}/deadline
+{ "extendBy": "P2D", "source": "recipient-link" }</pre></div><p class="labels"><span>kvasir-design-671a8c8b8ba94f81b802f8efdd7ea5ea</span></p>
+</main>
+</body></html>

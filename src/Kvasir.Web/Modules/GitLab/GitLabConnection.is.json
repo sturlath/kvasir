@@ -1,0 +1,6 @@
+{
+  "Pick up an issue or merge request by its link, and read files from gitlab.com as context.": "Taktu upp issue eða merge request með hlekknum á það og lestu skrár af gitlab.com sem samhengi.",
+  "Your saved GitLab token can't be read any more. Enter it again to read from GitLab.": "Ekki er lengur hægt að lesa vistaða GitLab-tókann þinn. Sláðu hann inn aftur til að lesa af GitLab.",
+  "Your saved GitLab token can't be read any more. Open Settings and enter it again.": "Ekki er lengur hægt að lesa vistaða GitLab-tókann þinn. Opnaðu Stillingar og sláðu hann inn aftur.",
+  "GitLab isn't connected yet. Open Settings and enter a GitLab token.": "GitLab er ekki tengt enn. Opnaðu Stillingar og sláðu inn GitLab-tóka."
+}

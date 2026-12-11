@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- What Settings shows under About. The version is raised here, by hand, when a version is
+       released. The build adds the commit it was made from. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <RepositoryUrl>https://github.com/sturlath/kvasir</RepositoryUrl>
+    <Authors>Sturla Þorvaldsson</Authors>
+    <Copyright>Copyright (c) 2026 Sturla Þorvaldsson</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>

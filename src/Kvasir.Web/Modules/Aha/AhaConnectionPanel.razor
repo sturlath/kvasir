@@ -1,0 +1,155 @@
+@inherits ConnectionPanelBase
+@inject IUserSettingsStore Store
+@inject IUserSecrets Secrets
+@inject AhaConnection Connection
+@inject IAhaClient Aha
+
+<p class="hint">@T["With an account name, the Export step gets a tab that fills the fields of an Aha feature for you to copy. With an API key as well, the Features page offers to start a feature from one that exists in Aha. Kvasir only reads from Aha; it never changes anything there. Create an API key in Aha under Settings → Personal → Developer → API keys."]</p>
+<div class="connection">
+    <label class="field">@T["Aha account name"]
+        <input @bind="_site" placeholder="@T["the first part of yourcompany.aha.io"]" autocomplete="off" />
+    </label>
+    <label class="field">@T["API key (optional). Needed only to import a feature from Aha."]
+        <input type="password" @bind="_key" placeholder="@(_state.Saved ? T["A key is saved. Type a new one to replace it."] : T["Paste your Aha API key"])" autocomplete="off" />
+    </label>
+    <div class="provider-check">
+        <div class="connection-actions">
+            <button class="btn btn-small" disabled="@_state.Checking" @onclick="SaveAndCheckAsync">@(_state.Checking ? T["Checking…"] : T["Save and check"])</button>
+            @if (_state.Saved || AhaSettings.Site(Settings) is not null)
+            {
+                <button class="btn btn-small" disabled="@_state.Checking" @onclick="DisconnectAsync">@T["Disconnect"]</button>
+            }
+        </div>
+        <ConnectionResult State="_state" />
+    </div>
+</div>
+<label class="critic-pick tool-file">
+    <input type="checkbox" checked="@AhaSettings.FileOn(Settings)" disabled="@_state.Checking" @onchange="e => SetFileAsync(e.Value is true)" />
+    <span>@T["Keep the Aha fields as a file with each feature"]<br />
+        <span class="hint">@T.Format("Kvasir writes {0} next to brief.md and shows it in the Export step, to copy into Aha by hand. It needs no account name and no key, and sends nothing to Aha.", AhaTextRenderer.FileName)</span></span>
+</label>
+@if (_fileProblem is { } problem)
+{
+    <p class="warn-text small" role="alert">@problem</p>
+}
+
+@code {
+    private readonly ConnectionState _state = new();
+    private string _site = "";
+    private string _key = "";
+    private string? _fileProblem;
+
+    protected override void OnInitialized() => _site = AhaSettings.Site(Settings) ?? "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // The key lives in the browser, so it can only be looked at once the panel is on screen.
+        try
+        {
+            var read = await Secrets.GetAsync(AhaSettings.ApiKeySecret, CancellationToken.None);
+            _state.Saved = read.Value is not null;
+            if (read.Unreadable)
+            {
+                _state.Set(false, T["Your saved Aha API key can't be read any more. Please enter it again."]);
+            }
+
+            StateHasChanged();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab closed.
+        }
+    }
+
+    private async Task SaveAndCheckAsync()
+    {
+        if (!SiteNames.TryNormalize(_site, AhaSite.Suffix, out var site))
+        {
+            _state.Set(false, T["Enter your Aha account name: the first part of yourcompany.aha.io."]);
+            return;
+        }
+
+        _site = site;
+        Settings.Set(AhaSettings.SiteKey, site);
+        _state.Start();
+        try
+        {
+            await Store.SaveAsync(Settings, CancellationToken.None);
+            if (!string.IsNullOrWhiteSpace(_key))
+            {
+                await Secrets.SetAsync(AhaSettings.ApiKeySecret, _key, CancellationToken.None);
+                _key = "";
+                _state.Saved = true;
+            }
+
+            var connection = await Connection.CredentialAsync(CancellationToken.None);
+            if (connection.Credential is null)
+            {
+                // No key: the copy blocks work, the import doesn't. That is a fine way to use Aha.
+                _state.Set(!_state.Saved, _state.Saved
+                    ? connection.Problem!
+                    : T.Format("Saved. The Export step now has a tab for {0}.aha.io. Add an API key if you also want to import from Aha.", site));
+                return;
+            }
+
+            var user = await Aha.GetCurrentUserAsync(connection.Credential, CancellationToken.None);
+            _state.Set(true, T.Format("Connected to {0}.aha.io as {1}.", site, user.Name));
+        }
+        catch (IntegrationException ex)
+        {
+            _state.Set(false, T.Message(ex.Message));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            // The settings or the browser storage couldn't be written. Say so and keep the page alive.
+            _state.Set(false, T.Format("Kvasir couldn't save that: {0}", ex.Message));
+        }
+        finally
+        {
+            await Changed.InvokeAsync();
+        }
+    }
+
+    private async Task SetFileAsync(bool on)
+    {
+        _fileProblem = null;
+        AhaSettings.SetFile(Settings, on);
+        try
+        {
+            await Store.SaveAsync(Settings, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            AhaSettings.SetFile(Settings, !on);
+            _fileProblem = T.Format("Kvasir couldn't save that: {0}", ex.Message);
+        }
+
+        await Changed.InvokeAsync();
+    }
+
+    private async Task DisconnectAsync()
+    {
+        _state.Start();
+        try
+        {
+            await Secrets.RemoveAsync(AhaSettings.ApiKeySecret, CancellationToken.None);
+            Settings.Set(AhaSettings.SiteKey, null);
+            await Store.SaveAsync(Settings, CancellationToken.None);
+            _site = "";
+            _key = "";
+            _state.Saved = false;
+            _state.Set(true, T["Aha is disconnected. The account name and the API key were removed."]);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _state.Set(false, T.Format("Kvasir couldn't save that: {0}", ex.Message));
+        }
+
+        await Changed.InvokeAsync();
+    }
+}

@@ -1,0 +1,106 @@
+@inherits ConnectionPanelBase
+@inject IUserSecrets Secrets
+@inject GitLabConnection Connection
+@inject IGitLabClient GitLab
+
+<p class="hint">@T["With a token you can pick up an issue or merge request on the Features page by pasting its link, and add links to files, folders and READMEs on gitlab.com to a context source. Kvasir only reads from GitLab; it never changes anything there. Create the token on gitlab.com under Edit profile → Access tokens: a personal access token with the read_api scope is enough."]</p>
+<div class="connection">
+    <label class="field">@T["Token"]
+        <input type="password" @bind="_token" placeholder="@(_state.Saved ? T["A token is saved. Type a new one to replace it."] : T["Paste your GitLab token"])" autocomplete="off" />
+    </label>
+    <div class="provider-check">
+        <div class="connection-actions">
+            <button class="btn btn-small" disabled="@_state.Checking" @onclick="SaveAndCheckAsync">@(_state.Checking ? T["Checking…"] : T["Save and check"])</button>
+            @if (_state.Saved)
+            {
+                <button class="btn btn-small" disabled="@_state.Checking" @onclick="DisconnectAsync">@T["Disconnect"]</button>
+            }
+        </div>
+        <ConnectionResult State="_state" />
+    </div>
+</div>
+
+@code {
+    private readonly ConnectionState _state = new();
+    private string _token = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // The token lives in the browser, so it can only be looked at once the panel is on screen.
+        try
+        {
+            var read = await Secrets.GetAsync(GitLabSettings.TokenSecret, CancellationToken.None);
+            _state.Saved = read.Value is not null;
+            if (read.Unreadable)
+            {
+                _state.Set(false, T["Your saved GitLab token can't be read any more. Please enter it again."]);
+            }
+
+            StateHasChanged();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab closed.
+        }
+    }
+
+    private async Task SaveAndCheckAsync()
+    {
+        _state.Start();
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(_token))
+            {
+                await Secrets.SetAsync(GitLabSettings.TokenSecret, _token.Trim(), CancellationToken.None);
+                _token = "";
+                _state.Saved = true;
+            }
+
+            var connection = await Connection.CredentialAsync(CancellationToken.None);
+            if (connection.Credential is null)
+            {
+                _state.Set(false, connection.Problem!);
+                return;
+            }
+
+            var user = await GitLab.GetCurrentUserAsync(connection.Credential, CancellationToken.None);
+            _state.Set(true, T.Format("Connected to gitlab.com as {0}.", user.Username));
+        }
+        catch (IntegrationException ex)
+        {
+            _state.Set(false, T.Message(ex.Message));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            // The browser storage couldn't be written. Say so and keep the page alive.
+            _state.Set(false, T.Format("Kvasir couldn't save that: {0}", ex.Message));
+        }
+        finally
+        {
+            await Changed.InvokeAsync();
+        }
+    }
+
+    private async Task DisconnectAsync()
+    {
+        _state.Start();
+        try
+        {
+            await Secrets.RemoveAsync(GitLabSettings.TokenSecret, CancellationToken.None);
+            _token = "";
+            _state.Saved = false;
+            _state.Set(true, T["GitLab is disconnected. The token was removed from this browser."]);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _state.Set(false, T.Format("Kvasir couldn't remove the token: {0}", ex.Message));
+        }
+
+        await Changed.InvokeAsync();
+    }
+}

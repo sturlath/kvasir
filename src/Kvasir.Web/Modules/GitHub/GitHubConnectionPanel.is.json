@@ -1,0 +1,14 @@
+{
+  "With a token you can pick up an issue or pull request on the Features page by pasting its link, and add links to files, folders and READMEs on github.com to a context source. Kvasir only reads from GitHub; it never changes anything there. Create the token on github.com under Settings → Developer settings → Personal access tokens. A fine-grained token with read access to the repositories' contents, issues and pull requests is enough; public repositories need no extra access.": "Með tóka geturðu tekið upp issue eða pull request á síðunni Eiginleikar með því að líma inn hlekkinn á það, og bætt hlekkjum á skrár, möppur og README-skrár á github.com við heimild. Kvasir les aðeins af GitHub; hann breytir aldrei neinu þar. Búðu tókann til á github.com undir Settings → Developer settings → Personal access tokens. Fínstilltur tóki (fine-grained) með lesaðgang að innihaldi kóðasafnanna, issues og pull requests dugar; opinber kóðasöfn þurfa engan aukaaðgang.",
+  "Token": "Tóki",
+  "A token is saved. Type a new one to replace it.": "Tóki er vistaður. Sláðu inn nýjan til að skipta honum út.",
+  "Paste your GitHub token": "Límdu inn GitHub-tókann þinn",
+  "Checking…": "Athuga…",
+  "Save and check": "Vista og athuga",
+  "Disconnect": "Aftengja",
+  "Your saved GitHub token can't be read any more. Please enter it again.": "Ekki er lengur hægt að lesa vistaða GitHub-tókann þinn. Sláðu hann inn aftur.",
+  "Connected to github.com as {0}.": "Tengt við github.com sem {0}.",
+  "Kvasir couldn't save that: {0}": "Kvasir gat ekki vistað þetta: {0}",
+  "GitHub is disconnected. The token was removed from this browser.": "GitHub hefur verið aftengt. Tókinn var fjarlægður úr þessum vafra.",
+  "Kvasir couldn't remove the token: {0}": "Kvasir gat ekki fjarlægt tókann: {0}"
+}

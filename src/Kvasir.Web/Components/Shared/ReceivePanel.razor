@@ -1,0 +1,82 @@
+@using System.Text
+@using Kvasir.Core.Sharing
+
+@* Open a brief someone exported from their Kvasir and sent as a file. Reading the file creates
+   nothing, reads no tool and calls no AI: it only shows what the file holds. The feature is made
+   when the user chooses how to take it. Only the file's data block is read, never its readable text. *@
+
+<Callout Kind="CalloutKind.Info" Class="receive-intro">@T["Someone exported a brief from their Kvasir and sent you the file. Open it here to read what it is about. Nothing is created until you choose how to take it."]</Callout>
+
+<label class="field receive-file" for="receive-file"><span>@T.Markup("The file (its name ends in <code>-kvasir.md</code>)")</span>
+    <InputFile id="receive-file" OnChange="ReadFileAsync" accept=".md,.txt,text/markdown,text/plain" />
+</label>
+
+<form class="pick-up receive-text" @onsubmit="ReadText">
+    <label class="field wide" for="receive-input">@T["Or paste the whole text of the file"]
+        <textarea id="receive-input" rows="4" maxlength="@MaxPastedChars" @bind="_input" @bind:event="oninput" placeholder="@T["Paste everything, down to the last line"]"></textarea>
+    </label>
+    <button class="btn" type="submit" disabled="@string.IsNullOrWhiteSpace(_input)">@T["Read"]</button>
+</form>
+<p class="hint">@T["A large brief may not fit when pasted. Then ask for the file itself."]</p>
+
+@if (_problem is not null)
+{
+    <div class="alert alert-error" role="alert">@T.Message(_problem)</div>
+}
+
+@if (_read is { Brief: { } brief, Checksum: { } checksum })
+{
+    <ReceivedOfferView Brief="brief" Checksum="@checksum" Features="Features" Creating="Creating" OnOpen="OnOpen" />
+}
+
+@code {
+    /// <summary>The longest text that can be pasted. A file can be larger: it is read as a file.</summary>
+    internal const int MaxPastedChars = 120_000;
+
+    /// <summary>The user's other features, for "Same context as".</summary>
+    [Parameter]
+    public IReadOnlyList<FeatureSummary> Features { get; set; } = [];
+
+    /// <summary>The user chose how to take the brief.</summary>
+    [Parameter]
+    public EventCallback<ReceiveChoice> OnOpen { get; set; }
+
+    [Parameter]
+    public bool Creating { get; set; }
+
+    private string? _input;
+    private string? _problem;
+    private KvasirFileRead? _read;
+
+    private async Task ReadFileAsync(InputFileChangeEventArgs e)
+    {
+        _read = null;
+        _problem = null;
+        if (e.File.Size > KvasirFile.MaxBytes)
+        {
+            _problem = T.Format("This is too large to be a Kvasir file (the limit is {0} KB).", KvasirFile.MaxBytes / 1024);
+            return;
+        }
+
+        try
+        {
+            // Read into memory and nowhere else: the file is never written to the server.
+            await using var stream = e.File.OpenReadStream(KvasirFile.MaxBytes);
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+            Show(KvasirFile.TryRead(await reader.ReadToEndAsync()));
+        }
+        catch (IOException)
+        {
+            _problem = T["Kvasir couldn't read the file. Choose it again."];
+        }
+    }
+
+    private void ReadText() => Show(KvasirFile.TryRead(_input));
+
+    private void Show(KvasirFileRead read)
+    {
+        _read = read.Ok ? read : null;
+        _problem = read.Error;
+    }
+
+}

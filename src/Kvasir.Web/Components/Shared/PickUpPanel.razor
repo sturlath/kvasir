@@ -1,0 +1,170 @@
+@using Kvasir.Web.Modules
+@* Picks up a feature that already exists: from a link to it, or from its text. A link is read by
+   the connected tool it belongs to, or as a public web page; a link to a tool that isn't connected
+   is not read. Nothing read here is a brief line until the person checking it accepts a suggestion. *@
+
+<Callout Kind="CalloutKind.Info" Class="pick-up-intro">@T.Markup("Kvasir reads it, suggests lines for the brief from it, and then asks whether it still holds. <strong>Nothing from it counts until you accept it</strong>, and Kvasir never changes anything where it came from.")</Callout>
+<form class="pick-up pick-up-link" @onsubmit="ReadLinkAsync">
+    <label for="pick-up-link" class="field wide">@T["Link to the feature"]
+        <input id="pick-up-link" placeholder="https://…" maxlength="2000" @bind="_link" @bind:event="oninput" />
+    </label>
+    <button class="btn" type="submit" disabled="@(_reading || string.IsNullOrWhiteSpace(_link))">@(_reading && _readingLink ? T["Reading…"] : T["Read"])</button>
+</form>
+<p class="hint pick-up-hint">@T["A link to a work item, issue, page or feature."]@(Readers is { } readers ? " " + readers : "")</p>
+<form class="pick-up pick-up-text" @onsubmit="ReadTextAsync">
+    <label for="pick-up-input" class="field wide">@T["or paste its text"]
+        <textarea id="pick-up-input" rows="5" maxlength="@FeaturePickUp.MaxPastedChars" @bind="_input" @bind:event="oninput"></textarea>
+    </label>
+    <button class="btn" type="submit" disabled="@(_reading || string.IsNullOrWhiteSpace(_input))">@(_reading && !_readingLink ? T["Reading…"] : T["Read"])</button>
+</form>
+@if (_problem is not null)
+{
+    <div class="alert alert-error">@T.Message(_problem) @if (MentionsSettings(_problem)) { <a href="/settings">@T["Open Settings"]</a> }</div>
+}
+@if (_offer is { } offer)
+{
+    <Callout Kind="CalloutKind.Info" Class="pick-up-offer">@T["This was written with Kvasir, so Kvasir reads the brief itself, line by line, and not only the text. Take it as it is, or go through it again. You can update what you picked up from the Export step later."]</Callout>
+    <ReceivedOfferView Brief="offer.Brief" Checksum="@offer.Checksum" Offer="offer" Features="Features" Creating="Creating" OnOpen="OnOpen" Group="offer" ButtonId="accept-offer" />
+}
+@if (_read is { } idea)
+{
+    <div class="import-preview">
+        <label class="field wide">@T["Title of the feature in Kvasir (change it if you like)"]
+            <input @bind="_title" @bind:event="oninput" maxlength="120" />
+        </label>
+        <div class="muted small">@T.Format("Read: {0}", T.Message(idea.What)) · @T.Count(idea.Texts.Count(t => !string.IsNullOrWhiteSpace(t.Text)), "{0} text", "{0} texts")</div>
+        <div class="import-text">@Preview(idea)</div>
+        <fieldset class="pick-up-role">
+            <legend>@T["Who is checking it?"]</legend>
+            <label><input type="radio" name="pick-up-role" checked="@(_role == PickedUpRole.Author)" @onchange="() => _role = PickedUpRole.Author" /> @T["I asked for this feature"]</label>
+            <label><input type="radio" name="pick-up-role" checked="@(_role == PickedUpRole.Reviewer)" @onchange="() => _role = PickedUpRole.Reviewer" /> @T["I'm checking a feature someone else asked for"]</label>
+        </fieldset>
+        @if (_role is not null && !string.IsNullOrWhiteSpace(_title))
+        {
+            <h3>@T["Context for this feature"]</h3>
+            <NewFeatureContext Title="@_title" Features="Features" Creating="Creating" OnCreate="CreateAsync" />
+        }
+        else
+        {
+            <Callout Kind="CalloutKind.Info" Lead="@T["Two things first."]" Class="pick-up-next">@T["Say who is checking it and give it a title. Then you choose the context it reads."]</Callout>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>Every reader of a link: the tools, then the public web page reader. Which of them can read now is <see cref="Available"/>.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<IIdeaImport> Imports { get; set; } = [];
+
+    /// <summary>The ids of the readers this user can read with now.</summary>
+    [Parameter]
+    public IReadOnlySet<string> Available { get; set; } = new HashSet<string>();
+
+    /// <summary>The user's earlier features, for "Same context as".</summary>
+    [Parameter]
+    public IReadOnlyList<FeatureSummary> Features { get; set; } = [];
+
+    /// <summary>Raised when the user approved the title, said who is checking it and chose its context. Kvasir then creates the feature.</summary>
+    [Parameter]
+    public EventCallback<PickUpChoice> OnCreate { get; set; }
+
+    /// <summary>Raised when what was read is a brief Kvasir wrote, and the user chose how to take it.</summary>
+    [Parameter]
+    public EventCallback<ReceiveChoice> OnOpen { get; set; }
+
+    /// <summary>The feature is being created.</summary>
+    [Parameter]
+    public bool Creating { get; set; }
+
+    private string? _link;
+
+    /// <summary>A link to start with, such as one the user tried to open as a shared brief.</summary>
+    [Parameter]
+    public string? StartLink { get; set; }
+
+    protected override void OnInitialized() => _link = StartLink;
+    private string? _input;
+    private bool _reading;
+    private bool _readingLink;
+    private string? _problem;
+    private ImportedIdea? _read;
+    private ReceivedOffer? _offer;
+    private string? _title;
+    private PickedUpRole? _role;
+
+    /// <summary>What a link can be read from, once it is known. Names a tool only when the user connected it.</summary>
+    private string? Readers
+    {
+        get
+        {
+            var tools = Imports.Where(i => i.Id != WebPageImport.ImportId && Available.Contains(i.Id)).Select(i => i.Name).ToList();
+            var web = Available.Contains(WebPageImport.ImportId);
+            if (tools.Count == 0)
+            {
+                return web ? T["Kvasir reads public web pages."] : null;
+            }
+
+            var list = tools.Count == 1 ? tools[0] : T.Format("{0} and {1}", string.Join(", ", tools[..^1]), tools[^1]);
+            return web ? T.Format("Kvasir reads links from {0}, and public web pages.", list) : T.Format("Kvasir reads links from {0}.", list);
+        }
+    }
+
+    /// <summary>
+    /// True when a problem tells the user to go to Settings, so the link there is shown beside it.
+    /// A problem can arrive in English or already in the language of the screen, where the word
+    /// is declined: there the start of the word is looked for.
+    /// </summary>
+    private static bool MentionsSettings(string problem) =>
+        problem.Contains("Settings", StringComparison.Ordinal)
+        || T.Message(problem).Contains(T.In("start of the word", "Settings"), StringComparison.Ordinal);
+
+    private Task ReadLinkAsync() => ReadAsync(_link, link: true);
+
+    private Task ReadTextAsync() => ReadAsync(_input, link: false);
+
+    private async Task ReadAsync(string? input, bool link)
+    {
+        if (_reading)
+        {
+            return;
+        }
+
+        _reading = true;
+        _readingLink = link;
+        _problem = null;
+        _read = null;
+        _offer = null;
+        try
+        {
+            // The link field holds a link (or a key a connected tool reads): what is typed there is never taken as the feature's text.
+            // The text field holds text: nothing in it is read from a tool or the web.
+            var read = !link
+                ? FeaturePickUp.ReadText(input)
+                : !string.IsNullOrWhiteSpace(input) && !IdeaLinks.IsLink(input)
+                  && !Imports.Any(i => Available.Contains(i.Id) && i.Recognises(input.Trim()))
+                    ? IdeaRead.Failed(T["That isn't a link. Paste a link that starts with https://, or paste the feature's text below."])
+                    : await FeaturePickUp.ReadAsync(input, Imports, Available, CancellationToken.None);
+            _problem = read.Problem;
+            _read = read.Idea;
+            _offer = read.Offer;
+            _title = read.Idea?.Title;
+        }
+        finally
+        {
+            _reading = false;
+        }
+    }
+
+    private Task CreateAsync(IReadOnlyList<string> sourceIds) =>
+        _read is null || _role is null || string.IsNullOrWhiteSpace(_title)
+            ? Task.CompletedTask
+            : OnCreate.InvokeAsync(new PickUpChoice(_read with { Title = _title.Trim(), PickedUpBy = _role }, sourceIds));
+
+    /// <summary>The start of the first text that says more than the title (a tool's name field only repeats it).</summary>
+    private static string Preview(ImportedIdea idea)
+    {
+        var text = idea.Texts.Select(t => t.Text?.Trim()).FirstOrDefault(t => !string.IsNullOrEmpty(t) && t != idea.Title)
+                   ?? T["There is no more text than the title."];
+        return text.Length > 600 ? text[..600] + "…" : text;
+    }
+}

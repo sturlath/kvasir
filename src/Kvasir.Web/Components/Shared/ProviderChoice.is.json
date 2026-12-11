@@ -1,0 +1,18 @@
+{
+  "Model (optional)": "Líkan (valfrjálst)",
+  "default, or e.g. sonnet": "sjálfgefið, eða t.d. sonnet",
+  "default": "sjálfgefið",
+  "Resource name": "Heiti tilfangs (resource)",
+  "the first part of the resource's address": "fyrsti hlutinn af vistfangi tilfangsins",
+  "Deployment name": "Heiti uppsetningar (deployment)",
+  "e.g. gpt-6.1-sol or claude-sonnet": "t.d. gpt-6.1-sol eða claude-sonnet",
+  "Model family": "Líkanafjölskylda",
+  "Tenant id (optional)": "Auðkenni leigjanda (tenant id, valfrjálst)",
+  "Checking…": "Athuga…",
+  "Save and check": "Vista og athuga",
+  "Works.": "Virkar.",
+  "Not working.": "Virkar ekki.",
+  "Uses your Claude account through the Claude Code app on this computer. Sign in once by typing 'claude' in a terminal.": "Notar Claude-aðganginn þinn í gegnum forritið Claude Code á þessari tölvu. Skráðu þig inn einu sinni með því að slá inn „claude“ í skipanalínu.",
+  "Uses your GitHub Copilot seat. Sign in once by typing 'copilot' in a terminal.": "Notar GitHub Copilot-leyfið þitt. Skráðu þig inn einu sinni með því að slá inn „copilot“ í skipanalínu.",
+  "Uses your organisation's Azure AI Foundry with your Azure sign-in ('az login'). Works with a GPT or a Claude deployment.": "Notar Azure AI Foundry vinnustaðarins þíns með Azure-innskráningunni þinni („az login“). Virkar með GPT- eða Claude-uppsetningu."
+}

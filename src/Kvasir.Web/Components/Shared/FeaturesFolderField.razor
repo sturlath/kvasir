@@ -1,0 +1,14 @@
+@* Where the features of this computer are saved. Settings and the first-start setup both show it. *@
+
+<p class="hint">@T.Markup("One folder per feature. A folder in OneDrive keeps them backed up. Leave empty for <code>{0}</code>.", Default)</p>
+<label class="field wide">@T["Features folder"]
+    <input @bind="Settings.FeaturesFolder" placeholder="@Default" />
+</label>
+
+@code {
+    /// <summary>The settings of the page that shows this. The page saves them.</summary>
+    [Parameter, EditorRequired]
+    public KvasirSettings Settings { get; set; } = new();
+
+    private static string Default => new KvasirSettings().ResolveFeaturesFolder();
+}

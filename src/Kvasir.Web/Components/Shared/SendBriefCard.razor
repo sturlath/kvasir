@@ -1,0 +1,149 @@
+@using Kvasir.Core.Publish
+@using Kvasir.Core.Settings
+@using Kvasir.Core.Sharing
+@using Kvasir.Web.Modules
+@inherits ExportTabBase
+@inject IUserSettingsStore SettingsStore
+@inject IUserContext User
+@inject TimeProvider Clock
+
+@* Hand the brief to the next person as one file they open in their own Kvasir. The file is built
+   from the confirmed brief only, and only on the user's own button press. What the receiver reads
+   first is shown here: the brief's own Summary lines and facts counted from it. *@
+
+@if (Feature.Session is { } session)
+{
+    var sent = Sent(session);
+    var summary = BriefSummary.Of(sent, texts: Screen);
+    var named = !string.IsNullOrWhiteSpace(_name);
+    <section class="panel send-brief" id="send" aria-labelledby="send-title">
+        <h3 id="send-title">@T["Send it to someone who uses Kvasir"]</h3>
+        <p class="hint">@T["One file. They open it in their own Kvasir, read what it is about, and either accept it as it is or go through it again. Only accepted lines are in the file: no conversation, no answers and no suggestions."]</p>
+
+        <h4>@T["What they read first"]</h4>
+        @if (summary.Summary.Count == 0)
+        {
+            <Callout Kind="CalloutKind.Tip" Lead="@T.Message(BriefSummary.NoSummary)" Class="send-no-summary">
+                @T["The receiver reads the summary first. You can send the file without one."]
+                @if (session.IsAcceptedAsReceived)
+                {
+                    @* A brief accepted as it is takes no new line. *@
+                }
+                else if (session.Items.Exists(i => i.Section == BriefSection.Summary && i.Status == ItemStatus.Suggested))
+                {
+                    <span class="need-waiting">@T["A suggested one is waiting in the brief on the right. Accept it there."]</span>
+                }
+                else
+                {
+                    <button class="link-btn" id="ask-summary" disabled="@Feature.Busy" @onclick="() => OnAskAbout.InvokeAsync(BriefSection.Summary)">@(Feature.Busy ? T["Kvasir is working…"] : T["Ask Kvasir to suggest one"])</button>
+                }
+            </Callout>
+        }
+        @foreach (var line in summary.Summary)
+        {
+            <p class="send-summary">@line</p>
+        }
+        <dl class="facts">
+            @foreach (var fact in summary.Facts.Where(f => f.Name is not ("Sent by" or "Exported")))
+            {
+                <dt>@fact.Name</dt>
+                <dd>@fact.Value</dd>
+            }
+        </dl>
+
+        <label class="field" for="your-name">@T["Your name, as the receiver will see it"]
+            <input id="your-name" maxlength="@SentBrief.MaxNameChars" value="@_name" @onchange="SaveNameAsync" placeholder="@T["Your name"]" />
+        </label>
+
+        <div class="copy-head">
+            <span><strong>@T["Kvasir file"]</strong> <code>@KvasirFile.FileName(session.Slug)</code></span>
+            <span class="item-actions">
+                <button class="btn btn-small" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">@(_open ? T["Hide"] : T["Show"])</button>
+                <button class="btn btn-small" disabled="@(!named)" @onclick="() => CopyFileAsync(session)">@T["Copy"]</button>
+                <button class="btn btn-small btn-primary" disabled="@(!named)" @onclick="() => DownloadFileAsync(session)">@T["Download"]</button>
+            </span>
+        </div>
+        @if (!named)
+        {
+            <p class="hint send-name-hint">@T["Type your name, so the receiver knows who sent it."]</p>
+        }
+        @if (_problem is not null)
+        {
+            <p class="warn-text small" role="alert">@T.Message(_problem)</p>
+        }
+        @if (_open)
+        {
+            <MarkdownView Document="SentBriefDocument.Build(sent)" />
+        }
+        @if (Notice is not null)
+        {
+            <div class="toast" role="status">@Notice</div>
+        }
+    </section>
+}
+
+@code {
+    /// <summary>Asks the interviewer for a part of the brief that is empty: here, the summary.</summary>
+    [Parameter]
+    public EventCallback<BriefSection> OnAskAbout { get; set; }
+
+    private string? _name;
+    private bool _open;
+    private string? _problem;
+    private DateTimeOffset _now;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _now = Clock.GetUtcNow();
+        var settings = await SettingsStore.LoadAsync(CancellationToken.None);
+        _name = settings.YourName;
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            try
+            {
+                // A first guess the user can change. It is saved only when they do.
+                _name = (await User.GetAsync(CancellationToken.None)).DisplayName;
+            }
+            catch (InvalidOperationException)
+            {
+                _name = null;
+            }
+        }
+    }
+
+    private SentBrief Sent(FeatureSession session) => SentBrief.From(
+        ConfirmedBrief.From(session),
+        new SendStamp(string.IsNullOrWhiteSpace(_name) ? T["(your name)"] : _name, _now, session.Id, session.Revision));
+
+    private async Task SaveNameAsync(ChangeEventArgs e)
+    {
+        _name = e.Value?.ToString()?.Trim();
+        var settings = await SettingsStore.LoadAsync(CancellationToken.None);
+        settings.YourName = string.IsNullOrWhiteSpace(_name) ? null : SentBrief.OneLine(_name);
+        await SettingsStore.SaveAsync(settings, CancellationToken.None);
+    }
+
+    /// <summary>The file as it is at this moment, or null with the reason on screen.</summary>
+    private string? Text(FeatureSession session)
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            return null;
+        }
+
+        _now = Clock.GetUtcNow();
+        if (KvasirFile.TryWrite(Sent(session), out var text, out var error))
+        {
+            _problem = null;
+            return text;
+        }
+
+        _problem = error;
+        return null;
+    }
+
+    private Task CopyFileAsync(FeatureSession session) => Text(session) is { } text ? CopyAsync(text) : Task.CompletedTask;
+
+    private Task DownloadFileAsync(FeatureSession session) =>
+        Text(session) is { } text ? DownloadAsync(KvasirFile.FileName(session.Slug), text) : Task.CompletedTask;
+}

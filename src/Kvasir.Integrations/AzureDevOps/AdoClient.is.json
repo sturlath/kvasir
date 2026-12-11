@@ -1,0 +1,7 @@
+{
+  "Azure DevOps isn't set up yet. Enter your organisation and a personal access token in Settings.": "Azure DevOps hefur ekki verið sett upp enn. Sláðu inn skipulagsheildina þína og persónulegan aðgangstóka í Stillingum.",
+  "The Azure DevOps organisation isn't right. In Settings, enter the part after dev.azure.com/, for example \"acme\" for dev.azure.com/acme.": "Skipulagsheildin í Azure DevOps er ekki rétt. Sláðu inn í Stillingum það sem kemur á eftir dev.azure.com/, til dæmis „acme“ fyrir dev.azure.com/acme.",
+  "Azure DevOps didn't accept the personal access token. Create a new one with Work Items: Read under User settings → Personal access tokens, and enter it in Settings.": "Azure DevOps samþykkti ekki persónulega aðgangstókann. Búðu til nýjan með Work Items: Read undir User settings → Personal access tokens og sláðu hann inn í Stillingum.",
+  "That doesn't look like a work item number.": "Þetta lítur ekki út eins og númer verkþáttar.",
+  "The Azure DevOps personal access token doesn't look right. Copy it again from Azure DevOps and enter it in Settings.": "Persónulegi aðgangstókinn fyrir Azure DevOps virðist ekki vera réttur. Afritaðu hann aftur úr Azure DevOps og sláðu hann inn í Stillingum."
+}

@@ -1,0 +1,29 @@
+@using Kvasir.Core.Publish.Drawings
+@* A drawing as Kvasir draws it: the picture, in the app's own colours, and the same content as a
+   short list for a screen reader and for copying. The picture is built on the server from XML
+   nodes, so every label in it is escaped text. *@
+
+@if (DrawingRules.Problem(Drawing.Kind, Drawing.Title, Drawing.Data) is null)
+{
+    <figure class="drawing">
+        <div class="drawing-picture">@((MarkupString)SvgDrawing.Render(Drawing, SvgColours.Screen))</div>
+        <details class="drawing-text">
+            <summary>@T["As text"]</summary>
+            <ul>
+                @foreach (var line in SvgDrawing.AsText(Drawing, Screen))
+                {
+                    <li>@line</li>
+                }
+            </ul>
+        </details>
+    </figure>
+}
+else
+{
+    <p class="muted small drawing-broken">@T["This drawing can't be shown."]</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Drawing Drawing { get; set; } = default!;
+}

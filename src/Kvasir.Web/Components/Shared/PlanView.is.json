@@ -1,0 +1,17 @@
+{
+  "Plan": "Áætlun",
+  "This step is for the developer. Kvasir asks how you would build what the brief describes, and your answers become suggested lines of your plan, under the brief on the right. <strong>A line counts only when you accept it.</strong> The brief is not changed here.": "Þetta skref er fyrir forritarann. Kvasir spyr hvernig þú myndir smíða það sem lýsingin segir frá og svörin þín verða að tillögum að línum í áætluninni þinni, undir lýsingunni hér til hægri. <strong>Lína gildir ekki fyrr en þú samþykkir hana.</strong> Lýsingunni er ekki breytt hér.",
+  "You are still going through the brief: {0} of its lines is not accepted yet. Kvasir plans from accepted lines only.": "Þú ert enn að fara yfir lýsinguna: {0} lína í henni er ekki enn samþykkt. Kvasir styðst eingöngu við samþykktar línur þegar áætlunin er gerð.",
+  "You are still going through the brief: {0} of its lines are not accepted yet. Kvasir plans from accepted lines only.": "Þú ert enn að fara yfir lýsinguna: {0} línur í henni eru ekki enn samþykktar. Kvasir styðst eingöngu við samþykktar línur þegar áætlunin er gerð.",
+  "You": "Þú",
+  "working": "vinna",
+  "You asked about a part of the plan that was still empty. Answer here and accept the lines on the right, then go back.": "Þú spurðir um hluta af áætluninni sem var enn tómur. Svaraðu hér og samþykktu línurnar hér til hægri, og farðu svo til baka.",
+  "Back to Export →": "Til baka í Útflutning →",
+  "Your plan has accepted lines. You can keep going, or send it on: as a file, to a tool you connected, or to someone who uses Kvasir.": "Í áætluninni þinni eru samþykktar línur. Þú getur haldið áfram eða sent hana áfram: sem skrá, í verkfæri sem þú tengdir eða til einhvers sem notar Kvasi.",
+  "Go to Export →": "Fara í Útflutning →",
+  "Not planning it yourself? You can send the brief on as it is.": "Ætlar þú ekki að gera áætlunina? Þú getur sent lýsinguna áfram eins og hún er.",
+  "Your answer": "Svarið þitt",
+  "Type your answer, in any language. Ctrl+Enter sends.": "Skrifaðu svarið þitt, á hvaða tungumáli sem er. Ctrl+Enter sendir.",
+  "Becomes a risk or a question for the requester": "Verður að áhættu eða spurningu til beiðandans",
+  "“I don't know” becomes a technical risk or a question for the requester. “Skip for now” leaves the question without an answer.": "„Ég veit það ekki“ verður að tæknilegri áhættu eða spurningu til beiðandans. „Sleppa í bili“ skilur spurninguna eftir ósvaraða."
+}

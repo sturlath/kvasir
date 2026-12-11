@@ -1,0 +1,148 @@
+@using Kvasir.AI.Interview
+@inject IJSRuntime JS
+
+@* The Plan step: a developer who received the brief says how they would build it. Kvasir asks one
+   question at a time; the answers become suggested lines of the developer's part, which is kept
+   apart from the brief. The brief itself is read-only here, also when it was accepted as it is. *@
+
+@if (Workspace.Session is { } session)
+{
+    var turns = session.Plan?.Conversation ?? [];
+    var planLines = session.Items.Exists(i => Sections.IsPlan(i.Section) && i.Status == ItemStatus.Confirmed);
+    <section class="conversation plan-view" aria-label="@T["Plan"]">
+        <div class="view-head">
+            <h2>@T["Plan"]</h2>
+            <a class="small" href="/how-it-works#plan">@T["How this step works"]</a>
+        </div>
+        <p class="stage-intro conversation-intro">@T.Markup("This step is for the developer. Kvasir asks how you would build what the brief describes, and your answers become suggested lines of your plan, under the brief on the right. <strong>A line counts only when you accept it.</strong> The brief is not changed here.")</p>
+        @if (session.Received is { Mode: ReceivedMode.Reviewed })
+        {
+            var waiting = session.Items.Count(i => !Sections.IsPlan(i.Section) && i.Section != BriefSection.TechnicalNotes && i.Status == ItemStatus.Suggested);
+            @if (waiting > 0)
+            {
+                <Callout Kind="CalloutKind.Warn" Class="plan-unconfirmed">@T.Count(waiting, "You are still going through the brief: {0} of its lines is not accepted yet. Kvasir plans from accepted lines only.", "You are still going through the brief: {0} of its lines are not accepted yet. Kvasir plans from accepted lines only.")</Callout>
+            }
+        }
+        <div class="turns" @ref="_turns">
+            @if (turns.Count == 0 && !Workspace.Busy)
+            {
+                @* The first question is the same for everyone, in the brief's language, as the Plan step writes it down. Showing it starts nothing: a plan begins with the developer's first answer. *@
+                <div class="turn turn-kvasir turn-current">
+                    <div class="turn-who">Kvasir</div>
+                    <div class="turn-text"><span class="turn-question">@Kvasir.Core.Text.Texts.For(session.Language)[InterviewEngine.PlanOpeningText]</span></div>
+                </div>
+            }
+            @foreach (var turn in turns)
+            {
+                var isLastQuestion = ReferenceEquals(turn, turns.LastOrDefault(t => t.Role == TurnRole.Kvasir)) && !Workspace.Busy;
+                <div class="turn turn-@(turn.Role == TurnRole.Kvasir ? "kvasir" : "requester") @(isLastQuestion ? "turn-current" : "")">
+                    <div class="turn-who">@(turn.Role == TurnRole.Kvasir ? "Kvasir" : T["You"])@(turn.AnswerId is null ? "" : $" · {turn.AnswerId}")</div>
+                    <TurnText Turn="turn" />
+                </div>
+            }
+            @if (Workspace.Busy)
+            {
+                <div class="turn turn-kvasir thinking" aria-live="polite">
+                    <div class="turn-who">Kvasir</div>
+                    <div class="turn-text"><span class="dots"><i></i><i></i><i></i></span> @(Workspace.BusyWith is null ? T["working"] : T.Message(Workspace.BusyWith))…</div>
+                </div>
+            }
+        </div>
+
+        <WorkspaceError Workspace="Workspace" />
+
+        @if (FromExport)
+        {
+            <div class="alert alert-info next-step">
+                <span>@T["You asked about a part of the plan that was still empty. Answer here and accept the lines on the right, then go back."]</span>
+                <button class="btn" disabled="@Workspace.Busy" @onclick="OnGoToExport">@T["Back to Export →"]</button>
+            </div>
+        }
+        else if (planLines)
+        {
+            <div class="alert alert-info next-step">
+                <span>@T["Your plan has accepted lines. You can keep going, or send it on: as a file, to a tool you connected, or to someone who uses Kvasir."]</span>
+                <button class="btn btn-primary" disabled="@Workspace.Busy" @onclick="OnGoToExport">@T["Go to Export →"]</button>
+            </div>
+        }
+        else if (turns.Count == 0)
+        {
+            <div class="alert alert-info next-step plan-skip">
+                <span>@T["Not planning it yourself? You can send the brief on as it is."]</span>
+                <button class="btn" disabled="@Workspace.Busy" @onclick="OnGoToExport">@T["Go to Export →"]</button>
+            </div>
+        }
+
+        <div class="composer">
+            <label for="plan-answer" class="sr-only">@T["Your answer"]</label>
+            <textarea id="plan-answer" rows="4" placeholder="@T["Type your answer, in any language. Ctrl+Enter sends."]"
+                      @bind="_draft" @bind:event="oninput" @onkeydown="OnKeyDownAsync" disabled="@Workspace.Busy"></textarea>
+            <div class="composer-actions">
+                <button class="btn btn-primary" disabled="@(Workspace.Busy || string.IsNullOrWhiteSpace(_draft))" @onclick="SendAsync">@T["Send"]</button>
+                <button class="btn" disabled="@Workspace.Busy" @onclick="() => SendKindAsync(AnswerKind.DontKnow)" title="@T["Becomes a risk or a question for the requester"]">@T["I don't know"]</button>
+                <button class="btn" disabled="@Workspace.Busy" @onclick="() => SendKindAsync(AnswerKind.Skip)">@T["Skip for now"]</button>
+            </div>
+            <p class="hint composer-hint">@T["“I don't know” becomes a technical risk or a question for the requester. “Skip for now” leaves the question without an answer."]</p>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    /// <summary>The developer came here from the Export step, to be asked about a part of the plan that was empty there.</summary>
+    [Parameter]
+    public bool FromExport { get; set; }
+
+    [Parameter]
+    public EventCallback OnGoToExport { get; set; }
+
+    private string _draft = "";
+    private ElementReference _turns;
+    private int _renderedTurns;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var count = Workspace.Session?.Plan?.Conversation.Count ?? 0;
+        if (count != _renderedTurns || Workspace.Busy)
+        {
+            _renderedTurns = count;
+            try
+            {
+                await JS.InvokeVoidAsync("kvasir.scrollToEnd", _turns);
+            }
+            catch (Exception ex) when (ex is JSDisconnectedException or JSException or InvalidOperationException)
+            {
+                // The tab closed or the view was swapped; nothing to scroll.
+            }
+        }
+    }
+
+    private async Task SendAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_draft))
+        {
+            return;
+        }
+
+        var text = _draft;
+        _draft = "";
+        await Workspace.PlanAnswerAsync(text, AnswerKind.Answer);
+    }
+
+    private async Task SendKindAsync(AnswerKind kind)
+    {
+        var text = _draft;
+        _draft = "";
+        await Workspace.PlanAnswerAsync(text, kind);
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && (e.CtrlKey || e.MetaKey))
+        {
+            await SendAsync();
+        }
+    }
+}

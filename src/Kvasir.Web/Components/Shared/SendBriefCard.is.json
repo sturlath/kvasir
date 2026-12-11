@@ -1,0 +1,14 @@
+{
+  "Send it to someone who uses Kvasir": "Sendu hana einhverjum sem notar Kvasi",
+  "One file. They open it in their own Kvasir, read what it is about, and either accept it as it is or go through it again. Only accepted lines are in the file: no conversation, no answers and no suggestions.": "Ein skrá. Viðtakandinn opnar hana í sínum eigin Kvasi, les um hvað hún er og annaðhvort samþykkir hana eins og hún er eða fer yfir hana aftur. Aðeins samþykktar línur eru í skránni: ekkert samtal, engin svör og engar tillögur.",
+  "What they read first": "Það sem viðtakandinn les fyrst",
+  "The receiver reads the summary first. You can send the file without one.": "Viðtakandinn les samantektina fyrst. Þú getur sent skrána án hennar.",
+  "A suggested one is waiting in the brief on the right. Accept it there.": "Tillaga bíður í lýsingunni hér til hægri. Samþykktu hana þar.",
+  "Kvasir is working…": "Kvasir er að vinna…",
+  "Ask Kvasir to suggest one": "Biðja Kvasi að leggja til samantekt",
+  "Your name, as the receiver will see it": "Nafnið þitt, eins og viðtakandinn sér það",
+  "Your name": "Nafnið þitt",
+  "Kvasir file": "Kvasis-skrá",
+  "Type your name, so the receiver knows who sent it.": "Skrifaðu nafnið þitt svo viðtakandinn viti hver sendi skrána.",
+  "(your name)": "(nafnið þitt)"
+}

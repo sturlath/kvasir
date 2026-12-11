@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Runs Kvasir for the pictures in docs/, with a made-up Confluence in memory in place of a real
+       site. Not part of Kvasir and not in Kvasir.slnx: see README.md beside this file. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Kvasir.Web\Kvasir.Web.csproj" />
+  </ItemGroup>
+</Project>

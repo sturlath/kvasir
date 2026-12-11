@@ -1,0 +1,13 @@
+@* The result of checking a connection to a tool on the Settings page. *@
+
+@if (State.Message is not null)
+{
+    <div class="check-result @(State.Ok ? "ok" : "bad")" role="status">
+        <strong>@(State.Ok ? T["Works."] : T["Not working."])</strong> @T.Message(State.Message)
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public ConnectionState State { get; set; } = default!;
+}

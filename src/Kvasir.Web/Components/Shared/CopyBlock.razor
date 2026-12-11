@@ -1,0 +1,52 @@
+@* One block of text to paste somewhere else, with its copy button. The text is shown as text, never as markup. *@
+
+<div class="copy-block">
+    <div class="copy-head">
+        <h4>@Title</h4>
+        @if (!string.IsNullOrWhiteSpace(Text))
+        {
+            <span class="item-actions">
+                <button class="btn btn-small btn-primary" @onclick="OnCopy">@CopyLabel</button>
+                @if (OnCopyPlain.HasDelegate)
+                {
+                    <button class="btn btn-small" @onclick="OnCopyPlain">@T["Copy as plain text"]</button>
+                }
+            </span>
+        }
+    </div>
+    @if (string.IsNullOrWhiteSpace(Text))
+    {
+        <p class="muted small">@Empty</p>
+    }
+    else
+    {
+        <pre class="copy-text">@Text</pre>
+    }
+    @if (Hint is not null)
+    {
+        <p class="hint">@Hint</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    public string? Text { get; set; }
+
+    [Parameter]
+    public string CopyLabel { get; set; } = T["Copy"];
+
+    [Parameter]
+    public string Empty { get; set; } = T["Nothing confirmed yet."];
+
+    [Parameter]
+    public string? Hint { get; set; }
+
+    [Parameter]
+    public EventCallback OnCopy { get; set; }
+
+    [Parameter]
+    public EventCallback OnCopyPlain { get; set; }
+}

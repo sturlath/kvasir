@@ -1,0 +1,13 @@
+{
+  "The description ends with the link to your {0}.": "Lýsingin endar á hlekk ({0}).",
+  "Name": "Nafn",
+  "Description": "Lýsing",
+  "Copy with formatting": "Afrita með sniði",
+  "Hypothesis / benefit": "Tilgáta / ávinningur",
+  "No hypothesis is confirmed yet.": "Engin tilgáta er staðfest enn.",
+  "If your Aha workspace has no such field, paste it at the top of the description.": "Ef vinnusvæðið þitt í Aha hefur engan slíkan reit skaltu líma hana efst í lýsinguna.",
+  "Requirements (one per acceptance criterion)": "Kröfur (ein fyrir hvert samþykktarviðmið)",
+  "No acceptance criteria are confirmed yet.": "Engin samþykktarviðmið eru staðfest enn.",
+  "Requirement {0}: name": "Krafa {0}: nafn",
+  "Requirement {0}: description": "Krafa {0}: lýsing"
+}

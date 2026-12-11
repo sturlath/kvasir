@@ -1,0 +1,478 @@
+@using Kvasir.Core.Publish
+@inject IJSRuntime JS
+@* The live brief. Suggested lines are dashed and never exported until the requester accepts them. *@
+
+@if (Workspace.Session is { } session)
+{
+    <div class="brief-panel">
+        <div class="brief-head">
+            <h2>@T["Feature brief (draft)"]</h2>
+            <a class="small" href="/how-it-works#brief">@T["What is this?"]</a>
+        </div>
+        @{
+            var accepted = session.IsAcceptedAsReceived;
+            var waiting = Waiting(session);
+            var waitingDrawings = (session.Drawings ?? []).Count(d => d.Status == ItemStatus.Suggested);
+            var waitingLines = waiting.Count - waitingDrawings;
+        }
+        @if (Workspace.Notice is { } notice)
+        {
+            <p class="hint workspace-notice" role="status">@T.Message(notice)</p>
+        }
+        @if (waiting.Count > 0)
+        {
+            @* The brief grows longer than the screen, so a line that waits may be out of sight. This says so, and takes the reader there. *@
+            <div class="waiting-lines" role="status">
+                <span><strong>@(waitingDrawings == 0
+                        ? T.Count(waiting.Count, "{0} suggested line is waiting.", "{0} suggested lines are waiting.")
+                        : waitingLines == 0
+                            ? T.Count(waitingDrawings, "{0} suggested drawing is waiting.", "{0} suggested drawings are waiting.")
+                            : T.Format("{0} and {1} are waiting.", T.Count(waitingLines, "{0} suggested line", "{0} suggested lines"), T.Count(waitingDrawings, "{0} drawing", "{0} drawings")))</strong>
+                    @(waiting.Count == 1 ? T["It counts only when you accept it."] : T["Each counts only when you accept it."])</span>
+                <button class="btn btn-small" id="show-waiting" @onclick="() => RevealAsync(waiting, always: true)">@(waiting.Count == 1 ? T["Show it"] : T["Show the first"])</button>
+            </div>
+        }
+        @if (accepted)
+        {
+            <Callout Kind="CalloutKind.Info" Class="brief-explainer brief-received">@T.Markup("This is the brief as {0} sent it. You accepted it as it is, so its lines are locked. <strong>Every export says they were accepted as received.</strong>", session.Received!.Sender)</Callout>
+        }
+        else
+        {
+            <Callout Kind="CalloutKind.Info" Class="brief-explainer">@T.Markup("This is the text the development team will plan from. Kvasir suggests lines from your answers, and you accept, edit or reject each one. You can also write a line or fill in a detail yourself. <strong>Only lines you accepted or wrote are exported.</strong>")</Callout>
+        }
+
+        <section class="brief-section">
+            <h3>@T["Details"]</h3>
+            <dl class="header-fields">
+                @foreach (var field in DetailsShown(session))
+                {
+                    var value = session.Header(field);
+                    var suggestions = session.Items.Where(i => i.Section == BriefSection.Header && i.Field == field && i.Status == ItemStatus.Suggested).ToList();
+                    <dt>@T.Message(Sections.Title(field))</dt>
+                    <dd>
+                        @if (_editingField == field)
+                        {
+                            <div class="inline-edit">
+                                <input @bind="_editText" @bind:event="oninput" aria-label="@T.Message(Sections.Title(field))" />
+                                <button class="btn btn-small btn-primary" disabled="@(Busy || string.IsNullOrWhiteSpace(_editText))" @onclick="() => SaveFieldAsync(field)">@T["Save"]</button>
+                                <button class="btn btn-small" @onclick="CancelEdit">@T["Cancel"]</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="@(value is null ? "muted" : "")">@(value ?? "—")</span>
+                            @if (!accepted)
+                            {
+                                <button class="link-btn" disabled="@Busy" @onclick="() => StartFieldEdit(field, value)">@(value is null ? T["Fill in"] : T["Change"])</button>
+                            }
+                        }
+                        @foreach (var s in suggestions)
+                        {
+                            <div class="suggestion suggestion-inline" id="@LineId(s.Id)">
+                                <span>@T.Markup("Kvasir suggests: <strong>{0}</strong>", s.Text)</span>
+                                <SourceTags Item="s" Session="session" />
+                                <button class="btn btn-small btn-primary" disabled="@Busy" @onclick="() => Workspace.ConfirmAsync(s.Id, s.Revision)">@T["Accept"]</button>
+                                <button class="btn btn-small" disabled="@Busy" @onclick="() => Workspace.RejectAsync(s.Id)">@T["Reject"]</button>
+                            </div>
+                        }
+                    </dd>
+                }
+            </dl>
+        </section>
+
+        @foreach (var section in Sections.BodySections)
+        {
+            @SectionBlock(session, section, !accepted)
+        }
+
+        @{
+            var notes = session.Items.Where(i => i.Section == BriefSection.TechnicalNotes && i.Status != ItemStatus.Rejected).ToList();
+        }
+        @* Technical notes are written from reference notes. A brief that has none shows no empty section for them. *@
+        @if (accepted ? session.Received!.TechnicalNotes is { Count: > 0 } : notes.Count > 0)
+        {
+        <section class="brief-section tech-notes">
+            <h3>@T.Message(Sections.Title(BriefSection.TechnicalNotes))</h3>
+            @if (accepted)
+            {
+                var receivedNotes = session.Received!.TechnicalNotes ?? [];
+                <Callout Kind="CalloutKind.Warn" Lead="@T["Not confirmed by anyone."]" Class="tech-notes-note">@T["The sender's Kvasir wrote these from the sender's reference notes, for the developers to check. They came with the brief."]</Callout>
+                @if (receivedNotes.Count == 0)
+                {
+                    <p class="muted small">@T.In("notes", "None.")</p>
+                }
+                <ul class="brief-items received-notes">
+                    @foreach (var note in receivedNotes)
+                    {
+                        <li class="brief-item note">
+                            <div class="item-text">@note.Text</div>
+                            @if (note.NoteIds.Count > 0)
+                            {
+                                <div class="item-foot"><span class="muted small">@T.Format("Cites the sender's notes: {0}", string.Join(", ", note.NoteIds))</span></div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+            <Callout Kind="CalloutKind.Warn" Lead="@T["Not confirmed by you."]" Class="tech-notes-note">@T["Kvasir wrote these from the reference notes for the developers to check. Remove any you disagree with."]</Callout>
+            @if (notes.Count == 0)
+            {
+                <p class="muted small">@T.In("notes", "None yet.")</p>
+            }
+            <ul class="brief-items">
+                @foreach (var note in notes)
+                {
+                    <li class="brief-item note">
+                        <div class="item-text">@note.Text</div>
+                        <div class="item-foot">
+                            <SourceTags Item="note" Session="session" />
+                            <span class="item-actions"><button class="link-btn" disabled="@Busy" @onclick="() => Workspace.RejectAsync(note.Id)">@T["Remove"]</button></span>
+                        </div>
+                    </li>
+                }
+            </ul>
+            }
+        </section>
+        }
+
+        @if (session.CanPlan && (session.Plan is not null || session.Items.Exists(i => Sections.IsPlan(i.Section) && i.Status is ItemStatus.Confirmed or ItemStatus.Suggested)))
+        {
+            @* The developer's part. It is not the brief: it has its own heading, and stays open while the brief itself is locked. *@
+            <div class="plan-block" id="plan-block">
+                <h2>@DeveloperPlan.Heading</h2>
+                <Callout Kind="CalloutKind.Info" Class="plan-explainer">@T.Markup("How you would build it. This part is kept apart from the brief, and every export says that a developer wrote it and that the requester has not confirmed it. <strong>Only lines you accepted or wrote are exported.</strong>")</Callout>
+                @foreach (var section in Sections.PlanSections)
+                {
+                    @SectionBlock(session, section, true)
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// One section with its lines: the same for the brief and for the developer's part.
+    /// <paramref name="canAdd"/> is false for a section of a brief that was accepted as it is.
+    /// </summary>
+    private RenderFragment SectionBlock(FeatureSession session, BriefSection section, bool canAdd) => __builder =>
+    {
+        var items = session.Items
+            .Where(i => i.Section == section && i.Status is ItemStatus.Confirmed or ItemStatus.Suggested)
+            .OrderBy(i => i.Status == ItemStatus.Suggested)
+            .ToList();
+        <section class="brief-section">
+            <h3>@T.Message(Sections.Title(section))</h3>
+            <ul class="brief-items">
+                @foreach (var item in items)
+                {
+                    <li class="brief-item @(item.Status == ItemStatus.Suggested ? "suggestion" : "confirmed")" id="@LineId(item.Id)">
+                        @if (_editingId == item.Id)
+                        {
+                            <textarea rows="3" @bind="_editText" @bind:event="oninput" aria-label="@T["Edit line"]"></textarea>
+                            <div class="item-actions">
+                                <button class="btn btn-small btn-primary" disabled="@(Busy || string.IsNullOrWhiteSpace(_editText))" @onclick="() => SaveEditAsync(item.Id)">@T["Save"]</button>
+                                <button class="btn btn-small" @onclick="CancelEdit">@T["Cancel"]</button>
+                                <span class="hint">@T["Saving your own wording confirms it."]</span>
+                            </div>
+                        }
+                        else
+                        {
+                            @if (item.Status == ItemStatus.Suggested)
+                            {
+                                <div class="suggestion-label">@(item.Replaces is null ? T["Suggested"] : T["Suggested change"])</div>
+                            }
+                            <div class="item-text">@item.Text</div>
+                            @if (item.Status == ItemStatus.Suggested && item.Replaces is { } replaced && session.FindItem(replaced) is { } old)
+                            {
+                                <div class="muted small replaced-text">@T.Format("Instead of: {0}", old.Text)</div>
+                            }
+                            @if (item.WhoMightKnow is not null)
+                            {
+                                <div class="muted small">@T.Format("Who might know: {0}", item.WhoMightKnow)</div>
+                            }
+                            <div class="item-foot">
+                                <SourceTags Item="item" Session="session" />
+                                @if (section == BriefSection.AcceptanceCriteria && item.Status == ItemStatus.Confirmed)
+                                {
+                                    <TesterChip Item="item" Busy="Busy" OnKeep="() => Workspace.KeepDespiteFlagAsync(item.Id)" />
+                                }
+                                <span class="item-actions">
+                                    @if (item.Status == ItemStatus.Suggested)
+                                    {
+                                        <button class="btn btn-small btn-primary" disabled="@Busy" @onclick="() => Workspace.ConfirmAsync(item.Id, item.Revision)">@T["Accept"]</button>
+                                        <button class="btn btn-small" disabled="@Busy" @onclick="() => StartEdit(item)">@T["Edit"]</button>
+                                        <button class="btn btn-small" disabled="@Busy" @onclick="() => Workspace.RejectAsync(item.Id)">@T["Reject"]</button>
+                                    }
+                                    else if (session.IsLocked(item))
+                                    {
+                                        <span class="muted small locked-label">@T["Accepted as received"]</span>
+                                    }
+                                    else
+                                    {
+                                        <button class="link-btn" disabled="@Busy" @onclick="() => StartEdit(item)">@T["Edit"]</button>
+                                        <button class="link-btn" disabled="@Busy" @onclick="() => Workspace.RejectAsync(item.Id)">@T["Remove"]</button>
+                                    }
+                                </span>
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+            @foreach (var drawing in (session.Drawings ?? []).Where(d => d.Section == section && d.Status is ItemStatus.Suggested or ItemStatus.Confirmed))
+            {
+                @DrawingBlock(session, drawing)
+            }
+            @{
+                // The lines as they are on screen now. The press accepts these, and nothing that arrives after.
+                var suggested = items.Where(i => i.Status == ItemStatus.Suggested).Select(i => new ShownLine(i.Id, i.Revision)).ToList();
+            }
+            @if (suggested.Count >= 2 && _editingId is null)
+            {
+                <p class="accept-all">
+                    <button class="btn btn-small" disabled="@Busy" @onclick="() => AcceptAllAsync(section, suggested)">@T.Format("Accept all {0} in this section", suggested.Count)</button>
+                    <span class="hint">@T["Read them first. Each one then counts as yours."]</span>
+                </p>
+            }
+            @if (suggested.Count > 0 && _stillWaitingFor == session.Id && _stillWaiting.GetValueOrDefault(section) is > 0 and var left)
+            {
+                <p class="warn-text small accept-all-left" role="status">@T.Count(left, "{0} line changed while you were reading, so it is still waiting.", "{0} lines changed while you were reading, so they are still waiting.")</p>
+            }
+            @if (_addingSection == section)
+            {
+                <div class="inline-edit">
+                    <textarea rows="2" @bind="_editText" @bind:event="oninput" placeholder="@T["Write the line in your own words"]" aria-label="@T["New line"]"></textarea>
+                    <button class="btn btn-small btn-primary" disabled="@(Busy || string.IsNullOrWhiteSpace(_editText))" @onclick="() => SaveAddAsync(section)">@T["Add"]</button>
+                    <button class="btn btn-small" @onclick="CancelEdit">@T["Cancel"]</button>
+                </div>
+            }
+            else if (!canAdd)
+            {
+                @if (items.Count == 0)
+                {
+                    <p class="muted small empty-section">@T["Nothing confirmed."]</p>
+                }
+            }
+            else if (items.Count == 0)
+            {
+                <p class="muted small empty-section">@(Sections.IsPlan(section) ? T["Nothing yet"] : T["Not yet discussed"]) ·
+                    <button class="link-btn add-line" disabled="@Busy" @onclick="() => StartAdd(section)">@T["Write a line yourself"]</button></p>
+            }
+            else
+            {
+                <button class="link-btn add-line" disabled="@Busy" @onclick="() => StartAdd(section)">@T["+ Write a line yourself"]</button>
+            }
+            @if (canAdd && _addingSection != section && CanDraw(session, section))
+            {
+                <button class="link-btn draw-this" disabled="@Busy" title="@T["Kvasir draws what these lines say. The drawing waits here until you accept it."]"
+                        @onclick="() => Workspace.DrawAsync(section)">@T["Draw these lines"]</button>
+            }
+        </section>
+    };
+
+    /// <summary>The least accepted lines a section holds before a drawing of it is offered.</summary>
+    internal const int LinesToDraw = 3;
+
+    /// <summary>
+    /// A drawing can be asked for where there is something to draw and none is waiting. Open
+    /// questions are a list of things nobody knows yet: there is nothing in them to draw.
+    /// </summary>
+    private static bool CanDraw(FeatureSession session, BriefSection section) =>
+        section != BriefSection.OpenQuestions
+        && session.Items.Count(i => i.Section == section && i.Status == ItemStatus.Confirmed) >= LinesToDraw
+        && !(session.Drawings ?? []).Exists(d => d.Section == section && d.Status == ItemStatus.Suggested);
+
+    /// <summary>
+    /// A drawing under its section. A suggested one can be accepted once every line it shows is
+    /// accepted; an accepted one says so when a line it shows changed or is gone.
+    /// </summary>
+    private RenderFragment DrawingBlock(FeatureSession session, Drawing drawing) => __builder =>
+    {
+        var suggested = drawing.Status == ItemStatus.Suggested;
+        var plan = Sections.IsPlan(drawing.Section);
+        var locked = !plan && session.IsAcceptedAsReceived;
+        var notAccepted = drawing.SourceIds.Count(id => session.FindItem(id) is not { Status: ItemStatus.Confirmed });
+        var shown = suggested ? null : ConfirmedBrief.DrawingsFrom(session).FirstOrDefault(d => d.Drawing.Id == drawing.Id);
+        <div class="brief-drawing @(suggested ? "suggestion" : "confirmed")" id="@LineId(drawing.Id)">
+            @if (suggested)
+            {
+                <div class="suggestion-label">@(drawing.Received ? T["Suggested drawing (it came with the brief)"] : T["Suggested drawing"])</div>
+            }
+            <div class="drawing-title">@drawing.Title</div>
+            <DrawingView Drawing="drawing" />
+            @if (suggested && notAccepted > 0)
+            {
+                <p class="hint drawing-needs">@(notAccepted == 1 ? T["It shows a line that is not accepted yet. Accept that line first."] : T["It shows lines that are not accepted yet. Accept those lines first."])</p>
+            }
+            else if (!suggested && shown is null)
+            {
+                <p class="warn-text small drawing-left-out">@(plan ? T["A line it shows is no longer in the plan, so the drawing is left out of every export."] : T["A line it shows is no longer in the brief, so the drawing is left out of every export."])</p>
+            }
+            else if (shown is { OutOfDate: true })
+            {
+                <p class="warn-text small drawing-out-of-date">@T["A line it shows was changed after the drawing was accepted. Every export says it may be out of date."]</p>
+            }
+            <div class="item-foot">
+                <button class="link-btn drawing-lines" @onclick="() => RevealAsync(drawing.SourceIds, always: true)">@T["Show the lines it was drawn from"]</button>
+                <span class="item-actions">
+                    @if (suggested)
+                    {
+                        <button class="btn btn-small btn-primary" disabled="@(Busy || notAccepted > 0)" @onclick="() => Workspace.AcceptDrawingAsync(drawing.Id)">@T["Accept"]</button>
+                        <button class="btn btn-small" disabled="@Busy" @onclick="() => Workspace.RemoveDrawingAsync(drawing.Id)">@T["Reject"]</button>
+                    }
+                    else if (locked)
+                    {
+                        <span class="muted small locked-label">@T["Accepted as received"]</span>
+                    }
+                    else
+                    {
+                        @if (shown is { OutOfDate: true })
+                        {
+                            <button class="btn btn-small" disabled="@Busy" @onclick="() => Workspace.KeepDrawingAsync(drawing.Id)">@T["Keep it as it is"]</button>
+                        }
+                        <button class="link-btn" disabled="@Busy" @onclick="() => Workspace.RemoveDrawingAsync(drawing.Id)">@T["Remove"]</button>
+                    }
+                </span>
+            </div>
+        </div>
+    };
+
+    [Parameter, EditorRequired]
+    public FeatureWorkspace Workspace { get; set; } = default!;
+
+    private bool Busy => Workspace.Busy;
+
+    private static string LineId(string itemId) => $"line-{itemId}";
+
+    /// <summary>The lines that wait for the reader's verdict. A technical note is not one: it is removed, never accepted.</summary>
+    private static List<string> Waiting(FeatureSession session) =>
+        [
+            .. session.Items.Where(i => i.Status == ItemStatus.Suggested && i.Section != BriefSection.TechnicalNotes).Select(i => i.Id),
+            .. (session.Drawings ?? []).Where(d => d.Status == ItemStatus.Suggested).Select(d => d.Id),
+        ];
+
+    private string? _seenFor;
+    private HashSet<string> _seen = [];
+
+    /// <summary>A line that was suggested since the last look is brought into view, so "it's waiting on the right" is true on screen.</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Workspace.Session is not { } session)
+        {
+            return;
+        }
+
+        var waiting = Waiting(session);
+        var known = _seenFor == session.Id;
+        List<string> fresh = known ? [.. waiting.Where(id => !_seen.Contains(id))] : [];
+        _seenFor = session.Id;
+        _seen = [.. waiting];
+
+        // The lines that were already waiting when the feature was opened are not new.
+        if (fresh.Count > 0)
+        {
+            await RevealAsync(fresh, always: false);
+        }
+    }
+
+    private async Task RevealAsync(IReadOnlyList<string> itemIds, bool always)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("kvasir.reveal", itemIds.Select(LineId).ToArray(), always);
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or JSException or InvalidOperationException or TaskCanceledException)
+        {
+            // The tab closed or the page is not on screen yet; nothing to scroll.
+        }
+    }
+
+    /// <summary>
+    /// Per section, how many lines the last "Accept all" left waiting. Shown for the feature the
+    /// press was made on, while lines still wait there, until the next press.
+    /// </summary>
+    private readonly Dictionary<BriefSection, int> _stillWaiting = [];
+    private string? _stillWaitingFor;
+
+    private async Task AcceptAllAsync(BriefSection section, IReadOnlyList<ShownLine> shown)
+    {
+        var feature = Workspace.Session?.Id;
+        if (_stillWaitingFor != feature)
+        {
+            _stillWaiting.Clear();
+            _stillWaitingFor = feature;
+        }
+
+        _stillWaiting.Remove(section);
+        if (await Workspace.AcceptAllAsync(section, shown) is { StillWaiting.Count: > 0 } result)
+        {
+            _stillWaiting[section] = result.StillWaiting.Count;
+        }
+    }
+
+    private string? _editingId;
+    private HeaderField? _editingField;
+    private BriefSection? _addingSection;
+    private string _editText = "";
+
+    /// <summary>
+    /// The details, plus the feature link once the feature has one (from the Export step, an import,
+    /// or an older suggestion), so nothing that is exported or waiting for a verdict is hidden.
+    /// </summary>
+    private static IEnumerable<HeaderField> DetailsShown(FeatureSession session) =>
+        session.Items.Exists(i => i.Section == BriefSection.Header && i.Field == HeaderField.FeatureLink
+                                  && i.Status is ItemStatus.Confirmed or ItemStatus.Suggested)
+            ? [.. Sections.DetailFields, HeaderField.FeatureLink]
+            : Sections.DetailFields;
+
+    private void StartEdit(BriefItem item)
+    {
+        CancelEdit();
+        _editingId = item.Id;
+        _editText = item.Text;
+    }
+
+    private void StartFieldEdit(HeaderField field, string? current)
+    {
+        CancelEdit();
+        _editingField = field;
+        _editText = current ?? "";
+    }
+
+    private void StartAdd(BriefSection section)
+    {
+        CancelEdit();
+        _addingSection = section;
+    }
+
+    private void CancelEdit()
+    {
+        _editingId = null;
+        _editingField = null;
+        _addingSection = null;
+        _editText = "";
+    }
+
+    private async Task SaveEditAsync(string itemId)
+    {
+        var text = _editText;
+        CancelEdit();
+        await Workspace.EditAsync(itemId, text);
+    }
+
+    private async Task SaveFieldAsync(HeaderField field)
+    {
+        var text = _editText;
+        CancelEdit();
+        await Workspace.AddAsync(BriefSection.Header, field, text);
+    }
+
+    private async Task SaveAddAsync(BriefSection section)
+    {
+        var text = _editText;
+        CancelEdit();
+        await Workspace.AddAsync(section, null, text);
+    }
+}

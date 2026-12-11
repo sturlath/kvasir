@@ -1,0 +1,27 @@
+@inject NavigationManager Nav
+
+@* The language of the screens. Choosing one loads the page again, since the language is read once,
+   when a page opens; it is kept in a cookie of this browser. *@
+
+<nav class="language-choice" aria-label="@T["Language"]">
+    @foreach (var (lang, name) in Languages)
+    {
+        @if (lang == Code)
+        {
+            <span class="btn btn-small" aria-current="true" lang="@lang">@name</span>
+        }
+        else
+        {
+            <button type="button" class="btn btn-small" lang="@lang" @onclick="() => SwitchTo(lang)">@name</button>
+        }
+    }
+</nav>
+
+@code {
+    /// <summary>The page to come back to in the new language: a local address.</summary>
+    [Parameter]
+    public string Back { get; set; } = "/settings";
+
+    private void SwitchTo(string language) =>
+        Nav.NavigateTo(Kvasir.Web.Hosting.ScreenLanguage.Link(language, Back), forceLoad: true);
+}

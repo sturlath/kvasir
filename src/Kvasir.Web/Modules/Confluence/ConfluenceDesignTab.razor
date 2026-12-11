@@ -1,0 +1,84 @@
+@inherits ExportTabBase
+@inject ConfluenceDesignPublisher Publisher
+
+@* The developers' design on a Confluence page of its own, under the feature's page. Opening this
+   only reads. Nothing is sent until the user presses the button. *@
+
+@if (Feature.Session is { Design: not null })
+{
+    var last = Feature.LastSend(ConfluenceDesignPublisher.SendId);
+
+    <div class="design-share confluence-design">
+        <p class="hint">@T["Kvasir can put the design on a Confluence page of its own, under the feature's page. The page opens with a note that the developers wrote it, nobody checked it in Kvasir, and it is not part of the brief. Kvasir never reads that page back."]</p>
+
+        @if (last is { Problem: { } said })
+        {
+            <p class="@(last.Succeeded ? "hint" : "warn-text")" role="status">@T.Message(said)</p>
+        }
+
+        @if (_look is null)
+        {
+            <p class="muted">@T["Checking your Confluence connection…"]</p>
+        }
+        else if (_look.Problem is { } problem)
+        {
+            <p class="warn-text design-page-problem" role="alert">@T.Message(problem)</p>
+            <button class="btn btn-small" id="design-page-recheck" disabled="@Feature.Busy" @onclick="LookAsync">@T["Check again"]</button>
+        }
+        else
+        {
+            @if (_look.Page is { } pageLink)
+            {
+                <p class="design-page-link">@T["Design page:"] <a href="@pageLink.AbsoluteUri" target="_blank" rel="noopener">@(_look.PageTitle ?? T["Open the page"])</a></p>
+            }
+            @if (_look.Note is { } note)
+            {
+                <p class="@(_look.Action == DesignPageAction.Replace ? "warn-text" : "hint")">@T.Message(note)</p>
+            }
+            @switch (_look.Action)
+            {
+                case DesignPageAction.None:
+                    <p class="ok small design-page-same">@T["The page holds the design as it is now."]</p>
+                    break;
+                default:
+                    <button class="btn btn-small btn-primary" id="design-page" disabled="@Feature.Busy" @onclick="SendAsync">@ButtonText(_look.Action)</button>
+                    break;
+            }
+        }
+    </div>
+}
+
+@code {
+    private DesignPageLook? _look;
+    private string? _briefPage;
+
+    /// <summary>Reads again when the feature's own page changed, such as when it was just created on this screen.</summary>
+    protected override async Task OnParametersSetAsync()
+    {
+        var briefPage = Feature.Session is { } session ? OwnPage.Of(session)?.PageId : null;
+        if (_look is null || briefPage != _briefPage)
+        {
+            _briefPage = briefPage;
+            await LookAsync();
+        }
+    }
+
+    private async Task LookAsync() =>
+        _look = await Feature.ReadAsync<DesignPageLook?>(async (session, ct) => await Publisher.LookAsync(session, ct), whenGone: null);
+
+    /// <summary>Only ever called from the user's own press. Replace is its own press, after the reason was shown.</summary>
+    private async Task SendAsync()
+    {
+        var replace = _look?.Action == DesignPageAction.Replace;
+        await Feature.SendAsync(ConfluenceDesignPublisher.SendId, T["putting the design on its Confluence page"], (session, ct) => Publisher.PublishAsync(session, replace, ct));
+        await LookAsync();
+    }
+
+    private static string ButtonText(DesignPageAction action) => action switch
+    {
+        DesignPageAction.Update => T["Update the design page"],
+        DesignPageAction.Replace => T["Replace the design page"],
+        DesignPageAction.Check => T["Check again and continue"],
+        _ => T["Put the design on a Confluence page"],
+    };
+}

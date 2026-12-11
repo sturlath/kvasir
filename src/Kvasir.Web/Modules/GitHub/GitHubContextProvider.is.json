@@ -1,0 +1,15 @@
+{
+  "Link to a repository, file, folder, issue or pull request on github.com": "Hlekkur á kóðasafn, skrá, möppu, issue eða pull request á github.com",
+  "GitHub README": "README á GitHub",
+  "GitHub folder": "Mappa á GitHub",
+  "GitHub issue": "Issue á GitHub",
+  "GitHub pull request": "Pull request á GitHub",
+  "GitHub file": "Skrá á GitHub",
+  "Kvasir can't read that GitHub link. Paste a link to a repository, a file, a folder, an issue or a pull request.": "Kvasir getur ekki lesið þennan GitHub-hlekk. Límdu inn hlekk á kóðasafn, skrá, möppu, issue eða pull request.",
+  "Kvasir can't read this item from GitHub. Remove it and add it again.": "Kvasir getur ekki lesið þetta af GitHub. Fjarlægðu það og bættu því við aftur.",
+  "GitHub isn't connected yet.": "GitHub er ekki tengt enn.",
+  "This source has no room for more documents.": "Í þessari heimild er ekki pláss fyrir fleiri skjöl.",
+  "That folder has no Markdown, text or code files Kvasir can read. Link to a file instead, or upload it.": "Í þessari möppu eru engar Markdown-, texta- eða kóðaskrár sem Kvasir getur lesið. Settu frekar inn hlekk á skrá eða hlaððu henni upp.",
+  "{0} is too large to read from GitHub. Download it and upload it as a file instead.": "{0} er of stór til að lesa af GitHub. Sæktu hana og hlaððu henni frekar upp sem skrá.",
+  "{0} has no text.": "{0} inniheldur engan texta."
+}

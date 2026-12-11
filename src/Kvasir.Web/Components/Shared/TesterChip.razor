@@ -1,0 +1,38 @@
+@* Tester lens result for one acceptance criterion revision. A missing review never shows as passed. *@
+
+@{
+    var result = Item.Tester;
+    var current = result.AppliesTo(Item);
+}
+@if (!current || result.State == LensState.NotRun)
+{
+    <span class="chip chip-muted" title="@T["The Tester review runs in the Gaps stage"]">@T["Not reviewed"]</span>
+}
+else if (result.State == LensState.Passed)
+{
+    <span class="chip chip-ok">@T["Tester: passed"]</span>
+}
+else if (result.State == LensState.Failed)
+{
+    <span class="chip chip-warn" title="@T["The review couldn't run. Run the Tester again in the Gaps step."]">@T["Review failed to run"]</span>
+}
+else if (result.KeptDespiteFlag)
+{
+    <span class="chip chip-warn" title="@T["You kept this line; the note is exported with it"]">@T.Format("Kept, with the Tester's note: {0}", result.Reason)</span>
+}
+else
+{
+    <span class="chip chip-warn" title="@result.Reason">@T.Format("Tester: {0}", result.Reason)</span>
+    <button class="link-btn" disabled="@Busy" @onclick="OnKeep" title="@T["The line stays as it is, and this note is exported next to it"]">@T["Keep as is and show this note"]</button>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public BriefItem Item { get; set; } = default!;
+
+    [Parameter]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    public EventCallback OnKeep { get; set; }
+}

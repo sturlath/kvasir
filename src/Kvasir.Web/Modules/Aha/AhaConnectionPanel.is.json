@@ -1,0 +1,19 @@
+{
+  "With an account name, the Export step gets a tab that fills the fields of an Aha feature for you to copy. With an API key as well, the Features page offers to start a feature from one that exists in Aha. Kvasir only reads from Aha; it never changes anything there. Create an API key in Aha under Settings → Personal → Developer → API keys.": "Með reikningsheiti fær skrefið Útflutningur flipa sem fyllir út reiti eiginleika í Aha svo þú getir afritað þá. Með API-lykli að auki býður síðan Eiginleikar upp á að hefja eiginleika út frá öðrum sem er þegar til í Aha. Kvasir les aðeins úr Aha og breytir aldrei neinu þar. Búðu til API-lykil í Aha undir Settings → Personal → Developer → API keys.",
+  "Aha account name": "Heiti Aha-reiknings",
+  "the first part of yourcompany.aha.io": "fyrsti hlutinn af yourcompany.aha.io",
+  "API key (optional). Needed only to import a feature from Aha.": "API-lykill (valfrjálst). Þarf aðeins til að flytja inn eiginleika úr Aha.",
+  "A key is saved. Type a new one to replace it.": "Lykill er vistaður. Sláðu inn nýjan til að skipta honum út.",
+  "Paste your Aha API key": "Límdu inn API-lykilinn þinn fyrir Aha",
+  "Checking…": "Athuga…",
+  "Save and check": "Vista og athuga",
+  "Disconnect": "Aftengja",
+  "Keep the Aha fields as a file with each feature": "Geyma reitina fyrir Aha sem skrá með hverjum eiginleika",
+  "Kvasir writes {0} next to brief.md and shows it in the Export step, to copy into Aha by hand. It needs no account name and no key, and sends nothing to Aha.": "Kvasir skrifar {0} við hliðina á brief.md og sýnir skrána í skrefinu Útflutningur, svo þú getir afritað hana handvirkt yfir í Aha. Til þess þarf hvorki reikningsheiti né lykil og ekkert er sent til Aha.",
+  "Your saved Aha API key can't be read any more. Please enter it again.": "Ekki er lengur hægt að lesa vistaða API-lykilinn þinn fyrir Aha. Sláðu hann inn aftur.",
+  "Enter your Aha account name: the first part of yourcompany.aha.io.": "Sláðu inn heiti Aha-reikningsins þíns: fyrsta hlutann af yourcompany.aha.io.",
+  "Saved. The Export step now has a tab for {0}.aha.io. Add an API key if you also want to import from Aha.": "Vistað. Skrefið Útflutningur hefur nú flipa fyrir {0}.aha.io. Bættu við API-lykli ef þú vilt líka flytja inn úr Aha.",
+  "Connected to {0}.aha.io as {1}.": "Tengt við {0}.aha.io sem {1}.",
+  "Kvasir couldn't save that: {0}": "Kvasir gat ekki vistað þetta: {0}",
+  "Aha is disconnected. The account name and the API key were removed.": "Aha hefur verið aftengt. Reikningsheitið og API-lykillinn voru fjarlægð."
+}

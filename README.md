@@ -48,7 +48,8 @@ to pick up a feature from it or send the brief to it.
 Choose the way that fits what you already have.
 
 **The Kvasir app** (Windows tried; macOS and Linux expected to work). You need the .NET 11 SDK
-and one AI you are signed in to: Claude Code, GitHub Copilot or Azure AI Foundry.
+and one AI you are signed in to: Claude Code ([set it up on Windows](#claude-code-on-windows)),
+GitHub Copilot or Azure AI Foundry.
 
 ```powershell
 winget install Microsoft.DotNet.SDK.11
@@ -67,6 +68,41 @@ upload the Kvasir skill to Claude Desktop and use it in a chat, with no install.
 **Claude Code or GitHub Copilot in this repository.** Open the repository and run
 `/kvasir-interview`, then `/kvasir-challenge`. Sessions are kept in `features/`, and your
 reference notes go in `context/notes/` (both stay out of git).
+
+## Claude Code on Windows
+
+Kvasir can use any of the three AIs. If you have a Claude plan, Claude Code is the simplest.
+
+**Why Claude Code**
+
+- It uses the Claude plan you already pay for (Pro, Max, Team or Enterprise). There is no API key
+  to create, and nothing for Kvasir to keep: you sign in to Claude Code, not to Kvasir.
+- Kvasir runs it locked down. It switches off every tool, MCP server, skill, hook and settings
+  file, runs it from an empty folder for one answer at a time, and keeps no session. The AI can
+  only send back text.
+- The same install runs the Kvasir skills in this repository (`/kvasir-interview`,
+  `/kvasir-challenge`), so you can also work without the app.
+- You can pick the model in Kvasir's **Settings**, or leave it on Claude Code's default.
+
+**Set it up**
+
+1. Open PowerShell and install it:
+
+   ```powershell
+   irm https://claude.ai/install.ps1 | iex
+   ```
+
+   or `winget install Anthropic.ClaudeCode`. If the installer asks for Git for Windows, install
+   it first with `winget install Git.Git`.
+2. Close PowerShell and open a new one, so `claude` is found. Check it with `claude --version`.
+3. Run `claude` once and follow the sign-in in your browser. Use your Claude account; the free
+   plan doesn't include Claude Code. Type `/exit` when you are signed in.
+4. Start Kvasir (or restart it if it was running). In the first-start screen or in **Settings**,
+   choose **Claude Code** and press **Save and check**.
+
+If Kvasir says Claude Code isn't installed, it can't find `claude` on the path: open a new
+terminal and start Kvasir from there. Anthropic's own setup page is
+<https://code.claude.com/docs/en/setup>.
 
 ## Read more
 

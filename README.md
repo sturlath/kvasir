@@ -4,7 +4,7 @@ Kvasir helps someone with a feature idea turn it into a brief a development team
 An AI interviews the requester, finds the gaps, challenges the idea, and writes down only what the
 requester confirmed. The brief says how ready it is on a small Definition of Ready (DOR) ladder.
 
-![The interview: Kvasir asks, and suggested lines for the brief appear on the right](docs/images/guide/05-interview.jpg)
+![The interview: Kvasir asks, and suggested lines for the brief appear on the right](docs/images/guide/04-interview.jpg)
 
 - **[Read the user guide](docs/user-guide.md)**: every step, with pictures.
 - **[Sharing a brief, step by step](docs/sharing-step-by-step.md)**: a Confluence page from the

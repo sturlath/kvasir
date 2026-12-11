@@ -1,9 +1,9 @@
 # Using Kvasir
 
 This guide walks through Kvasir from the first start to a brief you can hand to a development
-team, one screen at a time. The pictures come from made-up features about parcels; most of them
-follow one feature, "Recipients rate their delivery", from the first answer to the export. Kvasir's
-own **How it works** page says the same in fewer words. To install Kvasir, see
+team, one screen at a time. The pictures come from made-up features about parcels. Each one shows
+the part of the screen that matters, and its numbers match the list under it. Kvasir's own
+**How it works** page says the same in fewer words. To install Kvasir, see
 [Install and start Kvasir](install.md).
 
 Kvasir asks you about your idea, one question at a time, and writes down only what you confirm.
@@ -37,91 +37,77 @@ The first time Kvasir opens, it asks a few things, one at a time:
 4. where your work is kept;
 5. which tools you use, if any.
 
-![The first start: one question at a time](images/guide/00-welcome.jpg)
-
 Each step has **Skip setup**, and everything can be changed later in **Settings**. Settings also
-has a link to go through the setup again.
+has a link to go through the setup again. The same choices are there:
 
-For the AI, pick the one you already use and press **Save and check**. Kvasir asks it one short
-question to see that it answers.
+![Settings: what leaves this computer, and which AI asks the questions](images/guide/01-settings.jpg)
 
-![The first start: which AI asks the questions](images/guide/01-welcome-ai.jpg)
-
-- **Claude Code** and **GitHub Copilot** use the account you are signed in to on this computer.
-  Sign in once in a terminal (`claude` or `copilot`).
-- **Azure AI Foundry** uses your organisation's deployment and your `az login`.
-
-**Settings** opens with what leaves your computer: the interview and the context go to the AI you
-chose, and Kvasir writes to a tool you connected only when you press a button for it. Under it is the
-same choice of AI, with the answer of the last check:
-
-![Settings: what leaves this computer, then the AI provider](images/guide/02-settings.jpg)
+1. **What leaves this computer.** The interview and the context go to the AI you chose. Kvasir
+   writes to a tool you connected only when you press a button for it.
+2. **The AI.** Pick the one you already use. **Claude Code** and **GitHub Copilot** use the
+   account you are signed in to on this computer: sign in once in a terminal (`claude` or
+   `copilot`). **Azure AI Foundry** uses your organisation's deployment and your `az login`.
+3. **Save and check** asks the AI one short question to see that it answers.
 
 Kvasir needs nothing else. Tools such as Confluence or GitLab are optional; choose **No tools,
 just files** if you don't use any (see [step 12](#12-connect-a-tool-optional)).
 
 ## 2. Start a feature
 
-**Features** shows your features as cards, in the step each one has reached. The bar under a
-title shows its readiness (DOR), and **published** means it has a page in a tool.
+**Features** shows your features as cards, in the step each one has reached.
 
-![Features: every feature in the step it has reached](images/guide/03-board.jpg)
+![Features: every feature in the step it has reached](images/guide/02-features.jpg)
 
-Press **+ New feature** and give it a working title; you can change it later.
+1. **+ New feature** starts one from your idea.
+2. Two other ways in: **or pick up an existing feature** reads an idea written down somewhere
+   else (step 10), and **or open a brief someone shared** opens a brief someone exported from
+   their own Kvasir, as a file or a Confluence page (step 8).
+3. The steps, from Idea to Export, with how many features are in each.
+4. A feature. The bar shows its readiness (DOR), and **published** means it has a page in a tool.
 
-![A new feature: title, language and context](images/guide/04-new-feature.jpg)
+**+ New feature** asks for little:
 
-- **Language of the brief**: English or Icelandic. Kvasir's headings and notes in every file
-  follow it. You can answer in any language. It can't be changed later.
-- **Add context (optional)** is folded away. Open it to add files, web pages or notes Kvasir
-  reads so it asks sharper questions. The line beside it says what Kvasir will read, or that it
-  works from your answers alone. Then press **Create feature**.
+![A new feature: title, language and context](images/guide/03-new-feature.jpg)
 
-Two other ways in, under the button:
-
-- **or pick up an existing feature**: paste its text, or a link Kvasir can read. Kvasir suggests
-  lines from it and asks whether each still holds (step 10).
-- **or open a brief someone shared**: a brief someone exported from their own Kvasir, as a file
-  or as a Confluence page (step 8).
+1. **Working title**: you can change it later.
+2. **Language of the brief**: English or Icelandic. Kvasir's headings and notes in every file
+   follow it. You can answer in any language. It can't be changed later.
+3. **Add context (optional)** is folded away. Open it to add files, web pages or notes Kvasir
+   reads so it asks sharper questions (step 9). The line beside it says what Kvasir will read, or
+   that it works from your answers alone.
+4. **Create feature** opens the interview.
 
 ## 3. The interview
 
-Answer Kvasir's questions in your own words. The question to answer is in bold, under what Kvasir
-says first. Kvasir turns your answers into suggested lines, shown on the right under the part of
-the brief they belong to. Under Kvasir's reply, a line says how many new suggestions are waiting.
-Kvasir suggests a short summary as soon as it knows the problem and what you expect to happen,
-and suggests a new one when those change.
+Answer Kvasir's questions in your own words. Kvasir turns your answers into suggested lines, shown
+on the right under the part of the brief they belong to.
 
-Figures you give, such as how many calls a week or what an hour costs, go to **In numbers**, one
-figure a line. When Kvasir works a figure out from yours, the line shows the sum, for example
-"€3,600 a week (900 × €4)". Kvasir never adds a number you didn't give.
+![The interview, with suggested lines on the right](images/guide/04-interview.jpg)
 
-![The interview, with suggested lines on the right](images/guide/05-interview.jpg)
+1. **The steps.** You are in Interview. You can open any step at any time.
+2. **The question to answer**, in bold, under what Kvasir says first.
+3. **Your answer.** **I don't know** turns the question into a suggested open question for the
+   team, at once; that is a fine answer. **Skip for now** leaves it unanswered.
+4. **A suggested line.** **Accept** it if it says what you mean; only accepted lines go into the
+   brief. **Edit** it first if a word is wrong, then accept your version. **Reject** it if it is
+   not true or not wanted. The tags under it, such as **A1**, say which of your answers it comes
+   from.
+5. **How ready the brief is**, from DOR 0 to DOR 2. At **DOR 2** developers can plan from it.
+   **For DOR 1** or **For DOR 2** says what is still missing for the next level. **Planning parts**
+   counts the four parts a planning meeting looks for: goals, non-goals, risks and deliverables.
+   Point at it to see which are missing.
 
-For each suggested line:
+More you can do:
 
-- **Accept** it if it says what you mean. Only accepted lines go into the brief.
-- **Edit** it first if a word is wrong, then accept your version.
-- **Reject** it if it is not true or not wanted.
-
-The small tags under a line, such as **A1**, say which of your answers it comes from.
-
-When a part of the brief has several suggestions you have read, **Accept all N in this section**
-accepts them in one press. It never accepts lines in other sections.
-
-![Accept all lines of one section](images/guide/06-accept-all.jpg)
-
-Other things you can do:
-
-- **I don't know** turns the question into a suggested open question for the team, at once.
-  That is a fine answer.
-- **Skip for now** leaves it unanswered.
+- **Accept all N in this section** accepts the suggestions of one part of the brief in one press,
+  once you have read them. It never accepts lines in other sections.
 - **Write a line yourself** under any section, or **Fill in** a detail at the top.
 
-The meter at the top right shows how ready the brief is, from DOR 0 to DOR 2. At **DOR 2**
-developers can plan from it. Under the meter, **For DOR 1** or **For DOR 2** says what is still
-missing for the next level. **Planning parts** counts the four parts a planning meeting looks
-for: goals, non-goals, risks and deliverables. Point at it to see which are missing.
+Kvasir suggests a short summary as soon as it knows the problem and what you expect to happen,
+and suggests a new one when those change. Figures you give, such as how many calls a week or what
+an hour costs, go to **In numbers**, one figure a line. When Kvasir works a figure out from yours,
+the line shows the sum, for example "€3,600 a week (900 × €4)". Kvasir never adds a number you
+didn't give.
 
 When Kvasir sees that a new answer goes against a line you accepted, it says which two lines and
 asks which one holds. When an answer narrows the idea, for example to a first version for fewer
@@ -130,8 +116,6 @@ people, Kvasir suggests new versions of the summary, hypothesis, goals or figure
 Once the basics and all four planning parts are there, the interview says so above the answer
 box: more questions add little, and the fresh readers find what is still missing.
 
-![The interview says when the brief is ready for the fresh readers](images/guide/07-ready-for-gaps.jpg)
-
 ## 4. Gaps: fresh readers
 
 When the basics are covered, press **Find gaps →**. One press starts the fresh readers. If the
@@ -139,30 +123,28 @@ brief has no summary yet, Kvasir first suggests one, which waits on the right. T
 in the conversation and read only the confirmed brief: a newcomer developer, a tester, and readers
 for scope, measurement and plain words.
 
-**Step 1: check that it was understood.** First you see what a developer would build from the
-brief, in their words. If that is what you mean, press **Yes, that's it**. If it is not, **No, not
-quite** puts that at the top of the list. The tester's notes appear under the acceptance criteria
-on the right, where you change the line or keep it.
+![Gaps: what a developer understood, and the first finding](images/guide/05-gaps.jpg)
 
-![Gaps: what a developer who wasn't there understood](images/guide/08-gaps-understood.jpg)
+1. **The readers**, and whether each has questions. **Run all readers again** after you change
+   the brief.
+2. **Check that it was understood.** Above it is what a developer who wasn't there would build
+   from the brief, in their words. **Yes, that's it** if that is what you mean; **No, not quite**
+   puts that at the top of the list.
+3. **A finding**, the most serious first. It names the reader, quotes the line it is about, says
+   why it matters and asks one question.
+4. **Your answer.** Answer it like a question, or press **I don't know**, **Keep as is** or **Not
+   relevant**.
 
-**Step 2: the findings.** Then come the findings, the most serious first. Each one quotes the line
-it is about, says why it matters and asks one question. Each reader raises at most three, and one
-run adds at most eight in all: when the readers ask more, the least serious are left out. When
-several readers ask the same thing, it is asked once, and the finding says who else asked.
+Your answers become suggested lines again, which you accept as before. **I don't know** needs no
+waiting: the question becomes a suggested open question. When one answer also answers other
+findings, Kvasir closes them too and says so. When an answer is about something else, the finding
+stays open with a note from Kvasir, so you can answer it again.
 
-![Gaps: findings, the most serious first](images/guide/09-gaps-findings.jpg)
-
-If you open the Gaps step another way, nothing starts until you press **Let the readers read the
-brief**.
-
-**Step 3: answer them.** Answer a finding like a question, or press **Keep as is**, **Not
-relevant** or **I don't know**. Your answers become suggested lines again, which you accept as
-before. **I don't know** needs no waiting: the question becomes a suggested open question. When
-one answer also answers other findings, Kvasir closes them too and says so. When an answer is
-about something else, the finding stays open with a note from Kvasir, so you can answer it again.
-
-![Gaps: an answered finding, and the lines it suggested on the right](images/guide/10-gaps-answered.jpg)
+Each reader raises at most three findings, and one run adds at most eight in all: when the readers
+ask more, the least serious are left out. When several readers ask the same thing, it is asked
+once, and the finding says who else asked. The tester's notes appear under the acceptance
+criteria on the right, where you change the line or keep it. If you open the Gaps step another
+way, nothing starts until you press **Let the readers read the brief**.
 
 **Ask a developer to read code (optional)** sits under the findings when the feature's context
 holds files. Tick the files a developer should read, such as code you uploaded or linked, and say
@@ -178,62 +160,73 @@ pays, and how hard they ask: **Friendly**, **Tough** or **Rude Q&A**. Three crit
 start with: a skeptical developer, an everyday user and finance. Each asks one or two questions,
 the kind a planning meeting or a customer would ask. Press **Start the round**.
 
-![Challenge: pick the critics and how hard they push](images/guide/11-challenge-pick.jpg)
+**Step 2: answer.** It's practice. "We accept that" and "I don't know yet" are fine answers.
 
-**Step 2: answer.** One question at a time, with why it matters. It's practice. "We accept that"
-and "I don't know yet" are fine answers.
+![Challenge: a critic's question](images/guide/06-challenge-question.jpg)
 
-![Challenge: a critic's question](images/guide/12-challenge-question.jpg)
+1. **Who asks**, how hard, and how many questions are left.
+2. **The question**, and why it matters.
+3. **Your answer.** **I don't know** makes it a suggested open question; **Skip this one** goes on
+   to the next; **Stop the round** ends it.
+4. **The questions so far**, with your answers.
 
-**Step 3: say what your answer means.** Kvasir says which lines it suggested from your answer, and
-what it thinks the answer means for the feature: an **Accepted consequence**, an **Open question**
-or **Idea changed**. Its suggestion is the first button, and you choose. When you accept a
-downside, Kvasir suggests a line for **Risks & Unknowns**.
+**Step 3: say what your answer means.**
 
-**In the Challenge Log as:** holds a few words that say what was asked about, which Kvasir suggests
-and you can change. The brief's Challenge Log shows those words and your answer, never the
-critic's own question, so nothing a critic assumed reaches the brief. Leave the field empty to keep
-a question out of the log.
+![Challenge: what the answer means, and how it goes in the Challenge Log](images/guide/07-challenge-outcome.jpg)
 
-![Challenge: what the answer means, and how it goes in the Challenge Log](images/guide/13-challenge-outcome.jpg)
+1. **Your answer**, with its tag.
+2. **Kvasir's note**: which lines it suggested from your answer. When you accept a downside,
+   one of them is a line for **Risks & Unknowns**.
+3. **In the Challenge Log as:** a few words that say what was asked about. Kvasir suggests them
+   and you can change them. The brief's Challenge Log shows those words and your answer, never the
+   critic's own question, so nothing a critic assumed reaches the brief. Leave the field empty to
+   keep a question out of the log.
+4. **What your answer means**: an **Accepted consequence**, an **Open question** or **Idea
+   changed**. Kvasir's suggestion is the first button, and you choose.
 
 When the round is done you can start another one, or go on with **Go to Export →**.
 
 ## 6. Drawings
 
 When confirmed lines describe steps in order, or a hand-over between people or systems, Kvasir
-may suggest a drawing. You can also ask for one with **Draw these lines** under a section.
+may suggest a drawing. A drawing is a picture of lines you already accepted. You accept or reject
+it like a line.
 
-![A drawing of confirmed lines, in the brief](images/guide/14-drawing.jpg)
+![A drawing of confirmed lines, in the brief](images/guide/08-drawing.jpg)
 
-A drawing is a picture of lines you already accepted. You accept or reject it like a line.
-**As text** shows the same content as a list, and **Show the lines it was drawn from** marks
-them. If you later change a line it shows, the drawing is marked as possibly out of date, and you
+1. **Its title.**
+2. **The picture**, drawn by Kvasir from the lines.
+3. **As text** shows the same content as a list. **Show the lines it was drawn from** marks
+   them. **Remove** takes the drawing away.
+4. **Draw these lines** under a section asks for a drawing of that section.
+
+If you later change a line a drawing shows, the drawing is marked as possibly out of date, and you
 can keep or remove it. A drawing goes out with the brief: as an `.svg` file, and as a picture on a
 Confluence page ([what that looks like](sharing-step-by-step.md#what-the-page-holds)).
 
 ## 7. Export
 
-**Before you export** lists how ready the brief is and what is still open. You can export at any
-level; every export says what the brief reached. When reader findings are still open, or you
-haven't said whether the newcomer developer understood the brief, **Open the Gaps step** takes
-you there. When the tester has not read an acceptance criterion yet, **Ask the Tester now** does
-that here.
+![Export: before you export, and the hand-over to developers](images/guide/09-export-handover.jpg)
 
-![Export: before you export](images/guide/15-export.jpg)
+1. **Before you export** lists how ready the brief is and what is still open. You can export at
+   any level; every export says what the brief reached. **Open the Gaps step** takes you to open
+   findings. When the tester has not read an acceptance criterion yet, **Ask the Tester now** does
+   that here.
+2. **Hand over to developers.** Developers who use the [Elephant-Goldfish Model](https://egm.dev)
+   (EGM) in their coding agent start from one file, `concepts_brief.md`: the brief in the shape
+   EGM's draft step reads. Copy or download it and give it to them, or let them take it from the
+   feature's folder.
+3. **What the developer runs**: they save the file in their project and run
+   `/egm:egm-draft concepts_brief.md`.
+4. **Who does what.** The left is in the brief already. The right is the developers' part: EGM
+   writes a design document in their project (by default under `docs/designs/`), and fresh
+   reviewers check it there.
 
-**Hand over to developers** comes next. Developers who use the
-[Elephant-Goldfish Model](https://egm.dev) (EGM) in their coding agent start from one file,
-`concepts_brief.md`: the brief in the shape EGM's draft step reads. Copy or download it and give
-it to them, or let them take it from the feature's folder. They save it in their project and run
-`/egm:egm-draft concepts_brief.md`. EGM writes a design document in their project (by default under
-`docs/designs/`), and fresh reviewers check it there. That part is theirs. The card says when you
-handed the file over, and tells you when the brief changed since. You can switch the card off in
-Settings, under the EGM row.
+The card says when you handed the file over, and tells you when the brief changed since. You can
+switch it off in Settings, under the EGM row.
 
-![Hand over to developers: one file for EGM](images/guide/16-handover.jpg)
-
-**The developers' design** comes under the card. When the developers send you their design
+**The developers' design** comes under the card
+([what it looks like](sharing-step-by-step.md#4-the-developers-design-on-a-page-of-its-own)). When the developers send you their design
 document, upload it (a Markdown or text file) or paste its text. Kvasir keeps it with the feature,
 as it came: **Show** reads it, **Download** gives the file back, **Remove** takes it away. It is
 not part of the brief, nobody in Kvasir checked it, and nothing you share of the brief holds it.
@@ -251,24 +244,25 @@ design does something the brief rules out, settles something the brief leaves op
 a goal or a criterion. You answer like any other finding, so what you decide reaches the brief
 as lines you accept.
 
-Then Kvasir asks **How do you want to share the brief?** The files are shown first. Pick another
-way if you want one. Kvasir keeps the choice with the feature, and you can change it at any time.
-Nothing is sent anywhere until you press the button for it.
+Then Kvasir asks **How do you want to share the brief?** Nothing is sent anywhere until you press
+the button for it.
 
-**As files**: you read, copy or download
+![As files: the brief and the planning page](images/guide/10-share-files.jpg)
 
-- `brief.md`: the confirmed lines with their sources, the challenge log and the technical notes;
-- `planning-page.md`: the same lines laid out for the team that plans the work. It starts with
-  the summary and the details that were set, leaves out the parts with nothing in them, and names
-  them in one line at the end;
-- each accepted drawing as an `.svg` picture;
+1. **The choice.** The files are shown first; pick another way if you want one. Kvasir keeps the
+   choice with the feature, and you can change it at any time.
+2. **Still empty in the brief.** Each link asks Kvasir about that part in the interview; you
+   accept the lines as usual, then come back. You can also export as it is.
+3. **The files.** `brief.md` holds the confirmed lines with their sources, the challenge log and
+   the technical notes. `planning-page.md` holds the same lines laid out for the team that plans
+   the work: it starts with the summary and the details that were set, leaves out the parts with
+   nothing in them, and names them in one line at the end. **Show** reads a file right there.
+   **Copy** gives the Markdown text. **Copy with formatting** gives headings, lists and tables that
+   paste well into an email, a chat or a document.
 
-and under them is the file to send to someone who uses Kvasir (step 8). **Show** reads a file
-right there. **Copy** gives the Markdown text. **Copy with formatting** gives headings, lists and
-tables that paste well into an email, a chat or a document. [Examples](examples/README.md) has
-each file from a made-up feature.
-
-![As files: the brief and the planning page](images/guide/17-share-files.jpg)
+Each accepted drawing is there too, as an `.svg` picture, and under the files is the file to send
+to someone who uses Kvasir (step 8). [Examples](examples/README.md) has each file from a made-up
+feature.
 
 **As a Confluence page**: Kvasir creates a page from the brief, in your name, and updates it when
 the brief changes. Anyone with access can read it, and someone who uses Kvasir can open the brief
@@ -276,8 +270,6 @@ from it. If Confluence isn't connected yet, Kvasir asks for the site, your email
 right there. The token is kept encrypted in your browser.
 [Sharing a brief, step by step](sharing-step-by-step.md) goes through it with pictures, from
 **Create page** to updates, a teammate's edit and the page someone opens.
-
-![As a Confluence page: what Kvasir will create, before the press](images/sharing/01-ready-to-create.jpg)
 
 Other tools you connected in Settings, such as Aha, show under **Also send to**.
 
@@ -289,26 +281,29 @@ The brief can travel to a developer and back, as a Confluence page or as a file.
 ![A brief from the idea to the developers and back](images/diagrams/round-trip.svg)
 
 **Send it to someone who uses Kvasir** makes one file with the accepted lines only: no
-conversation, no answers, no suggestions. It shows what the receiver reads first, and the name
-they will see as the sender. Send it any way you like.
+conversation, no answers, no suggestions. Send it any way you like.
 
-![Send it to someone who uses Kvasir: one file](images/guide/18-kvasir-file.jpg)
+![Send it to someone who uses Kvasir: one file](images/guide/11-kvasir-file.jpg)
+
+1. **What they read first** is the summary. Without one, Kvasir says so and offers to suggest one.
+2. **What the receiver sees about it**: how ready it is and how many lines and questions it holds.
+3. **Your name**, as the receiver will see it.
+4. **The file**: **Show**, **Copy** or **Download** it.
 
 The person who gets it uses **or open a brief someone shared** on their Features page, and says
 how it came: **As a file** (pick the file or paste its text) or **As a Confluence page** (paste
 the page's link; Confluence is connected right there if it isn't yet). They press **Read**.
 
-![Open a brief someone shared: as a file](images/sharing/29-open-file.jpg)
+![What the brief is about, and how to take it](images/guide/12-open-file.jpg)
 
-They read what it is about: the summary, who sent it, how ready it was and how many lines it
-holds. **Read the whole brief** unfolds all of it. Then they choose:
-
-- **Accept it as it is**: the lines stay locked as the sender confirmed them. A developer can then
-  add their own plan in the **Plan** step: how they would build it, slices, risks and a rough
-  estimate. The plan is kept apart from the brief.
-- **Go through it again**: every line comes back as a suggestion, to accept, change or reject.
-
-![What the brief is about, and how to take it](images/sharing/30-file-read.jpg)
+1. **What it is about**: the title and the summary. **Read the whole brief**, further down,
+   unfolds all of it.
+2. **Who sent it**, when, how ready it was and how many lines it holds.
+3. **How to take it.** **Accept it as it is** keeps the lines locked as the sender confirmed them.
+   A developer can then add their own plan in the **Plan** step: how they would build it, slices,
+   risks and a rough estimate. The plan is kept apart from the brief. **Go through it again**
+   brings every line back as a suggestion, to accept, change or reject.
+4. **Open it as it is** makes the feature. Opening a file always makes a new feature.
 
 A page that holds no brief from Kvasir can still be picked up as an idea, with one press (step 10).
 
@@ -344,7 +339,14 @@ Good to know:
 
 **Manage**, next to "Context" under the feature's title, opens what the feature reads.
 
-![The context of a feature](images/guide/19-context.jpg)
+![The context of a feature](images/guide/13-context.jpg)
+
+1. **A source**: a name for what you added, and which other features read it too. **Copy for a
+   teammate**, **Remove from this feature** and **Delete** are here.
+2. **Use as reference notes**: tick it only for text that says how things are today and that
+   someone has checked.
+3. **Its documents**, and whether each is read on every turn.
+4. **Add files or links** to this feature.
 
 - Add files (text, Markdown, Word, PDF or code) or links to public web pages. With a tool
   connected, you can also add its pages, files, issues, features or work items, read with your own
@@ -374,7 +376,12 @@ On **Features**, choose **or pick up an existing feature**. Paste a link or the 
 that is written down somewhere else, press **Read**, and say whether you asked for it yourself or
 are checking one someone else asked for.
 
-![Pick up an existing feature: a page from Confluence](images/sharing/26-pick-up-page.jpg)
+![Pick up an existing feature: a page from Confluence](images/guide/15-pick-up.jpg)
+
+1. **The link**, and **Read**. Or paste the text further down.
+2. **What Kvasir read**, and where from.
+3. **Who is checking it**: you, or someone checking a feature another person asked for.
+4. **Create feature.** **Add context (optional)** above it adds what Kvasir should read beside it.
 
 - A link is read by the tool it belongs to, once you connected that tool (Aha, Azure DevOps,
   Confluence, GitHub or GitLab). A link to a tool you haven't connected is not read: Kvasir tells
@@ -386,19 +393,11 @@ are checking one someone else asked for.
   feature, what you can't answer becomes an open question for the person who asked for it, and
   every output says a reviewer confirmed it.
 
-![A picked-up feature: the Check step, with lines suggested from the page](images/sharing/28-picked-up.jpg)
-
 ## 11. Language and look
 
 At the bottom of **Settings** you choose the language of the screens, English or Icelandic, and
 light or dark. Both are kept in your browser. A feature's brief keeps its own language whatever
 the screens are in. **About** says which version you run and which Kvasir file format it writes.
-
-![Language, appearance and About in Settings](images/guide/21-language-and-look.jpg)
-
-![Kvasir in dark mode](images/guide/22-dark.jpg)
-
-![Kvasir in Icelandic, with a brief written in Icelandic](images/guide/23-icelandic.jpg)
 
 ## 12. Connect a tool (optional)
 
@@ -406,7 +405,11 @@ Kvasir works on its own. Under **Settings**, **Connections** you can connect the
 already use. Keys and tokens are kept encrypted in your browser, never in a file. Kvasir only
 sends something to a tool when you press the button for it.
 
-![Settings: Connections](images/guide/20-connections.jpg)
+![Settings: Connections](images/guide/14-connections.jpg)
+
+1. **A tool** and what Kvasir does with it. **Connect** opens what it needs.
+2. **What you enter**, then **Save and check**.
+3. **A connected tool.** **Change** opens it again.
 
 | Tool | What you enter | What Kvasir does with it |
 |---|---|---|

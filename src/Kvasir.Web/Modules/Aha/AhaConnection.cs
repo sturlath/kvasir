@@ -18,7 +18,7 @@ public sealed class AhaConnection(IUserSettingsStore settings, IUserSecrets secr
 
     public string Name => "Aha";
 
-    public string Summary => T["Pick up a feature from Aha by its link, and copy the finished brief into Aha."];
+    public string Summary => T["Pick up a feature from Aha by its link, read features as context, and copy the finished brief into Aha."];
 
     public Type Panel => typeof(AhaConnectionPanel);
 

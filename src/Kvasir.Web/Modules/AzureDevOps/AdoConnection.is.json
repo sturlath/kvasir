@@ -1,5 +1,5 @@
 {
-  "Pick up a work item by its link and check it with Kvasir.": "Taktu upp verkþátt með hlekknum á hann og farðu yfir hann með Kvasi.",
+  "Pick up a work item by its link and check it with Kvasir. Read work items as context.": "Taktu upp verkþátt með hlekknum á hann og farðu yfir hann með Kvasi. Lestu verkþætti sem samhengi.",
   "Your saved personal access token can't be read any more. Enter it again to read work items.": "Ekki er lengur hægt að lesa vistaða persónulega aðgangstókann þinn. Sláðu hann inn aftur til að lesa verkþætti.",
   "No personal access token is saved, so Kvasir can't read work items.": "Enginn persónulegur aðgangstóki er vistaður, svo Kvasir getur ekki lesið verkþætti.",
   "Azure DevOps isn't connected yet. Open Settings and enter your organisation and a personal access token.": "Azure DevOps er ekki tengt enn. Opnaðu Stillingar og sláðu inn skipulagsheildina þína og persónulegan aðgangstóka.",

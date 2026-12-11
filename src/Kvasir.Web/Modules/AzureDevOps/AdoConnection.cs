@@ -17,7 +17,7 @@ public sealed class AdoConnection(IUserSettingsStore settings, IUserSecrets secr
 
     public string Name => "Azure DevOps";
 
-    public string Summary => T["Pick up a work item by its link and check it with Kvasir."];
+    public string Summary => T["Pick up a work item by its link and check it with Kvasir. Read work items as context."];
 
     public Type Panel => typeof(AdoConnectionPanel);
 

@@ -1,5 +1,5 @@
 {
-  "Pick up a feature from Aha by its link, and copy the finished brief into Aha.": "Taktu upp eiginleika úr Aha með hlekknum á hann og afritaðu fullbúna lýsinguna yfir í Aha.",
+  "Pick up a feature from Aha by its link, read features as context, and copy the finished brief into Aha.": "Taktu upp eiginleika úr Aha með hlekknum á hann, lestu eiginleika sem samhengi og afritaðu fullbúna lýsinguna yfir í Aha.",
   "The fields are kept as a file ({0}) with each feature.": "Reitirnir eru geymdir sem skrá ({0}) með hverjum eiginleika.",
   "Your saved API key can't be read any more. Enter it again to import from Aha.": "Ekki er lengur hægt að lesa vistaða API-lykilinn þinn. Sláðu hann inn aftur til að flytja inn úr Aha.",
   "No API key is saved, so importing from Aha is off.": "Enginn API-lykill er vistaður, svo slökkt er á innflutningi úr Aha.",

@@ -4,12 +4,12 @@
 @inject AhaConnection Connection
 @inject IAhaClient Aha
 
-<p class="hint">@T["With an account name, the Export step gets a tab that fills the fields of an Aha feature for you to copy. With an API key as well, the Features page offers to start a feature from one that exists in Aha. Kvasir only reads from Aha; it never changes anything there. Create an API key in Aha under Settings → Personal → Developer → API keys."]</p>
+<p class="hint">@T["With an account name, the Export step gets a tab that fills the fields of an Aha feature for you to copy. With an API key as well, you can start a feature from one in Aha, or add an Aha feature to a feature's context, by pasting its link. Kvasir only reads from Aha; it never changes anything there. Create an API key in Aha under Settings → Personal → Developer → API keys."]</p>
 <div class="connection">
     <label class="field">@T["Aha account name"]
         <input @bind="_site" placeholder="@T["the first part of yourcompany.aha.io"]" autocomplete="off" />
     </label>
-    <label class="field">@T["API key (optional). Needed only to import a feature from Aha."]
+    <label class="field">@T["API key (optional). Needed only to read features from Aha."]
         <input type="password" @bind="_key" placeholder="@(_state.Saved ? T["A key is saved. Type a new one to replace it."] : T["Paste your Aha API key"])" autocomplete="off" />
     </label>
     <div class="provider-check">

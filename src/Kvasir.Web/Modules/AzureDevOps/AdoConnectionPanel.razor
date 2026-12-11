@@ -4,7 +4,7 @@
 @inject AdoConnection Connection
 @inject IAdoClient Ado
 
-<p class="hint">@T["With your organisation and a personal access token, you can pick up a work item on the Features page by pasting its link. Kvasir only reads from Azure DevOps; it never changes anything there. Create the token in Azure DevOps under User settings → Personal access tokens. Work Items: Read is enough."]</p>
+<p class="hint">@T["With your organisation and a personal access token, you can pick up a work item on the Features page, or add work items to a feature's context, by pasting a link. Kvasir only reads from Azure DevOps; it never changes anything there. Create the token in Azure DevOps under User settings → Personal access tokens. Work Items: Read is enough."]</p>
 <div class="connection">
     <label class="field">@T["Organisation"]
         <input @bind="_organization" placeholder="@T["the part after dev.azure.com/"]" autocomplete="off" />

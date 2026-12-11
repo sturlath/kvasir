@@ -1,8 +1,8 @@
 {
-  "With an account name, the Export step gets a tab that fills the fields of an Aha feature for you to copy. With an API key as well, the Features page offers to start a feature from one that exists in Aha. Kvasir only reads from Aha; it never changes anything there. Create an API key in Aha under Settings → Personal → Developer → API keys.": "Með reikningsheiti fær skrefið Útflutningur flipa sem fyllir út reiti eiginleika í Aha svo þú getir afritað þá. Með API-lykli að auki býður síðan Eiginleikar upp á að hefja eiginleika út frá öðrum sem er þegar til í Aha. Kvasir les aðeins úr Aha og breytir aldrei neinu þar. Búðu til API-lykil í Aha undir Settings → Personal → Developer → API keys.",
+  "With an account name, the Export step gets a tab that fills the fields of an Aha feature for you to copy. With an API key as well, you can start a feature from one in Aha, or add an Aha feature to a feature's context, by pasting its link. Kvasir only reads from Aha; it never changes anything there. Create an API key in Aha under Settings → Personal → Developer → API keys.": "Með reikningsheiti fær skrefið Útflutningur flipa sem fyllir út reiti eiginleika í Aha svo þú getir afritað þá. Með API-lykli að auki geturðu hafið eiginleika út frá öðrum í Aha, eða bætt eiginleika úr Aha við samhengi eiginleika, með því að líma inn hlekkinn á hann. Kvasir les aðeins úr Aha og breytir aldrei neinu þar. Búðu til API-lykil í Aha undir Settings → Personal → Developer → API keys.",
   "Aha account name": "Heiti Aha-reiknings",
   "the first part of yourcompany.aha.io": "fyrsti hlutinn af yourcompany.aha.io",
-  "API key (optional). Needed only to import a feature from Aha.": "API-lykill (valfrjálst). Þarf aðeins til að flytja inn eiginleika úr Aha.",
+  "API key (optional). Needed only to read features from Aha.": "API-lykill (valfrjálst). Þarf aðeins til að lesa eiginleika úr Aha.",
   "A key is saved. Type a new one to replace it.": "Lykill er vistaður. Sláðu inn nýjan til að skipta honum út.",
   "Paste your Aha API key": "Límdu inn API-lykilinn þinn fyrir Aha",
   "Checking…": "Athuga…",

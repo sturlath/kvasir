@@ -49,6 +49,15 @@ feature**; Kvasir reads it from the made-up site.
   Settings to a folder whose path names nothing real, before you shoot the Settings or Features
   page.
 - Shoot after a password or token field was saved: a field with text in it makes a grey picture.
+- Show only the part of the screen the text explains, and mark what it explains with numbers.
+  Under the picture, a numbered list says what each number shows. Fewer pictures are better: one
+  picture a step, unless a step has two screens that look different.
+
+[`shots/annotate.js`](shots/annotate.js) draws the marks. Paste it into the browser's console on
+a page of the demo, then call `kvShot({ focus, marks, pad })`: `focus` is what the picture
+shows, and each mark boxes a target and puts its number at a corner. It hides real paths, and it
+answers with the part of the screen to keep. Take a screenshot of that part and save it as a JPEG
+of about quality 80 in `docs/images/guide` or `docs/images/sharing`, named after its step.
 
 ## The flow drawings
 
